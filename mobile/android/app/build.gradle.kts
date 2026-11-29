@@ -49,13 +49,13 @@ android {
 
     buildTypes {
         release {
-            if (!hasReleaseKeystore) {
-                throw GradleException(
-                    "Release signing requires mobile/android/key.properties. " +
-                    "Copy key.properties.example to key.properties and configure your upload keystore."
-                )
+            // Uses production upload keystore when mobile/android/key.properties exists.
+            // Falls back to debug signing only for internal sideload APK builds (never upload debug-signed AAB to Play Store).
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
-            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

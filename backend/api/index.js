@@ -7,39 +7,104 @@ import { bootstrapInitialAdminFromEnv } from '../src/scripts/bootstrapAdmin.js';
 let cachedApp = null;
 let cachedConfig = null;
 let cachedLogger = null;
-let initPromise = null;
+let dbInitPromise = null;
+let bootstrapCompleted = false;
 
-async function ensureInitialized() {
+function ensureAppCreated() {
   if (!cachedConfig) {
     cachedConfig = loadEnvConfig();
     cachedLogger = createLogger(cachedConfig.logLevel);
     cachedApp = createApp(cachedConfig, { logger: cachedLogger });
   }
+  return cachedApp;
+}
 
-  if (getDatabaseStatus().isConnected) {
-    return cachedApp;
+async function ensureDatabaseReady() {
+  if (getDatabaseStatus().isConnected && bootstrapCompleted) {
+    return;
   }
 
-  if (!initPromise) {
-    initPromise = (async () => {
-      await connectDatabase(cachedConfig.mongodbUri, cachedLogger);
-      await bootstrapInitialAdminFromEnv(cachedConfig, cachedLogger);
-      return cachedApp;
+  if (!dbInitPromise) {
+    dbInitPromise = (async () => {
+      if (!getDatabaseStatus().isConnected) {
+        await connectDatabase(cachedConfig.mongodbUri, cachedLogger);
+      }
+      if (!bootstrapCompleted) {
+        await bootstrapInitialAdminFromEnv(cachedConfig, cachedLogger);
+        bootstrapCompleted = true;
+      }
     })().catch((err) => {
-      initPromise = null;
+      dbInitPromise = null;
       throw err;
     });
   }
 
-  return initPromise;
+  await dbInitPromise;
+}
+
+function classifyInitError(err) {
+  const msg = String(err?.message || '');
+  if (msg.startsWith('Invalid environment configuration:')) {
+    // Validation errors contain only env var names and rule hints (no secret values)
+    return { status: 500, code: 'CONFIG_ERROR', message: msg };
+  }
+  if (msg.includes('INITIAL_ADMIN') || msg.includes('INITIAL_HOUSEHOLD')) {
+    return { status: 500, code: 'BOOTSTRAP_CONFIG_ERROR', message: msg };
+  }
+  return {
+    status: 503,
+    code: 'DATABASE_UNAVAILABLE',
+    message:
+      'Unable to connect to MongoDB. Verify MONGODB_URI and Atlas Network Access (0.0.0.0/0), then check Vercel Function Logs.'
+  };
 }
 
 /**
  * Vercel Serverless Function entrypoint for the HouseLedger Express REST API.
- * Note: Persistent Socket.IO WebSockets require a long-running Node host (e.g. Render/Railway);
- * on Vercel all REST API endpoints run cleanly with cached MongoDB connections.
+ * Catches startup/connection errors cleanly instead of crashing with opaque FUNCTION_INVOCATION_FAILED.
  */
 export default async function handler(req, res) {
-  const app = await ensureInitialized();
+  let app;
+  try {
+    app = ensureAppCreated();
+  } catch (err) {
+    console.error('[HouseLedger Vercel Startup Error]', err?.message || err);
+    const info = classifyInitError(err);
+    return res.status(info.status).json({
+      success: false,
+      error: {
+        code: info.code,
+        message: info.message
+      }
+    });
+  }
+
+  const reqPath = (req.url || '/').split('?')[0];
+  const isLivenessOnly = reqPath === '/' || reqPath === '/health' || reqPath === '/api/v1/health';
+
+  if (isLivenessOnly) {
+    // Attempt non-blocking DB warm-up; never crash liveness endpoints if MongoDB is unreachable
+    try {
+      await ensureDatabaseReady();
+    } catch (err) {
+      console.error('[HouseLedger Vercel DB Init Warning]', err?.name, err?.message);
+    }
+    return app(req, res);
+  }
+
+  try {
+    await ensureDatabaseReady();
+  } catch (err) {
+    console.error('[HouseLedger Vercel DB/Bootstrap Error]', err?.name, err?.message);
+    const info = classifyInitError(err);
+    return res.status(info.status).json({
+      success: false,
+      error: {
+        code: info.code,
+        message: info.message
+      }
+    });
+  }
+
   return app(req, res);
 }

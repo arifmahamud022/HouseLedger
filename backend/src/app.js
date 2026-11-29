@@ -61,7 +61,21 @@ export function createApp(config, options = {}) {
   app.locals.logger = log;
   app.locals.rateLimiters = rateLimiters;
 
-  // Root liveness/readiness health endpoint + versioned API routes
+  // Root info + liveness/readiness health endpoints + versioned API routes
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: 'HouseLedger API is running',
+      data: {
+        service: 'houseledger-api',
+        endpoints: {
+          health: '/health',
+          ready: '/health/ready',
+          apiV1: '/api/v1'
+        }
+      }
+    });
+  });
   app.use('/health', healthRoutes);
   app.use('/api', rateLimiters.apiLimiter);
   app.use('/api/v1', createApiV1Router(rateLimiters));

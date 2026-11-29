@@ -30,10 +30,11 @@ export async function connectDatabase(mongodbUri, log = logger) {
     log.warn('MongoDB disconnected');
   });
 
+  const isServerless = Boolean(process.env.VERCEL);
   await mongoose.connect(mongodbUri, {
-    maxPoolSize: 20,
-    minPoolSize: 2,
-    serverSelectionTimeoutMS: 10000,
+    maxPoolSize: isServerless ? 10 : 20,
+    minPoolSize: isServerless ? 0 : 2,
+    serverSelectionTimeoutMS: isServerless ? 7000 : 10000,
     socketTimeoutMS: 45000
   });
 

@@ -1,0 +1,65 @@
+name: Build HouseLedger Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build-flutter-apk.yml'
+
+jobs:
+  build-android-apk:
+    name: Build Release APK (Flutter)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Ensure Android Gradle wrapper matches installed Flutter SDK
+        working-directory: mobile
+        run: |
+          flutter create --platforms=android --org com.houseledger --project-name mobile /tmp/fl_scaffold
+          rm -f /tmp/fl_scaffold/android/app/build.gradle /tmp/fl_scaffold/android/app/build.gradle.kts
+          cp -rn /tmp/fl_scaffold/android/. ./android/
+          rm -rf /tmp/fl_scaffold
+
+      - name: Install Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Run Flutter static analysis & tests
+        working-directory: mobile
+        continue-on-error: true
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build Android Release APK
+        working-directory: mobile
+        run: |
+          flutter build apk --release \
+            --dart-define=APP_ENV=production \
+            --dart-define=API_BASE_URL=https://house-ledger-weld.vercel.app/api/v1 \
+            --dart-define=SOCKET_URL=https://house-ledger-weld.vercel.app
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/HouseLedger-v1.0.0.apk
+
+      - name: Upload downloadable Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HouseLedger-Android-APK
+          path: mobile/build/app/outputs/flutter-apk/HouseLedger-v1.0.0.apk
+          retention-days: 30

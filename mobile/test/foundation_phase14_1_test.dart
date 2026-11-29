@@ -24,10 +24,13 @@ void main() {
       expect(AppEnvironment.fromName('unknown'), AppEnvironment.development);
     });
 
-    test('defaults to development configuration without trailing slash', () {
-      expect(AppConfig.environment, AppEnvironment.development);
+    test('defaults to production HTTPS configuration without trailing slash', () {
+      expect(AppConfig.environment, AppEnvironment.production);
+      expect(AppConfig.apiBaseUrl, 'https://house-ledger-weld.vercel.app/api/v1');
+      expect(AppConfig.socketUrl, 'https://house-ledger-weld.vercel.app');
       expect(AppConfig.apiBaseUrl.endsWith('/'), isFalse);
       expect(AppConfig.socketUrl.endsWith('/'), isFalse);
+      expect(AppConfig.isSecureProductionTransport, isTrue);
       expect(AppConfig.connectTimeout.inSeconds, greaterThan(0));
       expect(AppConfig.receiveTimeout.inSeconds, greaterThan(0));
       expect(AppConfig.sendTimeout.inSeconds, greaterThan(0));

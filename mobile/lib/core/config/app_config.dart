@@ -36,7 +36,7 @@ class AppConfig {
 
   static const String _envRaw = String.fromEnvironment(
     'APP_ENV',
-    defaultValue: 'development',
+    defaultValue: 'production',
   );
 
   static const String _apiBaseUrlOverride = String.fromEnvironment(
@@ -64,9 +64,9 @@ class AppConfig {
       case AppEnvironment.development:
         return 'http://10.0.2.2:5000/api/v1';
       case AppEnvironment.staging:
-        return 'https://staging-api.houseledger.app/api/v1';
+        return 'https://house-ledger-weld.vercel.app/api/v1';
       case AppEnvironment.production:
-        return 'https://api.houseledger.app/api/v1';
+        return 'https://house-ledger-weld.vercel.app/api/v1';
     }
   }
 
@@ -78,9 +78,9 @@ class AppConfig {
       case AppEnvironment.development:
         return 'http://10.0.2.2:5000';
       case AppEnvironment.staging:
-        return 'https://staging-api.houseledger.app';
+        return 'https://house-ledger-weld.vercel.app';
       case AppEnvironment.production:
-        return 'https://api.houseledger.app';
+        return 'https://house-ledger-weld.vercel.app';
     }
   }
 
