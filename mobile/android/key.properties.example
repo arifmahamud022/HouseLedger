@@ -1,0 +1,8 @@
+# Android Release Signing Configuration Template
+# Copy this file to `mobile/android/key.properties` on your local/CI build machine.
+# NEVER commit `key.properties` or `.jks` / `.keystore` files to Git!
+
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=/absolute/path/to/houseledger-upload-keystore.jks

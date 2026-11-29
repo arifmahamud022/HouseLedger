@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile and household membership index for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User full display name." },
+        "email": { "type": "string", "description": "User email address." },
+        "activeHouseholdId": { "type": "string", "description": "Currently selected household ID." },
+        "householdIds": { "type": "array", "description": "List of household IDs the user belongs to." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "email", "activeHouseholdId", "householdIds", "createdAt", "updatedAt"]
+    },
+    "Household": {
+      "title": "Household",
+      "description": "Multi-tenant household root configuration and membership access control lists.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Household display name." },
+        "currencyCode": { "type": "string", "description": "Currency ISO code, default BDT." },
+        "currencySymbol": { "type": "string", "description": "Currency display symbol, default ৳." },
+        "inviteCode": { "type": "string", "description": "Active invite code for members to join." },
+        "adminUids": { "type": "array", "description": "Authorized Admin Firebase UIDs." },
+        "memberUids": { "type": "array", "description": "All linked household member Firebase UIDs including admins." },
+        "createdByUid": { "type": "string", "description": "UID of the creator admin." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["name", "currencyCode", "currencySymbol", "inviteCode", "adminUids", "memberUids", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "HouseholdInvite": {
+      "title": "HouseholdInvite",
+      "description": "Invite code lookup record for joining a household.",
+      "type": "object",
+      "properties": {
+        "householdId": { "type": "string", "description": "Target household document ID." },
+        "householdName": { "type": "string", "description": "Target household display name." },
+        "createdByUid": { "type": "string", "description": "Admin UID who created the invite." },
+        "active": { "type": "boolean", "description": "Whether the invite code is currently active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["householdId", "householdName", "createdByUid", "active", "createdAt", "updatedAt"]
+    },
+    "HouseholdMember": {
+      "title": "HouseholdMember",
+      "description": "Household member identity, role, joining/deactivation effective dates, and Google UID link.",
+      "type": "object",
+      "properties": {
+        "householdId": { "type": "string", "description": "Parent household ID." },
+        "memberUids": { "type": "array", "description": "Denormalized household member UIDs for secure list queries." },
+        "fullName": { "type": "string", "description": "Member full name." },
+        "email": { "type": "string", "description": "Member email address." },
+        "role": { "type": "string", "enum": ["ADMIN", "MEMBER"], "description": "Role inside the household." },
+        "active": { "type": "boolean", "description": "Whether the member is currently active." },
+        "joiningDate": { "type": "string", "description": "Effective joining date in YYYY-MM-DD format." },
+        "deactivatedDate": { "type": "string", "description": "Effective deactivation date in YYYY-MM-DD format or empty string." },
+        "linkedUid": { "type": "string", "description": "Linked Firebase Auth UID or empty string if pending sign-in." },
+        "avatarColorIndex": { "type": "integer", "description": "Index for consistent avatar color styling." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["householdId", "memberUids", "fullName", "email", "role", "active", "joiningDate", "deactivatedDate", "linkedUid", "avatarColorIndex", "createdAt", "updatedAt"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Immutable-snapshot financial transaction (DEPOSIT or EXPENSE) stored in integer paisa.",
+      "type": "object",
+      "properties": {
+        "householdId": { "type": "string", "description": "Parent household ID." },
+        "memberUids": { "type": "array", "description": "Denormalized household member UIDs for secure list queries." },
+        "type": { "type": "string", "enum": ["DEPOSIT", "EXPENSE"], "description": "Transaction type." },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVERSED"], "description": "Lifecycle status; financial records are never silently deleted." },
+        "title": { "type": "string", "description": "Free-text expense or deposit title (no predefined categories)." },
+        "description": { "type": "string", "description": "Optional notes or details." },
+        "amountPaisa": { "type": "integer", "description": "Positive monetary amount in integer paisa (1 BDT = 100 paisa)." },
+        "effectiveDate": { "type": "string", "description": "Transaction date in YYYY-MM-DD format." },
+        "targetMemberId": { "type": "string", "description": "Recipient member ID for DEPOSIT transactions." },
+        "targetMemberName": { "type": "string", "description": "Recipient member name for DEPOSIT transactions." },
+        "paidByMemberId": { "type": "string", "description": "Member who physically paid for EXPENSE (informational only, no credit)." },
+        "paidByMemberName": { "type": "string", "description": "Name of member who physically paid." },
+        "createdByUid": { "type": "string", "description": "Firebase UID of authenticated creator." },
+        "createdByMemberId": { "type": "string", "description": "Household member ID of creator." },
+        "createdByName": { "type": "string", "description": "Display name of creator." },
+        "eligibleMemberIds": { "type": "array", "description": "Immutable snapshot of eligible active member IDs at creation." },
+        "sharesPaisa": { "type": "object", "description": "Immutable map of memberId to equal share in integer paisa." },
+        "revisionCount": { "type": "integer", "description": "Number of approved revisions applied." },
+        "lastRequestId": { "type": "string", "description": "ID of last approved edit/delete request." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["householdId", "memberUids", "type", "status", "title", "description", "amountPaisa", "effectiveDate", "targetMemberId", "targetMemberName", "paidByMemberId", "paidByMemberName", "createdByUid", "createdByMemberId", "createdByName", "eligibleMemberIds", "sharesPaisa", "revisionCount", "lastRequestId", "createdAt", "updatedAt"]
+    },
+    "TransactionRequest": {
+      "title": "TransactionRequest",
+      "description": "Shared edit or delete request requiring peer approval from another eligible household member.",
+      "type": "object",
+      "properties": {
+        "householdId": { "type": "string", "description": "Parent household ID." },
+        "memberUids": { "type": "array", "description": "Denormalized household member UIDs for secure list queries." },
+        "transactionId": { "type": "string", "description": "Target transaction ID." },
+        "requestType": { "type": "string", "enum": ["EDIT", "DELETE"], "description": "Type of requested change." },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"], "description": "Approval workflow status." },
+        "reason": { "type": "string", "description": "Explanation for the edit or delete request." },
+        "requesterUid": { "type": "string", "description": "Firebase UID of requester." },
+        "requesterMemberId": { "type": "string", "description": "Member ID of requester." },
+        "requesterName": { "type": "string", "description": "Display name of requester." },
+        "originalCreatorUid": { "type": "string", "description": "Original transaction creator UID (cannot approve)." },
+        "originalCreatorName": { "type": "string", "description": "Original transaction creator display name." },
+        "originalTitle": { "type": "string", "description": "Original transaction title." },
+        "originalAmountPaisa": { "type": "integer", "description": "Original amount in paisa." },
+        "originalEffectiveDate": { "type": "string", "description": "Original date YYYY-MM-DD." },
+        "originalPaidByMemberId": { "type": "string", "description": "Original Paid By member ID." },
+        "originalPaidByMemberName": { "type": "string", "description": "Original Paid By member name." },
+        "originalDescription": { "type": "string", "description": "Original description." },
+        "originalType": { "type": "string", "enum": ["DEPOSIT", "EXPENSE"], "description": "Original transaction type." },
+        "proposedTitle": { "type": "string", "description": "Proposed edited title." },
+        "proposedAmountPaisa": { "type": "integer", "description": "Proposed edited amount in paisa." },
+        "proposedEffectiveDate": { "type": "string", "description": "Proposed edited date YYYY-MM-DD." },
+        "proposedPaidByMemberId": { "type": "string", "description": "Proposed Paid By member ID." },
+        "proposedPaidByMemberName": { "type": "string", "description": "Proposed Paid By member name." },
+        "proposedDescription": { "type": "string", "description": "Proposed edited description." },
+        "approverUid": { "type": "string", "description": "Firebase UID of approver/rejector or empty while pending." },
+        "approverMemberId": { "type": "string", "description": "Member ID of approver/rejector." },
+        "approverName": { "type": "string", "description": "Display name of approver/rejector." },
+        "decisionNote": { "type": "string", "description": "Optional note from approver/rejector." },
+        "decidedAtMillis": { "type": "integer", "description": "Epoch millis when decided, 0 while pending." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["householdId", "memberUids", "transactionId", "requestType", "status", "reason", "requesterUid", "requesterMemberId", "requesterName", "originalCreatorUid", "originalCreatorName", "originalTitle", "originalAmountPaisa", "originalEffectiveDate", "originalPaidByMemberId", "originalPaidByMemberName", "originalDescription", "originalType", "proposedTitle", "proposedAmountPaisa", "proposedEffectiveDate", "proposedPaidByMemberId", "proposedPaidByMemberName", "proposedDescription", "approverUid", "approverMemberId", "approverName", "decisionNote", "decidedAtMillis", "createdAt", "updatedAt"]
+    },
+    "HouseholdNotification": {
+      "title": "HouseholdNotification",
+      "description": "Real-time activity notification scoped to a household.",
+      "type": "object",
+      "properties": {
+        "householdId": { "type": "string", "description": "Parent household ID." },
+        "memberUids": { "type": "array", "description": "Denormalized household member UIDs for secure list queries." },
+        "type": { "type": "string", "enum": ["DEPOSIT", "EXPENSE", "REQUEST_SUBMITTED", "REQUEST_APPROVED", "REQUEST_REJECTED", "MEMBER_ADDED", "MEMBER_STATUS", "SETTINGS_UPDATED"], "description": "Notification category." },
+        "title": { "type": "string", "description": "Notification headline." },
+        "message": { "type": "string", "description": "Notification body." },
+        "actorUid": { "type": "string", "description": "Firebase UID who triggered the event." },
+        "actorName": { "type": "string", "description": "Display name of actor." },
+        "referenceId": { "type": "string", "description": "Related entity ID." },
+        "readByUids": { "type": "array", "description": "UIDs of members who have read this notification." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["householdId", "memberUids", "type", "title", "message", "actorUid", "actorName", "referenceId", "readByUids", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only immutable audit log entry for financial and administrative actions.",
+      "type": "object",
+      "properties": {
+        "householdId": { "type": "string", "description": "Parent household ID." },
+        "memberUids": { "type": "array", "description": "Denormalized household member UIDs for secure list queries." },
+        "action": { "type": "string", "description": "Action code." },
+        "actorUid": { "type": "string", "description": "Firebase UID of actor." },
+        "actorName": { "type": "string", "description": "Display name of actor." },
+        "targetId": { "type": "string", "description": "Affected resource ID." },
+        "summary": { "type": "string", "description": "Human-readable audit summary." },
+        "details": { "type": "string", "description": "Extended details." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["householdId", "memberUids", "action", "actorUid", "actorName", "targetId", "summary", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and active household reference."
+    },
+    "/households/{householdId}": {
+      "schema": { "$ref": "#/entities/Household" },
+      "description": "Multi-tenant household root document."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/HouseholdInvite" },
+      "description": "Household invite lookup records."
+    },
+    "/households/{householdId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/HouseholdMember" },
+      "description": "Household members and membership effective dates."
+    },
+    "/households/{householdId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "Deposits and shared expenses with immutable split snapshots."
+    },
+    "/households/{householdId}/transactionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/TransactionRequest" },
+      "description": "Shared edit and delete requests with peer approval workflow."
+    },
+    "/households/{householdId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/HouseholdNotification" },
+      "description": "Household real-time notifications."
+    },
+    "/households/{householdId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable household audit logs."
+    }
+  }
+}

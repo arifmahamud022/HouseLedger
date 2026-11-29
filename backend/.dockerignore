@@ -1,0 +1,11 @@
+node_modules
+.env
+.env.*
+!.env.example
+tests
+coverage
+docs
+*.log
+.git
+backups
+*.archive.gz

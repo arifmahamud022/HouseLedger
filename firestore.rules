@@ -1,0 +1,595 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Primitive Helpers (Evaluation Order: Auth -> Static Validation -> DB Reads)
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isOptionalDateStr(d) {
+      return d is string && (d.size() == 0 || (d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    function isValidUidList(listVal, minLen, maxLen) {
+      return listVal is list &&
+             listVal.size() >= minLen &&
+             listVal.size() <= maxLen &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() &&
+             ('email_verified' in request.auth.token) &&
+             request.auth.token.email_verified == true &&
+             ('email' in request.auth.token) &&
+             request.auth.token.email == 'arifmahamud.bdcalling@gmail.com';
+    }
+
+    function householdDoc(householdId) {
+      return get(/databases/$(database)/documents/households/$(householdId));
+    }
+
+    function householdDocAfter(householdId) {
+      return getAfter(/databases/$(database)/documents/households/$(householdId));
+    }
+
+    function isHouseholdMember(householdId) {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/households/$(householdId)) &&
+             request.auth.uid in householdDoc(householdId).data.memberUids;
+    }
+
+    function isHouseholdAdmin(householdId) {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/households/$(householdId)) &&
+             request.auth.uid in householdDoc(householdId).data.adminUids;
+    }
+
+    function isHouseholdMemberAfter(householdId) {
+      return isSignedIn() &&
+             existsAfter(/databases/$(database)/documents/households/$(householdId)) &&
+             request.auth.uid in householdDocAfter(householdId).data.memberUids;
+    }
+
+    function isHouseholdAdminAfter(householdId) {
+      return isSignedIn() &&
+             existsAfter(/databases/$(database)/documents/households/$(householdId)) &&
+             request.auth.uid in householdDocAfter(householdId).data.adminUids;
+    }
+
+    function isSelfUidAddedToList(oldList, newList) {
+      return !(request.auth.uid in oldList) &&
+             (request.auth.uid in newList) &&
+             newList.size() == oldList.size() + 1 &&
+             newList.hasAll(oldList);
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'email', 'activeHouseholdId', 'householdIds', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'email', 'activeHouseholdId', 'householdIds', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.activeHouseholdId is string && data.activeHouseholdId.size() <= 128 &&
+             isValidUidList(data.householdIds, 0, 20) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHousehold(data) {
+      return data.keys().hasAll(['name', 'currencyCode', 'currencySymbol', 'inviteCode', 'adminUids', 'memberUids', 'createdByUid', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['name', 'currencyCode', 'currencySymbol', 'inviteCode', 'adminUids', 'memberUids', 'createdByUid', 'createdAt', 'updatedAt']) &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+             data.currencyCode is string && data.currencyCode.size() >= 3 && data.currencyCode.size() <= 6 &&
+             data.currencySymbol is string && data.currencySymbol.size() >= 1 && data.currencySymbol.size() <= 4 &&
+             data.inviteCode is string && data.inviteCode.size() >= 6 && data.inviteCode.size() <= 16 && data.inviteCode.matches('^[A-Z0-9]+$') &&
+             isValidUidList(data.adminUids, 1, 20) &&
+             isValidUidList(data.memberUids, 1, 50) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll(['householdId', 'householdName', 'createdByUid', 'active', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['householdId', 'householdName', 'createdByUid', 'active', 'createdAt', 'updatedAt']) &&
+             isValidId(data.householdId) &&
+             data.householdName is string && data.householdName.size() >= 2 && data.householdName.size() <= 80 &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['householdId', 'memberUids', 'fullName', 'email', 'role', 'active', 'joiningDate', 'deactivatedDate', 'linkedUid', 'avatarColorIndex', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['householdId', 'memberUids', 'fullName', 'email', 'role', 'active', 'joiningDate', 'deactivatedDate', 'linkedUid', 'avatarColorIndex', 'createdAt', 'updatedAt']) &&
+             isValidId(data.householdId) &&
+             isValidUidList(data.memberUids, 1, 50) &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             (data.role == 'ADMIN' || data.role == 'MEMBER') &&
+             data.active is bool &&
+             isValidDateStr(data.joiningDate) &&
+             isOptionalDateStr(data.deactivatedDate) &&
+             data.linkedUid is string && data.linkedUid.size() <= 128 &&
+             data.avatarColorIndex is int && data.avatarColorIndex >= 0 && data.avatarColorIndex <= 15 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+               'householdId', 'memberUids', 'type', 'status', 'title', 'description',
+               'amountPaisa', 'effectiveDate', 'targetMemberId', 'targetMemberName',
+               'paidByMemberId', 'paidByMemberName', 'createdByUid', 'createdByMemberId',
+               'createdByName', 'eligibleMemberIds', 'sharesPaisa', 'revisionCount',
+               'lastRequestId', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'householdId', 'memberUids', 'type', 'status', 'title', 'description',
+               'amountPaisa', 'effectiveDate', 'targetMemberId', 'targetMemberName',
+               'paidByMemberId', 'paidByMemberName', 'createdByUid', 'createdByMemberId',
+               'createdByName', 'eligibleMemberIds', 'sharesPaisa', 'revisionCount',
+               'lastRequestId', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.householdId) &&
+             isValidUidList(data.memberUids, 1, 50) &&
+             (data.type == 'DEPOSIT' || data.type == 'EXPENSE') &&
+             (data.status == 'ACTIVE' || data.status == 'REVERSED') &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.amountPaisa is int && data.amountPaisa > 0 && data.amountPaisa <= 100000000000 &&
+             isValidDateStr(data.effectiveDate) &&
+             data.targetMemberId is string && data.targetMemberId.size() <= 128 &&
+             data.targetMemberName is string && data.targetMemberName.size() <= 80 &&
+             data.paidByMemberId is string && data.paidByMemberId.size() <= 128 &&
+             data.paidByMemberName is string && data.paidByMemberName.size() <= 80 &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdByMemberId is string && data.createdByMemberId.size() >= 1 && data.createdByMemberId.size() <= 128 &&
+             data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 80 &&
+             isValidUidList(data.eligibleMemberIds, 0, 50) &&
+             data.sharesPaisa is map && data.sharesPaisa.size() <= 50 &&
+             data.revisionCount is int && data.revisionCount >= 0 && data.revisionCount <= 1000 &&
+             data.lastRequestId is string && data.lastRequestId.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt) &&
+             (data.type == 'DEPOSIT' ? data.targetMemberId.size() >= 1 : (data.paidByMemberId.size() >= 1 && data.eligibleMemberIds.size() >= 1 && data.sharesPaisa.size() >= 1));
+    }
+
+    function isValidTransactionRequest(data) {
+      return data.keys().hasAll([
+               'householdId', 'memberUids', 'transactionId', 'requestType', 'status', 'reason',
+               'requesterUid', 'requesterMemberId', 'requesterName',
+               'originalCreatorUid', 'originalCreatorName',
+               'originalTitle', 'originalAmountPaisa', 'originalEffectiveDate',
+               'originalPaidByMemberId', 'originalPaidByMemberName', 'originalDescription', 'originalType',
+               'proposedTitle', 'proposedAmountPaisa', 'proposedEffectiveDate',
+               'proposedPaidByMemberId', 'proposedPaidByMemberName', 'proposedDescription',
+               'approverUid', 'approverMemberId', 'approverName', 'decisionNote', 'decidedAtMillis',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'householdId', 'memberUids', 'transactionId', 'requestType', 'status', 'reason',
+               'requesterUid', 'requesterMemberId', 'requesterName',
+               'originalCreatorUid', 'originalCreatorName',
+               'originalTitle', 'originalAmountPaisa', 'originalEffectiveDate',
+               'originalPaidByMemberId', 'originalPaidByMemberName', 'originalDescription', 'originalType',
+               'proposedTitle', 'proposedAmountPaisa', 'proposedEffectiveDate',
+               'proposedPaidByMemberId', 'proposedPaidByMemberName', 'proposedDescription',
+               'approverUid', 'approverMemberId', 'approverName', 'decisionNote', 'decidedAtMillis',
+               'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.householdId) &&
+             isValidUidList(data.memberUids, 1, 50) &&
+             isValidId(data.transactionId) &&
+             (data.requestType == 'EDIT' || data.requestType == 'DELETE') &&
+             (data.status == 'PENDING' || data.status == 'APPROVED' || data.status == 'REJECTED') &&
+             data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 300 &&
+             data.requesterUid is string && data.requesterUid.size() >= 1 && data.requesterUid.size() <= 128 &&
+             data.requesterMemberId is string && data.requesterMemberId.size() >= 1 && data.requesterMemberId.size() <= 128 &&
+             data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 80 &&
+             data.originalCreatorUid is string && data.originalCreatorUid.size() >= 1 && data.originalCreatorUid.size() <= 128 &&
+             data.originalCreatorName is string && data.originalCreatorName.size() >= 1 && data.originalCreatorName.size() <= 80 &&
+             data.originalTitle is string && data.originalTitle.size() >= 1 && data.originalTitle.size() <= 120 &&
+             data.originalAmountPaisa is int && data.originalAmountPaisa > 0 && data.originalAmountPaisa <= 100000000000 &&
+             isValidDateStr(data.originalEffectiveDate) &&
+             data.originalPaidByMemberId is string && data.originalPaidByMemberId.size() <= 128 &&
+             data.originalPaidByMemberName is string && data.originalPaidByMemberName.size() <= 80 &&
+             data.originalDescription is string && data.originalDescription.size() <= 500 &&
+             (data.originalType == 'DEPOSIT' || data.originalType == 'EXPENSE') &&
+             data.proposedTitle is string && data.proposedTitle.size() <= 120 &&
+             data.proposedAmountPaisa is int && data.proposedAmountPaisa >= 0 && data.proposedAmountPaisa <= 100000000000 &&
+             isOptionalDateStr(data.proposedEffectiveDate) &&
+             data.proposedPaidByMemberId is string && data.proposedPaidByMemberId.size() <= 128 &&
+             data.proposedPaidByMemberName is string && data.proposedPaidByMemberName.size() <= 80 &&
+             data.proposedDescription is string && data.proposedDescription.size() <= 500 &&
+             data.approverUid is string && data.approverUid.size() <= 128 &&
+             data.approverMemberId is string && data.approverMemberId.size() <= 128 &&
+             data.approverName is string && data.approverName.size() <= 80 &&
+             data.decisionNote is string && data.decisionNote.size() <= 300 &&
+             data.decidedAtMillis is int && data.decidedAtMillis >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['householdId', 'memberUids', 'type', 'title', 'message', 'actorUid', 'actorName', 'referenceId', 'readByUids', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['householdId', 'memberUids', 'type', 'title', 'message', 'actorUid', 'actorName', 'referenceId', 'readByUids', 'createdAt', 'updatedAt']) &&
+             isValidId(data.householdId) &&
+             isValidUidList(data.memberUids, 1, 50) &&
+             data.type in ['DEPOSIT', 'EXPENSE', 'REQUEST_SUBMITTED', 'REQUEST_APPROVED', 'REQUEST_REJECTED', 'MEMBER_ADDED', 'MEMBER_STATUS', 'SETTINGS_UPDATED'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 300 &&
+             data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80 &&
+             data.referenceId is string && data.referenceId.size() <= 128 &&
+             isValidUidList(data.readByUids, 0, 50) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['householdId', 'memberUids', 'action', 'actorUid', 'actorName', 'targetId', 'summary', 'details', 'createdAt']) &&
+             data.keys().hasOnly(['householdId', 'memberUids', 'action', 'actorUid', 'actorName', 'targetId', 'summary', 'details', 'createdAt']) &&
+             isValidId(data.householdId) &&
+             isValidUidList(data.memberUids, 1, 50) &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 60 &&
+             data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80 &&
+             data.targetId is string && data.targetId.size() <= 128 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300 &&
+             data.details is string && data.details.size() <= 600 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // =========================================================================
+    // Collection 1: /userProfiles/{userId} (Strict PII Owner Isolation)
+    // =========================================================================
+    match /userProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'activeHouseholdId', 'householdIds', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // Collection 2: /invites/{inviteCode} (Exact-Code Lookup Only)
+    // =========================================================================
+    match /invites/{inviteCode} {
+      allow get: if isSignedIn() && isValidId(inviteCode);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(inviteCode) &&
+                       isValidInvite(incoming()) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       isHouseholdAdminAfter(incoming().householdId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(inviteCode) &&
+                       isValidInvite(incoming()) &&
+                       incoming().householdId == existing().householdId &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       isHouseholdAdmin(existing().householdId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['householdName', 'active', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(inviteCode) &&
+                       isHouseholdAdmin(existing().householdId);
+    }
+
+    // =========================================================================
+    // Collection 3: /households/{householdId} (Multi-Tenant Root)
+    // =========================================================================
+    match /households/{householdId} {
+      allow get: if isSignedIn() && isValidId(householdId) && request.auth.uid in existing().memberUids;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+                       isValidId(householdId) &&
+                       isValidHousehold(incoming()) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       request.auth.uid in incoming().adminUids &&
+                       request.auth.uid in incoming().memberUids;
+
+      allow update: if isSignedIn() &&
+                       isValidId(householdId) &&
+                       isValidHousehold(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Household Admin updates settings, invite code, or roles
+                         ((request.auth.uid in existing().adminUids || isBootstrapAdmin()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'currencyCode', 'currencySymbol', 'inviteCode', 'adminUids', 'memberUids', 'updatedAt'])) ||
+                         // Action 2: Invited user joins household by adding ONLY their own UID to memberUids
+                         (isSelfUidAddedToList(existing().memberUids, incoming().memberUids) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                           exists(/databases/$(database)/documents/invites/$(existing().inviteCode)) &&
+                           get(/databases/$(database)/documents/invites/$(existing().inviteCode)).data.active == true &&
+                           get(/databases/$(database)/documents/invites/$(existing().inviteCode)).data.householdId == householdId)
+                       );
+
+      allow delete: if false;
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /households/{householdId}/members/{memberId}
+      // -----------------------------------------------------------------------
+      match /members/{memberId} {
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+        allow get: if isSignedIn() && isValidId(householdId) && isValidId(memberId) && isHouseholdMember(householdId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(memberId) &&
+                         isValidMember(incoming()) &&
+                         incoming().householdId == householdId &&
+                         (
+                           // Action 1: Admin creates member (including initial admin during household creation batch)
+                           isHouseholdAdminAfter(householdId) ||
+                           // Action 2: Self-joining invited user creates their own MEMBER profile
+                           (isHouseholdMemberAfter(householdId) &&
+                             incoming().role == 'MEMBER' &&
+                             incoming().linkedUid == request.auth.uid &&
+                             incoming().active == true)
+                         );
+
+        allow update: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(memberId) &&
+                         isValidMember(incoming()) &&
+                         incoming().householdId == existing().householdId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action 1: Admin edits member info, active status, deactivation date, role, or syncs memberUids
+                           ((isHouseholdAdmin(householdId) || isBootstrapAdmin()) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'role', 'active', 'joiningDate', 'deactivatedDate', 'linkedUid', 'avatarColorIndex', 'memberUids', 'updatedAt'])) ||
+                           // Action 2: Member updates ONLY their own name, email, or avatar color (never role, joiningDate, active, or balance)
+                           (isHouseholdMember(householdId) &&
+                             existing().linkedUid == request.auth.uid &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'avatarColorIndex', 'updatedAt'])) ||
+                           // Action 3: Newly joined user links their Google UID to their pre-created email-matched member record
+                           (isHouseholdMemberAfter(householdId) &&
+                             existing().linkedUid == '' &&
+                             incoming().linkedUid == request.auth.uid &&
+                             ('email_verified' in request.auth.token) &&
+                             request.auth.token.email_verified == true &&
+                             ('email' in request.auth.token) &&
+                             existing().email != '' &&
+                             existing().email == request.auth.token.email &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['linkedUid', 'memberUids', 'updatedAt'])) ||
+                           // Action 4: Newly joined member syncs their own UID into memberUids list
+                           (isHouseholdMemberAfter(householdId) &&
+                             isSelfUidAddedToList(existing().memberUids, incoming().memberUids) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+                         );
+
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /households/{householdId}/transactions/{transactionId}
+      // -----------------------------------------------------------------------
+      match /transactions/{transactionId} {
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+        allow get: if isSignedIn() && isValidId(householdId) && isValidId(transactionId) && isHouseholdMember(householdId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(transactionId) &&
+                         isValidTransaction(incoming()) &&
+                         incoming().householdId == householdId &&
+                         incoming().createdByUid == request.auth.uid &&
+                         incoming().status == 'ACTIVE' &&
+                         incoming().revisionCount == 0 &&
+                         incoming().lastRequestId == '' &&
+                         (
+                           // DEPOSIT is strictly ADMIN-ONLY
+                           (incoming().type == 'DEPOSIT' && isHouseholdAdmin(householdId)) ||
+                           // EXPENSE is allowed for any household member (even with negative balance)
+                           (incoming().type == 'EXPENSE' && isHouseholdMember(householdId))
+                         );
+
+        allow update: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(transactionId) &&
+                         isValidTransaction(incoming()) &&
+                         incoming().householdId == existing().householdId &&
+                         incoming().createdByUid == existing().createdByUid &&
+                         incoming().createdByMemberId == existing().createdByMemberId &&
+                         incoming().type == existing().type &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action 1: Atomic execution of an APPROVED peer TransactionRequest (never by original creator)
+                           (isHouseholdMember(householdId) &&
+                             existing().status == 'ACTIVE' &&
+                             request.auth.uid != existing().createdByUid &&
+                             incoming().lastRequestId.size() >= 1 &&
+                             incoming().revisionCount == existing().revisionCount + 1 &&
+                             existsAfter(/databases/$(database)/documents/households/$(householdId)/transactionRequests/$(incoming().lastRequestId)) &&
+                             getAfter(/databases/$(database)/documents/households/$(householdId)/transactionRequests/$(incoming().lastRequestId)).data.status == 'APPROVED' &&
+                             getAfter(/databases/$(database)/documents/households/$(householdId)/transactionRequests/$(incoming().lastRequestId)).data.transactionId == transactionId &&
+                             getAfter(/databases/$(database)/documents/households/$(householdId)/transactionRequests/$(incoming().lastRequestId)).data.approverUid == request.auth.uid &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'title', 'description', 'amountPaisa', 'effectiveDate',
+                               'paidByMemberId', 'paidByMemberName', 'targetMemberId', 'targetMemberName',
+                               'eligibleMemberIds', 'sharesPaisa', 'status', 'revisionCount',
+                               'lastRequestId', 'updatedAt'
+                             ])) ||
+                           // Action 2: Newly joined member syncs their own UID into memberUids list
+                           (isHouseholdMemberAfter(householdId) &&
+                             isSelfUidAddedToList(existing().memberUids, incoming().memberUids) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+                         );
+
+        // Financial records are NEVER silently deleted; delete requests mark status = 'REVERSED'
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /households/{householdId}/transactionRequests/{requestId}
+      // -----------------------------------------------------------------------
+      match /transactionRequests/{requestId} {
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+        allow get: if isSignedIn() && isValidId(householdId) && isValidId(requestId) && isHouseholdMember(householdId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(requestId) &&
+                         isValidTransactionRequest(incoming()) &&
+                         incoming().householdId == householdId &&
+                         incoming().requesterUid == request.auth.uid &&
+                         incoming().status == 'PENDING' &&
+                         incoming().approverUid == '' &&
+                         incoming().approverMemberId == '' &&
+                         incoming().approverName == '' &&
+                         incoming().decidedAtMillis == 0 &&
+                         isHouseholdMember(householdId) &&
+                         exists(/databases/$(database)/documents/households/$(householdId)/transactions/$(incoming().transactionId)) &&
+                         get(/databases/$(database)/documents/households/$(householdId)/transactions/$(incoming().transactionId)).data.status == 'ACTIVE' &&
+                         get(/databases/$(database)/documents/households/$(householdId)/transactions/$(incoming().transactionId)).data.createdByUid == incoming().originalCreatorUid;
+
+        allow update: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(requestId) &&
+                         isValidTransactionRequest(incoming()) &&
+                         incoming().householdId == existing().householdId &&
+                         incoming().transactionId == existing().transactionId &&
+                         incoming().requestType == existing().requestType &&
+                         incoming().requesterUid == existing().requesterUid &&
+                         incoming().originalCreatorUid == existing().originalCreatorUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action 1: Shared peer approval or rejection (ANY other eligible member, NEVER requester, NEVER original creator, terminal state locked)
+                           (isHouseholdMember(householdId) &&
+                             existing().status == 'PENDING' &&
+                             (incoming().status == 'APPROVED' || incoming().status == 'REJECTED') &&
+                             request.auth.uid != existing().requesterUid &&
+                             request.auth.uid != existing().originalCreatorUid &&
+                             incoming().approverUid == request.auth.uid &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'approverUid', 'approverMemberId', 'approverName', 'decisionNote', 'decidedAtMillis', 'updatedAt'])) ||
+                           // Action 2: Newly joined member syncs their own UID into memberUids list
+                           (isHouseholdMemberAfter(householdId) &&
+                             isSelfUidAddedToList(existing().memberUids, incoming().memberUids) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+                         );
+
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /households/{householdId}/notifications/{notificationId}
+      // -----------------------------------------------------------------------
+      match /notifications/{notificationId} {
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+        allow get: if isSignedIn() && isValidId(householdId) && isValidId(notificationId) && isHouseholdMember(householdId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(notificationId) &&
+                         isValidNotification(incoming()) &&
+                         incoming().householdId == householdId &&
+                         incoming().actorUid == request.auth.uid &&
+                         isHouseholdMemberAfter(householdId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(notificationId) &&
+                         isValidNotification(incoming()) &&
+                         incoming().householdId == existing().householdId &&
+                         incoming().actorUid == existing().actorUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action 1: Member marks notification read
+                           (isHouseholdMember(householdId) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['readByUids', 'updatedAt'])) ||
+                           // Action 2: Newly joined member syncs their own UID into memberUids list
+                           (isHouseholdMemberAfter(householdId) &&
+                             isSelfUidAddedToList(existing().memberUids, incoming().memberUids) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+                         );
+
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /households/{householdId}/auditLogs/{logId}
+      // -----------------------------------------------------------------------
+      match /auditLogs/{logId} {
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+        allow get: if isSignedIn() && isValidId(householdId) && isValidId(logId) && isHouseholdMember(householdId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(logId) &&
+                         isValidAuditLog(incoming()) &&
+                         incoming().householdId == householdId &&
+                         incoming().actorUid == request.auth.uid &&
+                         isHouseholdMemberAfter(householdId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(householdId) &&
+                         isValidId(logId) &&
+                         isValidAuditLog(incoming()) &&
+                         incoming().householdId == existing().householdId &&
+                         incoming().actorUid == existing().actorUid &&
+                         incoming().action == existing().action &&
+                         incoming().summary == existing().summary &&
+                         incoming().details == existing().details &&
+                         incoming().createdAt == existing().createdAt &&
+                         isHouseholdMemberAfter(householdId) &&
+                         isSelfUidAddedToList(existing().memberUids, incoming().memberUids) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['memberUids']);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

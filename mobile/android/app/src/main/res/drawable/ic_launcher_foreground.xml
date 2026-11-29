@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimal fintech House + Ledger monogram inside safe 66dp adaptive icon center zone -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M54,28 L30,47 L30,76 C30,78.2 31.8,80 34,80 L74,80 C76.2,80 78,78.2 78,76 L78,47 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M42,52 L66,52 L66,57 L42,57 Z M42,61 L66,61 L66,66 L42,66 Z M42,70 L58,70 L58,75 L42,75 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,35 L68,46 L40,46 Z" />
+</vector>

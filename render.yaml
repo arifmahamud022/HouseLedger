@@ -1,0 +1,65 @@
+# Render Blueprint — Production Deployment for HouseLedger Backend API & Socket.IO Server
+# Configure secret environment variables (sync: false) inside Render Dashboard -> Environment.
+# Never commit real secrets or MongoDB credentials to Git.
+
+services:
+  - type: web
+    name: houseledger-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    autoDeploy: true
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: LOG_LEVEL
+        value: info
+      - key: BCRYPT_SALT_ROUNDS
+        value: 12
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 30d
+      - key: JWT_RESTRICTED_EXPIRES_IN
+        value: 15m
+      - key: RATE_LIMIT_WINDOW_MS
+        value: 900000
+      - key: RATE_LIMIT_MAX_REQUESTS
+        value: 300
+      - key: AUTH_RATE_LIMIT_WINDOW_MS
+        value: 900000
+      - key: AUTH_RATE_LIMIT_MAX_REQUESTS
+        value: 20
+      - key: MUTATION_RATE_LIMIT_WINDOW_MS
+        value: 60000
+      - key: MUTATION_RATE_LIMIT_MAX_REQUESTS
+        value: 60
+      # Secrets — inject securely via Render Environment panel (never committed)
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: JWT_RESTRICTED_SECRET
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # One-time idempotent initial Admin bootstrap (remove password after initial creation)
+      - key: INITIAL_HOUSEHOLD_NAME
+        sync: false
+      - key: INITIAL_ADMIN_NAME
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: INITIAL_ADMIN_MUST_CHANGE_PASSWORD
+        value: "true"

@@ -1,0 +1,45 @@
+{
+  "name": "houseledger-backend",
+  "version": "1.0.0",
+  "description": "Household Management & Shared Expense Tracking API (Node.js, Express, MongoDB, Mongoose, JWT, Socket.IO)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "start:prod": "NODE_ENV=production node src/server.js",
+    "dev": "node --watch src/server.js",
+    "bootstrap:admin": "node src/scripts/bootstrapAdmin.js",
+    "db:verify-indexes": "node scripts/verifyIndexes.js",
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/scripts/bootstrapAdmin.js && node --check scripts/verifyIndexes.js && node --check api/index.js",
+    "test": "node --test tests/*.test.js",
+    "test:m1": "node --test tests/m1.infrastructure.test.js",
+    "test:models": "node --test tests/m2_m3.models_auth.test.js tests/phase13_2.models_bootstrap.test.js",
+    "test:auth": "node --test tests/mandatory_password_change.test.js tests/phase13_3.auth_security.test.js",
+    "test:members": "node --test tests/phase13_4.admin_member_management.test.js",
+    "test:transactions": "node --test tests/m4_m7_m8.financial_governance.test.js tests/phase13_5.deposits_expenses.test.js",
+    "test:financial": "node --test tests/m4_m7_m8.financial_governance.test.js tests/phase13_6.financial_engine.test.js",
+    "test:approvals": "node --test tests/m4_m7_m8.financial_governance.test.js tests/phase13_7.approval_workflow.test.js",
+    "test:dashboards": "node --test tests/phase13_8.dashboards_reporting.test.js",
+    "test:realtime": "node --test tests/phase13_9.realtime_socket.test.js",
+    "test:qa": "node --test tests/phase13_10.qa_acceptance.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.10.1",
+    "pino": "^9.6.0",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}

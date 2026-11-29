@@ -1,0 +1,6 @@
+{
+  "name": "HouseLedger",
+  "description": "Multi-user household financial management and shared expense tracking with real-time balances, joining-date splits, and collaborative edit/delete approvals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

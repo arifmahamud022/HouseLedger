@@ -1,0 +1,1081 @@
+# HOUSEHOLD MANAGEMENT APP
+## Complete Product Design & Full-Stack Development Master Prompt
+
+Act as a Senior Product Designer, UI/UX Architect, Flutter Developer, Backend Engineer, MongoDB Database Architect, and Security Engineer.
+
+I want you to build a complete, production-ready Household Management and Shared Expense Tracking Mobile Application.
+
+This is not a simple expense tracker. It is a multi-user household financial management system where members can manage deposits, grocery expenses, shared household costs, individual balances, and financial history.
+
+The application must have a premium, professional, human-designed UI/UX. It must not look like a generic AI-generated application.
+
+Build a real, functional application with a properly connected backend and database. Do not create a static UI prototype or use mock data as a replacement for actual functionality.
+
+==================================================
+1. TECHNOLOGY STACK
+==================================================
+
+Mobile Application:
+- Flutter
+- Dart
+- Material Design 3 with a custom design system
+
+Backend:
+- Node.js
+- Express.js
+- REST API
+
+Database:
+- MongoDB
+- Mongoose ODM
+
+Authentication:
+- JWT
+- bcrypt password hashing
+- Role-based permissions
+
+Real-time Communication:
+- Socket.IO
+
+Architecture:
+- Clean Architecture
+- Feature-based Flutter structure
+- Modular backend
+- Multi-household-ready architecture
+
+Use stable and mutually compatible dependencies.
+
+IMPORTANT:
+The required mobile application technology is Flutter. Do not silently replace Flutter with React Native, React, or a web application.
+
+If the AI Studio environment cannot directly compile Flutter, generate the complete Flutter source code and backend project with setup instructions.
+
+==================================================
+2. APPLICATION CONCEPT
+==================================================
+
+Create a Shared Household Financial Management System.
+
+Example household:
+
+- Arif
+- Rahim
+- Karim
+
+There will be one Admin who creates member accounts and manages initial deposits.
+
+Members can:
+- Log in to their accounts.
+- View the main household dashboard.
+- View every member's individual dashboard.
+- Add household expenses.
+- Select who paid for an expense.
+- View all household transactions.
+- View individual balances.
+- Update their profiles.
+- Change passwords.
+- Submit transaction edit/delete requests.
+- Approve or reject other members' transaction requests.
+
+The system must automatically distribute every household expense equally among eligible members.
+
+There must be no predefined expense categories.
+
+Members will manually enter expense titles.
+
+==================================================
+3. USER ROLES
+==================================================
+
+There are two primary roles:
+
+A. ADMIN
+B. HOUSEHOLD MEMBER
+
+IMPORTANT:
+Although Admin has additional management privileges, all members must have access to shared household financial information and transaction approval features.
+
+==================================================
+4. ADMIN PERMISSIONS
+==================================================
+
+Admin can:
+
+1. Create new member accounts.
+2. Edit member information.
+3. Activate or deactivate members.
+4. Add balance directly to any member.
+5. View all member balances.
+6. View the total household balance.
+7. View all deposits.
+8. View all expenses.
+9. View all transaction history.
+10. Add household expenses.
+11. Edit household settings.
+12. View financial reports.
+13. Manage household members.
+14. Change their own password.
+15. Submit transaction edit/delete requests.
+16. Approve or reject transaction edit/delete requests.
+17. View audit logs.
+18. Manage notifications.
+
+Admin must not be the only person allowed to approve transaction requests.
+
+==================================================
+5. MEMBER PERMISSIONS
+==================================================
+
+Every household member can:
+
+1. Log in using their assigned credentials.
+2. View the main household dashboard.
+3. View all members' individual dashboards.
+4. View every member's current balance.
+5. View total household balance.
+6. View all deposits and expenses.
+7. View complete household transaction history.
+8. Add household expenses.
+9. Select another member as Paid By.
+10. View personal financial history.
+11. Update their name and email.
+12. Change their password.
+13. Submit edit requests.
+14. Submit delete requests.
+15. Approve other members' edit requests.
+16. Reject other members' edit requests.
+17. Approve other members' delete requests.
+18. Reject other members' delete requests.
+19. View pending transaction requests.
+20. Receive transaction notifications.
+
+IMPORTANT PERMISSION RULE:
+
+All members have shared visibility and shared transaction approval permissions.
+
+However:
+- Only Admin can create new accounts.
+- Only Admin can directly add member balances.
+- Members cannot directly modify their financial balance.
+- Members cannot change their role or household assignment.
+- Members cannot approve their own transaction requests.
+- Members cannot approve requests for transactions they originally created.
+
+==================================================
+6. MAIN FINANCIAL CALCULATION ENGINE
+==================================================
+
+This is the most important part of the application.
+
+Implement financial calculations accurately.
+
+Each member must have:
+
+- Total Deposits
+- Total Expense Share
+- Current Balance
+
+Formula:
+
+Current Balance = Total Deposits - Total Expense Share
+
+Total Household Balance = Sum of All Individual Member Balances
+
+A. ADMIN BALANCE ENTRY
+
+Admin can add balance directly to any member.
+
+Example:
+
+Arif receives ৳10,000.
+
+Arif's balance increases by ৳10,000.
+
+Store:
+- Member ID
+- Household ID
+- Amount
+- Date
+- Description
+- Created By
+- Transaction Type
+- Created At
+
+Every balance entry must be recorded as an independent financial transaction.
+
+B. SHARED EXPENSE CALCULATION
+
+All household expenses must be equally divided among eligible active members.
+
+Example:
+
+Arif = ৳10,000
+Rahim = ৳10,000
+Karim = ৳10,000
+
+Total Household Balance = ৳30,000
+
+Arif adds a grocery expense of ৳3,000.
+
+Calculation:
+
+৳3,000 / 3 = ৳1,000 per member.
+
+New balances:
+
+Arif = ৳9,000
+Rahim = ৳9,000
+Karim = ৳9,000
+
+Total Household Balance = ৳27,000.
+
+C. NEGATIVE BALANCE SUPPORT
+
+Negative balances must be fully supported.
+
+Example:
+
+Arif's balance is ৳500.
+
+A new shared expense gives him a ৳1,000 expense share.
+
+New balance = -৳500.
+
+Admin adds ৳2,000 to Arif.
+
+New balance = ৳1,500.
+
+IMPORTANT:
+
+Negative balance must never restrict application functionality.
+
+Even with a negative balance, a member can:
+- Add expenses.
+- View all dashboards.
+- View transactions.
+- Submit edit/delete requests.
+- Approve/reject other members' requests.
+- Access all normal member features.
+
+D. PAID BY AND CREATED BY LOGIC
+
+The Expense Entry form must have two separate concepts.
+
+1. Created By:
+The authenticated user who submits the expense.
+
+2. Paid By:
+The member who physically paid for the expense.
+
+Example:
+
+Arif logs in and adds an expense.
+
+Paid By defaults to Arif.
+
+However, Arif can change Paid By to Rahim or Karim.
+
+The system must save both fields separately.
+
+IMPORTANT FINANCIAL RULE:
+
+Paid By is only for identifying who physically paid for the purchase.
+
+It must not create any additional reimbursement, receivable, or balance credit.
+
+Regardless of who paid, the expense must be equally divided among all eligible household members.
+
+Do not deduct the full expense from the Paid By member.
+
+Do not create separate reimbursement calculations.
+
+==================================================
+7. EXPENSE ENTRY FORM
+==================================================
+
+Create a simple, elegant and user-friendly expense entry form.
+
+Required fields:
+
+1. Expense Title
+   - Free-text input.
+   - No predefined categories.
+
+2. Amount
+   - Numeric input.
+   - Currency: BDT (৳).
+
+3. Date
+   - Date picker.
+   - Default to current date.
+
+4. Description
+   - Optional multiline input.
+
+5. Paid By
+   - Dropdown of household members.
+   - Default selected member: Logged-in user.
+   - Can be changed to another member.
+
+6. Created By
+   - Automatically populated.
+   - Read-only.
+
+On submission:
+
+- Validate all fields.
+- Save the transaction.
+- Identify eligible household members.
+- Calculate equal expense shares.
+- Save the member share snapshot.
+- Update the financial ledger.
+- Update all dashboard information.
+- Broadcast updates through Socket.IO.
+- Show a success notification.
+
+No category field should exist.
+
+==================================================
+8. ADMIN BALANCE ENTRY FORM
+==================================================
+
+Create a separate Admin-only Add Balance screen.
+
+Fields:
+
+- Select Member
+- Amount
+- Date
+- Description
+- Created By (automatic)
+
+When submitted:
+
+- Create a deposit transaction.
+- Increase the selected member's balance.
+- Update total household balance.
+- Update individual dashboard.
+- Update main dashboard.
+- Notify connected users.
+
+Admin must be able to add balance even if the member has a negative balance.
+
+==================================================
+9. MEMBER JOINING DATE LOGIC
+==================================================
+
+New members must participate in expense calculations only from their joining date.
+
+Example:
+
+January:
+- Arif
+- Rahim
+- Karim
+
+February 15:
+- Sakib joins.
+
+Rules:
+
+- Sakib must not be charged for January expenses.
+- Sakib participates in expenses from February 15 onward.
+- Previous transactions must never be recalculated.
+- Each expense must preserve an immutable snapshot of eligible members and their individual expense shares.
+- Joining and deactivation dates must be respected during expense calculations.
+
+Use membership effective dates.
+
+==================================================
+10. MONTHLY BALANCE CARRY FORWARD
+==================================================
+
+The application must not reset balances every month.
+
+January closing balance becomes February opening balance.
+
+All previous financial records must remain accessible.
+
+Provide:
+- Monthly filters.
+- Monthly expense reports.
+- Monthly deposit reports.
+- Opening balance.
+- Total monthly deposit.
+- Total monthly expense share.
+- Closing balance.
+
+==================================================
+11. MAIN HOUSEHOLD DASHBOARD
+==================================================
+
+IMPORTANT:
+The Main Household Dashboard must be accessible to BOTH Admin and ALL household members.
+
+Do not restrict dashboard visibility by role.
+
+Display:
+
+1. Total Household Balance.
+2. Total Deposits.
+3. Total Expenses.
+4. Total Active Members.
+5. Monthly Expense Summary.
+6. Member Balance Overview.
+7. Recent Transactions.
+8. Financial Activity.
+9. Monthly Expense Trends.
+
+Show every member's current balance.
+
+Example:
+
+Arif       ৳9,000
+Rahim      ৳9,000
+Karim      ৳9,000
+
+Every member can click on any member to open their individual dashboard.
+
+==================================================
+12. INDIVIDUAL / PERSONAL DASHBOARD
+==================================================
+
+IMPORTANT:
+Every member can view EVERY other member's individual dashboard.
+
+There must be no privacy restriction on household financial information between members of the same household.
+
+Display:
+
+- Member Name
+- Profile Image or Initial Avatar
+- Current Balance
+- Total Deposits
+- Total Expense Share
+- Monthly Financial Summary
+- Transaction History
+- Recent Activity
+
+Example:
+
+Arif's Dashboard:
+
+Current Balance: ৳9,000
+Total Deposits: ৳10,000
+Total Expense Share: ৳1,000
+
+Rahim must also be able to open Arif's dashboard.
+
+Arif must be able to open Rahim's dashboard.
+
+Admin and all members have the same financial dashboard visibility.
+
+==================================================
+13. TRANSACTION HISTORY
+==================================================
+
+Create a professional transaction history interface.
+
+Display:
+
+- Transaction Type
+- Expense Title
+- Amount
+- Date
+- Created By
+- Paid By
+- Individual Expense Share
+- Transaction Details
+
+Features:
+
+- Search by title.
+- Filter by date.
+- Filter by member.
+- Filter by transaction type.
+- Monthly filtering.
+- Transaction details.
+- Sort by newest and oldest.
+
+All household members can see all household transactions.
+
+==================================================
+14. SHARED EDIT/DELETE APPROVAL SYSTEM
+==================================================
+
+THIS IS A VERY IMPORTANT REQUIREMENT.
+
+Transaction edit/delete approval must be available to ALL household members, not just Admin.
+
+Every household member can:
+
+- Submit Edit Request.
+- Submit Delete Request.
+- View Pending Requests.
+- Approve other members' Edit Requests.
+- Reject other members' Edit Requests.
+- Approve other members' Delete Requests.
+- Reject other members' Delete Requests.
+
+Approval workflow:
+
+1. A member selects a transaction.
+2. The member submits an Edit or Delete Request.
+3. The request appears in a shared Pending Requests section.
+4. Other household members can review it.
+5. Eligible members can Approve or Reject.
+6. After approval, the backend executes the requested operation.
+7. Relevant financial balances are recalculated.
+8. All household dashboards are updated.
+9. Notifications are sent.
+
+Show:
+- Requester Name.
+- Original Transaction.
+- Proposed Changes.
+- Request Type.
+- Request Date.
+- Approval Status.
+- Approver Name.
+- Approval Date.
+
+SECURITY RULES:
+
+- The requester cannot approve their own request.
+- The original transaction creator cannot approve a request concerning their own transaction.
+- An approval must be performed by another eligible household member.
+- Prevent multiple approvals of the same request.
+- Every decision must be recorded in Audit Logs.
+- Every financial adjustment must be handled by the backend.
+- Never silently delete financial records.
+- Use reversal or correction records where appropriate.
+
+Admin and members have shared approval authority.
+
+Admin must not be the only approver.
+
+==================================================
+15. ADMIN PANEL
+==================================================
+
+Create a dedicated Admin Management interface.
+
+Sections:
+
+1. Admin Dashboard
+2. Member Management
+3. Create Member
+4. Edit Member
+5. Activate/Deactivate Member
+6. Balance Management
+7. Add Balance
+8. All Transactions
+9. Transaction Requests
+10. Monthly Reports
+11. Household Settings
+12. Admin Profile
+13. Change Password
+14. Audit Logs
+15. Notifications
+
+Admin has all member-level permissions plus additional management permissions.
+
+==================================================
+16. MEMBER MANAGEMENT
+==================================================
+
+Only Admin can create member accounts.
+
+Member fields:
+
+- Full Name
+- Email
+- Password
+- Joining Date
+- Account Status
+- Household ID
+- Role
+
+No public registration.
+
+Members can update:
+- Name
+- Email
+- Password
+
+Members cannot update:
+- Role
+- Household ID
+- Joining Date
+- Financial Balance
+
+Deactivated members must not participate in expenses after their effective deactivation date.
+
+All previous financial history must remain intact.
+
+==================================================
+17. UI/UX DESIGN — EXTREMELY IMPORTANT
+==================================================
+
+I want an exceptionally beautiful, professional and polished mobile application.
+
+The design must feel like it was designed by an experienced product design team.
+
+Avoid generic AI-generated interfaces.
+
+Do not use repetitive dashboard templates or excessive cards.
+
+DESIGN DIRECTION:
+
+Visual Identity:
+- Premium fintech-inspired aesthetic.
+- Modern minimalist interface.
+- Clean white or soft neutral backgrounds.
+- Deep navy typography.
+- Sophisticated emerald/teal accent color.
+- Elegant typography.
+- Subtle borders.
+- Controlled shadows.
+- Consistent spacing.
+- Excellent readability.
+
+Typography:
+- Inter or Plus Jakarta Sans.
+- Clear typography hierarchy.
+- Tabular numerals for financial values.
+
+Design Components:
+- Custom balance cards.
+- Beautiful transaction lists.
+- Professional member avatars.
+- Clean bottom navigation.
+- Custom input fields.
+- Elegant charts.
+- Modern confirmation dialogs.
+- Smooth loading screens.
+- Thoughtful empty states.
+- Clear error states.
+- Responsive layouts.
+
+Animations:
+- Subtle page transitions.
+- Smooth number updates.
+- Button feedback.
+- Small micro-interactions.
+- No unnecessary animations.
+
+Color Guidelines:
+- Use a consistent design token system.
+- Use green for positive financial balances.
+- Use restrained red for negative balances.
+- Use neutral colors for normal content.
+- Maintain accessibility and contrast.
+
+IMPORTANT:
+The final UI must look like a real commercial fintech product, not a quick AI-generated dashboard.
+
+==================================================
+18. REQUIRED MOBILE SCREENS
+==================================================
+
+Build all of the following:
+
+1. Splash Screen
+2. Login Screen
+3. Main Household Dashboard
+4. All Members Overview
+5. Individual Member Dashboard
+6. Member Details
+7. Add Expense
+8. Add Balance (Admin only)
+9. Transaction History
+10. Transaction Details
+11. Monthly Reports
+12. Edit Transaction Request
+13. Delete Transaction Request
+14. Pending Requests
+15. Request Details
+16. Member Profile
+17. Edit Profile
+18. Change Password
+19. Notification Screen
+20. Admin Dashboard
+21. Member Management
+22. Create Member
+23. Edit Member
+24. Household Settings
+
+Use role-based navigation.
+
+However, shared dashboards, transaction history, and approval management must remain available to all household members.
+
+==================================================
+19. REAL-TIME SYNCHRONIZATION
+==================================================
+
+Implement Socket.IO.
+
+Whenever:
+- Admin adds balance.
+- A member adds an expense.
+- A member joins.
+- A member becomes inactive.
+- An edit/delete request is submitted.
+- A request is approved or rejected.
+- An approved transaction is updated.
+
+All connected members must receive relevant real-time updates.
+
+Use household-specific Socket.IO rooms.
+
+Never broadcast one household's data to another household.
+
+==================================================
+20. MONGODB DATABASE DESIGN
+==================================================
+
+Create a scalable, multi-tenant MongoDB database.
+
+Suggested collections:
+
+1. households
+2. users
+3. memberships
+4. transactions
+5. expenseSplits
+6. transactionRequests
+7. notifications
+8. auditLogs
+
+All relevant documents must include householdId.
+
+Use appropriate indexes and references.
+
+Transaction records must preserve:
+
+- Household ID
+- Transaction ID
+- Transaction Type
+- Expense Title
+- Amount
+- Date
+- Description
+- Created By
+- Paid By
+- Eligible Member Snapshot
+- Individual Expense Shares
+- Approval Status
+- Created At
+- Updated At
+
+IMPORTANT DATABASE RULES:
+
+- Use MongoDB transactions where supported.
+- Ensure atomic financial operations.
+- Prevent duplicate submissions.
+- Use integer paisa or another safe decimal strategy.
+- Never rely on frontend calculations for financial balances.
+- The backend must be the single source of truth.
+- Preserve historical financial records.
+- Never recalculate previous expenses when a new member joins.
+- Make all financial changes auditable.
+
+For balance reporting, calculate from the financial ledger or maintain a safely synchronized cached balance.
+
+==================================================
+21. ENVIRONMENT CONFIGURATION (.env)
+==================================================
+
+I want to easily manage database configuration, initial Admin credentials, and application secrets.
+
+Create:
+
+backend/.env
+backend/.env.example
+backend/.gitignore
+
+Example .env:
+
+NODE_ENV=development
+PORT=5000
+
+MONGODB_URI=mongodb://127.0.0.1:27017/household_management
+
+JWT_SECRET=replace_with_long_random_secret
+JWT_EXPIRES_IN=7d
+
+INITIAL_ADMIN_NAME=Household Admin
+INITIAL_ADMIN_EMAIL=admin@example.com
+INITIAL_ADMIN_PASSWORD=ChangeThisImmediately
+
+CLIENT_URL=http://localhost:3000
+
+IMPORTANT SECURITY REQUIREMENTS:
+
+1. Never hardcode passwords or secrets.
+2. Never expose backend environment variables to Flutter.
+3. Add .env to .gitignore.
+4. Provide a secure first-time Admin bootstrap process.
+5. Hash Admin password using bcrypt.
+6. Never store plaintext passwords in MongoDB.
+7. Initial Admin credentials should only be used for first-time setup.
+8. Admin must be able to change their password directly from the application.
+9. Changing Admin password must update the password hash in MongoDB.
+10. Changing the password must not require editing .env.
+11. Verify current password before changing it.
+12. Add new password confirmation.
+13. Never expose initial Admin password in logs or API responses.
+14. Validate required environment variables at startup.
+
+DATABASE CONFIGURATION:
+
+If I want to change MongoDB connection details later, I should only need to update MONGODB_URI in the backend .env file and restart the backend.
+
+ADMIN PASSWORD CONFIGURATION:
+
+The .env initial password is only for first-time Admin account creation.
+
+After account creation, MongoDB's bcrypt password hash becomes the authentication source of truth.
+
+==================================================
+22. SECURITY REQUIREMENTS
+==================================================
+
+Implement:
+
+- JWT authentication.
+- Secure password hashing.
+- Role-based access control.
+- Household-level authorization.
+- Input validation.
+- Rate limiting.
+- Secure CORS.
+- Protected routes.
+- Secure password updates.
+- Audit logs.
+- Financial transaction integrity.
+- Protection against unauthorized balance modification.
+- Duplicate request prevention.
+- Secure Socket.IO authentication.
+
+IMPORTANT:
+
+A Member must never be able to increase their own balance by manipulating a frontend request or API payload.
+
+Only authorized Admin actions can create deposit transactions.
+
+All financial calculations must happen on the backend.
+
+==================================================
+23. PROJECT STRUCTURE
+==================================================
+
+Create a clean and maintainable structure.
+
+Root:
+
+household-management/
+    mobile_app/
+    backend/
+    documentation/
+    README.md
+
+Flutter:
+
+lib/
+    core/
+    config/
+    models/
+    services/
+    repositories/
+    providers/
+    features/
+    widgets/
+    theme/
+
+Backend:
+
+src/
+    config/
+    controllers/
+    routes/
+    models/
+    middleware/
+    services/
+    sockets/
+    validators/
+    utils/
+
+Include:
+
+- README.md
+- .env.example
+- .gitignore
+- API documentation
+- Database documentation
+- Installation guide
+- Development guide
+- Production deployment guide
+
+Do not put the entire application into one large file.
+
+Use clean naming conventions and reusable components.
+
+==================================================
+24. TESTING AND ACCEPTANCE CRITERIA
+==================================================
+
+Test the following scenarios before declaring the project complete.
+
+TEST 1:
+Three members deposit ৳10,000 each.
+
+Expected total balance: ৳30,000.
+
+TEST 2:
+A ৳3,000 shared expense is added.
+
+Expected individual expense share: ৳1,000.
+
+Expected total balance: ৳27,000.
+
+TEST 3:
+A member has ৳500 balance.
+
+A new expense gives them a ৳1,000 share.
+
+Expected balance: -৳500.
+
+TEST 4:
+Admin adds ৳2,000 to that member.
+
+Expected balance: ৳1,500.
+
+TEST 5:
+A new member joins on February 15.
+
+They must not participate in expenses before February 15.
+
+TEST 6:
+Arif logs in and creates an expense with Paid By set to Karim.
+
+Created By must be Arif.
+
+Paid By must be Karim.
+
+The expense must still be shared equally.
+
+TEST 7:
+A member with a negative balance can access all normal features.
+
+TEST 8:
+Every household member can view the Main Dashboard and every Individual Dashboard.
+
+TEST 9:
+A member submits an Edit Request.
+
+Another eligible member can approve or reject it.
+
+TEST 10:
+A member cannot approve their own request.
+
+TEST 11:
+A transaction approval must correctly update financial records.
+
+TEST 12:
+Admin changes their password.
+
+The old password must stop working.
+
+The new password must work.
+
+TEST 13:
+A new transaction updates every connected household dashboard in real time.
+
+TEST 14:
+Members of one household cannot access another household's information.
+
+TEST 15:
+A deactivated member must not be included in future expense splits after their deactivation date.
+
+==================================================
+25. DEVELOPMENT WORKFLOW
+==================================================
+
+Develop in the following phases.
+
+PHASE 1:
+Architecture, Database Schema, and UI/UX Design System.
+
+PHASE 2:
+Backend Setup, Authentication, and Admin Bootstrap.
+
+PHASE 3:
+Financial Calculation Engine and MongoDB Models.
+
+PHASE 4:
+REST API Development.
+
+PHASE 5:
+Flutter UI and Mobile Screens.
+
+PHASE 6:
+Flutter and Backend Integration.
+
+PHASE 7:
+Socket.IO Real-time Synchronization.
+
+PHASE 8:
+Edit/Delete Request and Shared Approval System.
+
+PHASE 9:
+Admin and Member Permissions.
+
+PHASE 10:
+Functional Testing, Bug Fixing, and Documentation.
+
+Do not skip phases.
+
+Do not use mock data as a substitute for backend functionality.
+
+Do not mark any feature as completed until it works end-to-end.
+
+If the environment cannot complete a particular task, clearly explain the limitation and provide the remaining source code or implementation instructions.
+
+==================================================
+26. FINAL PRODUCT EXPECTATION
+==================================================
+
+I want a complete, beautiful, professional, reliable, and secure Household Management Mobile Application.
+
+The highest priorities are:
+
+1. Premium human-designed UI/UX.
+2. Accurate shared expense calculation.
+3. Simple expense entry.
+4. Individual and total household balance.
+5. Negative balance support.
+6. Admin-controlled direct balance entry.
+7. Paid By and Created By tracking.
+8. Member joining date-based expense sharing.
+9. Public household dashboard visibility for all members.
+10. All members can view all individual dashboards.
+11. All members can approve/reject other members' transaction requests.
+12. Secure Admin and Member authentication.
+13. Real-time synchronization.
+14. Multi-household-ready architecture.
+15. Easy .env configuration.
+16. Admin password change from the application.
+17. Production-quality maintainable code.
+
+FINAL INSTRUCTION:
+
+Think and work like a professional software development team building a commercial product.
+
+Do not prioritize speed over correctness.
+
+First present the complete architecture, database schema, financial logic, and UI/UX design direction.
+
+Then implement the application phase by phase.
+
+Make sure the final application is genuinely functional, not merely visually impressive.
