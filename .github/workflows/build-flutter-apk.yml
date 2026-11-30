@@ -78,11 +78,11 @@ jobs:
           flutter analyze
           flutter test
 
-      - name: Build Android Release APK (Render Production Backend)
+      - name: Build Android Release APK (Production Backend)
         working-directory: mobile
         env:
-          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://houseledger-api.onrender.com/api/v1' }}
-          SOCKET_URL: ${{ vars.PRODUCTION_SOCKET_URL || 'https://houseledger-api.onrender.com' }}
+          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://house-ledger-weld.vercel.app/api/v1' }}
+          SOCKET_URL: ${{ vars.PRODUCTION_SOCKET_URL || 'https://house-ledger-weld.vercel.app' }}
         run: |
           flutter build apk --release \
             --dart-define=APP_ENV=production \

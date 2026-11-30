@@ -317,20 +317,33 @@ describe('Phase A & Phase B SQA Remediation Verification Suite', () => {
     clearRevokedAccessTokens();
   });
 
-  it('BUG-001 & BUG-013: Vercel serverless artifacts are removed and Render Docker backend config is standardized', async () => {
+  it('BUG-001 & BUG-013: Vercel serverless entrypoint and Render Docker config are both valid with non-blocking root/health and listener guard', async () => {
     const backendRoot = fileURLToPath(new URL('..', import.meta.url));
     const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
-    await assert.rejects(() => fs.access(path.join(backendRoot, 'vercel.json')));
-    await assert.rejects(() => fs.access(path.join(backendRoot, 'api', 'index.js')));
+    const vercelJson = JSON.parse(await fs.readFile(path.join(backendRoot, 'vercel.json'), 'utf8'));
+    assert.ok(Array.isArray(vercelJson.rewrites) && vercelJson.rewrites.length > 0);
+    assert.equal(vercelJson.rewrites[0].destination, '/api/index.js');
+
+    const apiIndexJs = await fs.readFile(path.join(backendRoot, 'api', 'index.js'), 'utf8');
+    assert.match(apiIndexJs, /export default async function handler/);
+    assert.match(apiIndexJs, /isNonBlockingPath/);
 
     const renderYaml = await fs.readFile(path.join(repoRoot, 'render.yaml'), 'utf8');
     assert.match(renderYaml, /runtime:\s*docker/);
     assert.match(renderYaml, /healthCheckPath:\s*\/health/);
 
     const dbJs = await fs.readFile(path.join(backendRoot, 'src', 'config', 'database.js'), 'utf8');
-    assert.doesNotMatch(dbJs, /process\.env\.VERCEL/);
     assert.match(dbJs, /connectionListenersAttached/);
+
+    // Verify Express root endpoint returns 200 JSON and favicon returns 204 without touching DB
+    const app = createApp(testConfig);
+    const rootRes = await request(app).get('/');
+    assert.equal(rootRes.status, 200);
+    assert.equal(rootRes.body.success, true);
+
+    const favRes = await request(app).get('/favicon.ico');
+    assert.equal(favRes.status, 204);
   });
 
   it('BUG-003: Historical payer-credit migration supports dry-run, snapshot export, historical combined group attribution, idempotency, and 0-paisa drift', async () => {

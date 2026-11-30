@@ -11,8 +11,8 @@ const READY_STATE_LABELS = {
 let connectionListenersAttached = false;
 
 /**
- * Connects to MongoDB via Mongoose with strict query sanitization and persistent pool tuning
- * for the Render Docker Web Service runtime.
+ * Connects to MongoDB via Mongoose with strict query sanitization and runtime-aware pool tuning
+ * (supports both Vercel Serverless functions and persistent Render Docker Web Services).
  *
  * @param {string} mongodbUri
  * @param {import('pino').Logger} [log=logger]
@@ -20,6 +20,10 @@ let connectionListenersAttached = false;
 export async function connectDatabase(mongodbUri, log = logger) {
   if (!mongodbUri) {
     throw new Error('Cannot connect to MongoDB: mongodbUri is missing');
+  }
+
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
 
   mongoose.set('strictQuery', true);
@@ -36,14 +40,16 @@ export async function connectDatabase(mongodbUri, log = logger) {
     });
   }
 
+  const isServerless = process.env.VERCEL === '1';
+
   await mongoose.connect(mongodbUri, {
-    maxPoolSize: 20,
-    minPoolSize: 2,
-    serverSelectionTimeoutMS: 10000,
-    socketTimeoutMS: 45000
+    maxPoolSize: isServerless ? 5 : 20,
+    minPoolSize: isServerless ? 0 : 2,
+    serverSelectionTimeoutMS: isServerless ? 8000 : 10000,
+    socketTimeoutMS: isServerless ? 30000 : 45000
   });
 
-  log.info({ state: getDatabaseStatus().state }, 'Connected to MongoDB');
+  log.info({ state: getDatabaseStatus().state, runtime: isServerless ? 'vercel' : 'server' }, 'Connected to MongoDB');
   return mongoose.connection;
 }
 

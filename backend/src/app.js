@@ -61,7 +61,9 @@ export function createApp(config, options = {}) {
   app.locals.logger = log;
   app.locals.rateLimiters = rateLimiters;
 
-  // Root info + liveness/readiness health endpoints + versioned API routes
+  // Root info + favicon + liveness/readiness health endpoints + versioned API routes
+  app.get('/favicon.ico', (_req, res) => res.status(204).end());
+  app.get('/favicon.png', (_req, res) => res.status(204).end());
   app.get('/', (_req, res) => {
     res.status(200).json({
       success: true,

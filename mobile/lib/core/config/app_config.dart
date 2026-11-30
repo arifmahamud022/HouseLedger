@@ -64,9 +64,9 @@ class AppConfig {
       case AppEnvironment.development:
         return 'http://10.0.2.2:5000/api/v1';
       case AppEnvironment.staging:
-        return 'https://houseledger-api-staging.onrender.com/api/v1';
+        return 'https://house-ledger-weld.vercel.app/api/v1';
       case AppEnvironment.production:
-        return 'https://houseledger-api.onrender.com/api/v1';
+        return 'https://house-ledger-weld.vercel.app/api/v1';
     }
   }
 
@@ -78,9 +78,9 @@ class AppConfig {
       case AppEnvironment.development:
         return 'http://10.0.2.2:5000';
       case AppEnvironment.staging:
-        return 'https://houseledger-api-staging.onrender.com';
+        return 'https://house-ledger-weld.vercel.app';
       case AppEnvironment.production:
-        return 'https://houseledger-api.onrender.com';
+        return 'https://house-ledger-weld.vercel.app';
     }
   }
 

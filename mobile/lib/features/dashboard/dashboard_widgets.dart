@@ -18,6 +18,7 @@ class DashboardSyncStatusBadge extends StatelessWidget {
 
     final (Color dotColor, String label) = switch (status) {
       SocketConnectionStatus.connected => (semantic.positiveText, 'Live sync'),
+      SocketConnectionStatus.polling => (semantic.positiveText, 'Auto-sync'),
       SocketConnectionStatus.connecting ||
       SocketConnectionStatus.reconnecting =>
         (semantic.pendingText, 'Reconnecting…'),

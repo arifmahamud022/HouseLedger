@@ -8,6 +8,7 @@ enum SocketConnectionStatus {
   connecting,
   connected,
   reconnecting,
+  polling,
 }
 
 class RealtimeEvent {
@@ -25,16 +26,20 @@ class RealtimeEvent {
 }
 
 /// Manages the JWT-authenticated Socket.IO lifecycle with reconnection fallback,
-/// canonical Phase 13.9 & 13.11 event subscriptions, `session:sync` / `session:resync`
+/// serverless auto-sync polling fallback (for Vercel deployments), canonical
+/// Phase 13.9 & 13.11 event subscriptions, `session:sync` / `session:resync`
 /// resynchronization, auth error surfacing, and bounded LRU event-ID deduplication.
 class SocketService {
   io.Socket? _socket;
+  Timer? _pollingTimer;
+  int _consecutiveConnectErrors = 0;
   final _controller = StreamController<RealtimeEvent>.broadcast();
   final _statusController = StreamController<SocketConnectionStatus>.broadcast();
   final _authErrorController = StreamController<String>.broadcast();
   final _seenEventIds = Queue<String>();
   final _seenSet = <String>{};
   static const int _maxSeenCache = 200;
+  static const Duration _pollingInterval = Duration(seconds: 20);
 
   SocketConnectionStatus _status = SocketConnectionStatus.disconnected;
   void Function()? _lastReconnectFallback;
@@ -44,7 +49,14 @@ class SocketService {
   Stream<SocketConnectionStatus> get connectionStatus => _statusController.stream;
   Stream<String> get authErrors => _authErrorController.stream;
   SocketConnectionStatus get currentStatus => _status;
-  bool get isConnected => _status == SocketConnectionStatus.connected;
+  bool get isConnected =>
+      _status == SocketConnectionStatus.connected ||
+      _status == SocketConnectionStatus.polling;
+
+  static bool isServerlessHost(String url) {
+    final host = Uri.tryParse(url)?.host.toLowerCase() ?? '';
+    return host.endsWith('.vercel.app');
+  }
 
   /// Canonical backend event names from `/backend/src/socket/socketEvents.js`.
   static const List<String> subscribedEvents = [
@@ -84,9 +96,31 @@ class SocketService {
     }
   }
 
+  void _startPollingFallback() {
+    _pollingTimer?.cancel();
+    _pollingTimer = Timer.periodic(_pollingInterval, (_) {
+      _lastReconnectFallback?.call();
+    });
+    _setStatus(SocketConnectionStatus.polling);
+  }
+
+  void _stopPollingFallback() {
+    _pollingTimer?.cancel();
+    _pollingTimer = null;
+  }
+
   void connect({required String accessToken, void Function()? onReconnectFallback}) {
     disconnect();
     _lastReconnectFallback = onReconnectFallback;
+    _consecutiveConnectErrors = 0;
+
+    // Vercel Serverless does not host persistent WebSockets; use clean periodic REST auto-sync
+    // instead of spinning in an infinite reconnect error loop.
+    if (isServerlessHost(AppConfig.socketUrl)) {
+      _startPollingFallback();
+      return;
+    }
+
     _setStatus(SocketConnectionStatus.connecting);
 
     final socket = io.io(
@@ -105,6 +139,8 @@ class SocketService {
     );
 
     socket.onConnect((dynamic _) {
+      _consecutiveConnectErrors = 0;
+      _stopPollingFallback();
       _setStatus(SocketConnectionStatus.connected);
     });
 
@@ -113,10 +149,14 @@ class SocketService {
     });
 
     socket.onReconnectAttempt((dynamic _) {
-      _setStatus(SocketConnectionStatus.reconnecting);
+      if (_status != SocketConnectionStatus.polling) {
+        _setStatus(SocketConnectionStatus.reconnecting);
+      }
     });
 
     socket.onReconnect((dynamic _) {
+      _consecutiveConnectErrors = 0;
+      _stopPollingFallback();
       _setStatus(SocketConnectionStatus.connected);
       socket.emitWithAck(
         'session:resync',
@@ -140,10 +180,16 @@ class SocketService {
           if (!_authErrorController.isClosed) {
             _authErrorController.add(code);
           }
-          break;
+          _setStatus(SocketConnectionStatus.reconnecting);
+          return;
         }
       }
-      _setStatus(SocketConnectionStatus.reconnecting);
+      _consecutiveConnectErrors += 1;
+      if (_consecutiveConnectErrors >= 3) {
+        _startPollingFallback();
+      } else {
+        _setStatus(SocketConnectionStatus.reconnecting);
+      }
     });
 
     for (final eventName in subscribedEvents) {
@@ -217,6 +263,7 @@ class SocketService {
   }
 
   void disconnect() {
+    _stopPollingFallback();
     _socket?.dispose();
     _socket = null;
     _setStatus(SocketConnectionStatus.disconnected);
