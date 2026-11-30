@@ -14,6 +14,7 @@ import {
 } from '../models/index.js';
 import {
   evaluateApprovalEligibility,
+  isMemberEligibleOnDate,
   recalculateHouseholdBalancesInSession,
   recalculateTransactionSharesForCorrection,
   withHouseholdFinancialLock
@@ -36,6 +37,11 @@ function buildOriginalSnapshot(tx) {
     effectiveDate: tx.effectiveDate,
     paidByMemberId: tx.paidByMemberId || null,
     paidByName: tx.paidByName || '',
+    payerCreditPaisa:
+      tx.type === TRANSACTION_TYPES.EXPENSE
+        ? tx.payerCreditPaisa ?? tx.amountPaisa
+        : 0,
+    payerCombinedGroupId: tx.payerCombinedGroupId || null,
     targetMemberId: tx.targetMemberId || null,
     targetMemberName: tx.targetMemberName || ''
   };
@@ -73,6 +79,8 @@ export async function submitEditRequest(authContext, payload, requestId = '') {
 
       const proposedChanges = { ...payload.proposedChanges };
 
+      const targetEffectiveDate = proposedChanges.effectiveDate || tx.effectiveDate;
+
       if (proposedChanges.paidByMemberId) {
         if (tx.type !== TRANSACTION_TYPES.EXPENSE) {
           throw new ValidationError('paidByMemberId applies only to EXPENSE transactions');
@@ -86,7 +94,29 @@ export async function submitEditRequest(authContext, payload, requestId = '') {
         if (!paidByMember) {
           throw new NotFoundError('Proposed Paid By member not found in this household');
         }
+        if (!isMemberEligibleOnDate(paidByMember, targetEffectiveDate)) {
+          throw new ValidationError(
+            `Proposed Paid By member (${paidByMember.displayName}) was not an eligible active member on ${targetEffectiveDate}.`
+          );
+        }
         proposedChanges.paidByName = paidByMember.displayName;
+      } else if (
+        tx.type === TRANSACTION_TYPES.EXPENSE &&
+        proposedChanges.effectiveDate &&
+        proposedChanges.effectiveDate !== tx.effectiveDate &&
+        tx.paidByMemberId
+      ) {
+        const currentPayer = await Membership.findOne({
+          _id: tx.paidByMemberId,
+          householdId: authContext.householdId
+        })
+          .session(session)
+          .lean();
+        if (currentPayer && !isMemberEligibleOnDate(currentPayer, targetEffectiveDate)) {
+          throw new ValidationError(
+            `Current Paid By member (${currentPayer.displayName}) was not an eligible active member on ${targetEffectiveDate}. Please select an eligible payer.`
+          );
+        }
       }
 
       if (
@@ -451,9 +481,27 @@ export async function approveTransactionRequest(authContext, approvalRequestId, 
 
       if (changes.title !== undefined) tx.title = changes.title;
       if (changes.description !== undefined) tx.description = changes.description;
-      if (tx.type === TRANSACTION_TYPES.EXPENSE && changes.paidByMemberId) {
-        tx.paidByMemberId = changes.paidByMemberId;
-        tx.paidByName = changes.paidByName || tx.paidByName;
+      if (tx.type === TRANSACTION_TYPES.EXPENSE) {
+        if (changes.paidByMemberId) {
+          const updatedPayer = await Membership.findOne({
+            _id: changes.paidByMemberId,
+            householdId: authContext.householdId
+          })
+            .session(session)
+            .lean();
+          if (!updatedPayer) {
+            throw new NotFoundError('Proposed Paid By member not found in this household');
+          }
+          if (!isMemberEligibleOnDate(updatedPayer, tx.effectiveDate)) {
+            throw new ValidationError(
+              `Proposed Paid By member (${updatedPayer.displayName}) was not an eligible active member on ${tx.effectiveDate}.`
+            );
+          }
+          tx.paidByMemberId = updatedPayer._id;
+          tx.paidByName = updatedPayer.displayName;
+          tx.payerCombinedGroupId = updatedPayer.activeCombinedGroupId || null;
+        }
+        tx.payerCreditPaisa = tx.amountPaisa;
       }
 
       tx.lastApprovalRequestId = claimed._id;
@@ -505,6 +553,13 @@ export async function approveTransactionRequest(authContext, approvalRequestId, 
             status: tx.status,
             title: tx.title,
             amountPaisa: tx.amountPaisa,
+            paidByMemberId: tx.paidByMemberId || null,
+            paidByName: tx.paidByName || '',
+            payerCreditPaisa:
+              tx.type === TRANSACTION_TYPES.EXPENSE && tx.status === TRANSACTION_STATUSES.ACTIVE
+                ? tx.payerCreditPaisa
+                : 0,
+            payerCombinedGroupId: tx.payerCombinedGroupId || null,
             effectiveDate: tx.effectiveDate,
             revisionCount: tx.revisionCount,
             reversedAt: tx.reversedAt || null

@@ -404,8 +404,9 @@ class _MemberIdentityAndBalanceCard extends StatelessWidget {
                   ],
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Combined Deposits ${CurrencyFormatter.formatBdt(group.totalDepositsPaisa, symbol: currencySymbol)} · '
-                    'Combined Shares ${CurrencyFormatter.formatBdt(group.totalExpenseSharePaisa, symbol: currencySymbol)}',
+                    'Admin Deposits ${CurrencyFormatter.formatBdt(group.totalDepositsPaisa, symbol: currencySymbol)} · '
+                    'Payer Credits ${CurrencyFormatter.formatBdt(group.totalExpensePayerCreditPaisa, symbol: currencySymbol)} · '
+                    'Shares ${CurrencyFormatter.formatBdt(group.totalExpenseSharePaisa, symbol: currencySymbol)}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -421,7 +422,7 @@ class _MemberIdentityAndBalanceCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppMetricTile(
-                    label: 'Member Deposits',
+                    label: 'Admin Deposits',
                     amountPaisa: member.totalDepositsPaisa,
                     currencySymbol: currencySymbol,
                     amountColor: semantic.positiveText,
@@ -431,13 +432,21 @@ class _MemberIdentityAndBalanceCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppMetricTile(
-                    label: 'Member Expense Share',
-                    amountPaisa: member.totalExpenseSharePaisa,
+                    label: 'Payer Credits',
+                    amountPaisa: member.totalExpensePayerCreditPaisa,
                     currencySymbol: currencySymbol,
-                    caption: '1 individual share',
+                    amountColor: semantic.positiveText,
+                    caption: 'Paid expenses',
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppMetricTile(
+              label: 'Member Expense Share',
+              amountPaisa: member.totalExpenseSharePaisa,
+              currencySymbol: currencySymbol,
+              caption: '1 individual share',
             ),
           ] else ...[
             Text('Current Balance', style: theme.textTheme.bodySmall),
@@ -460,7 +469,7 @@ class _MemberIdentityAndBalanceCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppMetricTile(
-                    label: 'Total Deposits',
+                    label: 'Admin Deposits',
                     amountPaisa: member.totalDepositsPaisa,
                     currencySymbol: currencySymbol,
                     amountColor: semantic.positiveText,
@@ -469,12 +478,19 @@ class _MemberIdentityAndBalanceCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppMetricTile(
-                    label: 'Total Expense Share',
-                    amountPaisa: member.totalExpenseSharePaisa,
+                    label: 'Expense Payer Credits',
+                    amountPaisa: member.totalExpensePayerCreditPaisa,
                     currencySymbol: currencySymbol,
+                    amountColor: semantic.positiveText,
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppMetricTile(
+              label: 'Total Expense Share',
+              amountPaisa: member.totalExpenseSharePaisa,
+              currencySymbol: currencySymbol,
             ),
           ],
         ],
@@ -524,12 +540,12 @@ class _ActivitySummaryStrip extends StatelessWidget {
           ),
           Expanded(
             child: _ActivityStat(
-              label: 'Out of Pocket',
+              label: 'Payer Credit',
               value: CurrencyFormatter.formatBdt(
-                activity.totalPaidOutOfPocketPaisa,
+                activity.totalExpensePayerCreditPaisa,
                 symbol: currencySymbol,
               ),
-              valueColor: theme.colorScheme.primary,
+              valueColor: semantic.positiveText,
             ),
           ),
         ],

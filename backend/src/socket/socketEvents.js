@@ -82,7 +82,7 @@ export const socketEnvelopeSchema = z.object({
   householdId: z.string().trim().min(1).max(64),
   actorUserId: z.string().trim().min(1).max(64).nullable(),
   emittedAt: z.string().datetime(),
-  data: z.record(z.unknown())
+  data: z.record(z.string(), z.unknown())
 });
 
 export const clientHouseholdJoinSchema = z.union([

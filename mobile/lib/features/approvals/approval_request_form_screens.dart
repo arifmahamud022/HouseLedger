@@ -225,8 +225,11 @@ class _EditTransactionRequestScreenState extends ConsumerState<EditTransactionRe
       );
     }
 
+    final eligiblePaidByMembers = members
+        .where((m) => m.isActive || m.id == tx.paidByMemberId)
+        .toList(growable: false);
     final paidByValue = _paidByMemberId != null &&
-            members.any((m) => m.id == _paidByMemberId)
+            eligiblePaidByMembers.any((m) => m.id == _paidByMemberId)
         ? _paidByMemberId
         : null;
 
@@ -311,21 +314,23 @@ class _EditTransactionRequestScreenState extends ConsumerState<EditTransactionRe
                           child: Text(CurrencyFormatter.formatDisplayDate(_effectiveDate)),
                         ),
                       ),
-                      if (!tx.isDeposit && members.isNotEmpty) ...[
+                      if (!tx.isDeposit && eligiblePaidByMembers.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
                         DropdownButtonFormField<String>(
                           key: const Key('edit_request_paid_by_dropdown'),
                           value: paidByValue,
                           isExpanded: true,
                           decoration: const InputDecoration(
-                            labelText: 'Paid By (Informational)',
+                            labelText: 'Paid By (Receives Payer Credit)',
                             prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
                           ),
-                          items: members
+                          items: eligiblePaidByMembers
                               .map(
                                 (m) => DropdownMenuItem<String>(
                                   value: m.id,
-                                  child: Text(m.displayName),
+                                  child: Text(
+                                    m.isActive ? m.displayName : '${m.displayName} (Inactive)',
+                                  ),
                                 ),
                               )
                               .toList(growable: false),

@@ -174,8 +174,30 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
       const idA = new mongoose.Types.ObjectId();
       const idB = new mongoose.Types.ObjectId();
       const members = [
-        { _id: idA, displayName: 'Member A', role: ROLES.MEMBER, isActive: true, joiningDate: '2026-01-01', totalDepositsPaisa: 500_000, totalExpenseSharePaisa: 100_000, netSettlementTransferPaisa: -200_000, currentBalancePaisa: 200_000 },
-        { _id: idB, displayName: 'Member B', role: ROLES.MEMBER, isActive: true, joiningDate: '2026-01-01', totalDepositsPaisa: 100_000, totalExpenseSharePaisa: 100_000, netSettlementTransferPaisa: 200_000, currentBalancePaisa: 200_000 }
+        {
+          _id: idA,
+          displayName: 'Member A',
+          role: ROLES.MEMBER,
+          isActive: true,
+          joiningDate: '2026-01-01',
+          totalDepositsPaisa: 500_000,
+          totalExpensePayerCreditPaisa: 200_000,
+          totalExpenseSharePaisa: 100_000,
+          netSettlementTransferPaisa: -300_000,
+          currentBalancePaisa: 300_000
+        },
+        {
+          _id: idB,
+          displayName: 'Member B',
+          role: ROLES.MEMBER,
+          isActive: true,
+          joiningDate: '2026-01-01',
+          totalDepositsPaisa: 100_000,
+          totalExpensePayerCreditPaisa: 0,
+          totalExpenseSharePaisa: 100_000,
+          netSettlementTransferPaisa: 300_000,
+          currentBalancePaisa: 300_000
+        }
       ];
       const txs = [
         { type: TRANSACTION_TYPES.DEPOSIT, status: TRANSACTION_STATUSES.ACTIVE, amountPaisa: 500_000, effectiveDate: '2026-01-10', yearMonth: '2026-01', targetMemberId: idA },
@@ -186,6 +208,7 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
           amountPaisa: 200_000,
           effectiveDate: '2026-01-15',
           yearMonth: '2026-01',
+          paidByMemberId: idA,
           shares: [
             { memberId: idA, sharePaisa: 100_000 },
             { memberId: idB, sharePaisa: 100_000 }
@@ -194,7 +217,7 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
         {
           type: TRANSACTION_TYPES.BALANCE_TRANSFER,
           status: TRANSACTION_STATUSES.ACTIVE,
-          amountPaisa: 200_000,
+          amountPaisa: 300_000,
           effectiveDate: '2026-02-05',
           yearMonth: '2026-02',
           fromMemberId: idA,
@@ -204,8 +227,9 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
 
       const summary = computeBalancesFromLedger(members, txs);
       assert.equal(summary.totalDepositsPaisa, 600_000);
+      assert.equal(summary.totalExpensePayerCreditsPaisa, 200_000);
       assert.equal(summary.totalExpensesPaisa, 200_000);
-      assert.equal(summary.totalHouseholdBalancePaisa, 400_000);
+      assert.equal(summary.totalHouseholdBalancePaisa, 600_000);
 
       const rec = verifyLedgerReconciliation(members, txs);
       assert.equal(rec.isBalanced, true);
@@ -215,19 +239,19 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
       const jan = computeMonthlyCarryForwardReport('2026-01', members, txs);
       const janA = jan.memberStatements.find((s) => s.memberId === String(idA));
       const janB = jan.memberStatements.find((s) => s.memberId === String(idB));
-      assert.equal(janA.closingBalancePaisa, 400_000);
+      assert.equal(janA.closingBalancePaisa, 600_000);
       assert.equal(janB.closingBalancePaisa, 0);
 
-      // February opens with Jan closing and closes at 50/50 split (200_000 each)
+      // February opens with Jan closing and closes at 50/50 split (300_000 each)
       const feb = computeMonthlyCarryForwardReport('2026-02', members, txs);
       const febA = feb.memberStatements.find((s) => s.memberId === String(idA));
       const febB = feb.memberStatements.find((s) => s.memberId === String(idB));
-      assert.equal(febA.openingBalancePaisa, 400_000);
-      assert.equal(febA.monthlyNetTransfersPaisa, -200_000);
-      assert.equal(febA.closingBalancePaisa, 200_000);
+      assert.equal(febA.openingBalancePaisa, 600_000);
+      assert.equal(febA.monthlyNetTransfersPaisa, -300_000);
+      assert.equal(febA.closingBalancePaisa, 300_000);
       assert.equal(febB.openingBalancePaisa, 0);
-      assert.equal(febB.monthlyNetTransfersPaisa, 200_000);
-      assert.equal(febB.closingBalancePaisa, 200_000);
+      assert.equal(febB.monthlyNetTransfersPaisa, 300_000);
+      assert.equal(febB.closingBalancePaisa, 300_000);
     });
   });
 
@@ -716,8 +740,9 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
       assert.equal(mainDashRes.body.data.reconciliation.isBalanced, true);
       assert.equal(mainDashRes.body.data.combinedGroups.length, 1);
       assert.equal(mainDashRes.body.data.combinedGroups[0].totalDepositsPaisa, 1_200_000);
+      assert.equal(mainDashRes.body.data.combinedGroups[0].totalExpensePayerCreditPaisa, 400_000);
       assert.equal(mainDashRes.body.data.combinedGroups[0].totalExpenseSharePaisa, 200_000);
-      assert.equal(mainDashRes.body.data.combinedGroups[0].currentBalancePaisa, 1_000_000); // +৳10,000
+      assert.equal(mainDashRes.body.data.combinedGroups[0].currentBalancePaisa, 1_400_000); // +12k + 4k credit - 2k shares = +৳14,000
 
       // 5. Verify Combined Group Dashboard & deduplicated unified history preserve Created By & Paid By
       const groupDashRes = await request(app)
@@ -725,12 +750,14 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
         .set('Authorization', `Bearer ${memberCToken}`);
       assert.equal(groupDashRes.status, 200);
       const gd = groupDashRes.body.data;
-      assert.equal(gd.combinedGroup.currentBalancePaisa, 1_000_000);
+      assert.equal(gd.combinedGroup.currentBalancePaisa, 1_400_000);
       assert.equal(gd.transactions.length, 2); // 1 deposit + 1 shared expense (NOT duplicated!)
       const unifiedExpense = gd.transactions.find((t) => t.type === TRANSACTION_TYPES.EXPENSE);
       assert.equal(unifiedExpense.createdByName, 'Member C');
       assert.equal(unifiedExpense.paidByName, 'Member A');
+      assert.equal(unifiedExpense.groupImpact.payerCreditPaisa, 400_000);
       assert.equal(unifiedExpense.groupImpact.combinedSharePaisa, 200_000);
+      assert.equal(unifiedExpense.groupImpact.signedImpactPaisa, 200_000);
 
       // 6. Verify /transactions?combinedGroupId filter returns same 2 deduplicated items
       const txListRes = await request(app)
@@ -749,10 +776,10 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
         .get(`/api/v1/combined-groups/${groupId}/uncombine-preview`)
         .set('Authorization', `Bearer ${adminToken}`);
       assert.equal(previewRes.status, 200);
-      assert.equal(previewRes.body.data.combinedBalancePaisa, 1_000_000);
-      assert.equal(previewRes.body.data.afterBalances[0].balancePaisa, 500_000);
-      assert.equal(previewRes.body.data.afterBalances[1].balancePaisa, 500_000);
-      assert.equal(previewRes.body.data.transferAmountPaisa, 600_000); // A (+11k) -> B (-1k) transfers 6k
+      assert.equal(previewRes.body.data.combinedBalancePaisa, 1_400_000);
+      assert.equal(previewRes.body.data.afterBalances[0].balancePaisa, 700_000);
+      assert.equal(previewRes.body.data.afterBalances[1].balancePaisa, 700_000);
+      assert.equal(previewRes.body.data.transferAmountPaisa, 800_000); // A (+15k) -> B (-1k) transfers 8k
 
       // 8. Execute Uncombine
       const uncombineRes = await request(app)
@@ -761,16 +788,17 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
       assert.equal(uncombineRes.status, 200);
       assert.equal(uncombineRes.body.data.combinedGroup.status, COMBINED_GROUP_STATUSES.UNCOMBINED);
       assert.equal(uncombineRes.body.data.settlementTransaction.type, TRANSACTION_TYPES.BALANCE_TRANSFER);
-      assert.equal(uncombineRes.body.data.settlementTransaction.amountPaisa, 600_000);
+      assert.equal(uncombineRes.body.data.settlementTransaction.amountPaisa, 800_000);
 
-      // Exact post-uncombine balances: A = +500_000 (+৳5,000), B = +500_000 (+৳5,000), Household unchanged!
-      assert.equal(memA.currentBalancePaisa, 500_000);
-      assert.equal(memB.currentBalancePaisa, 500_000);
+      // Exact post-uncombine balances: A = +700_000 (+৳7,000), B = +700_000 (+৳7,000), Household unchanged!
+      assert.equal(memA.currentBalancePaisa, 700_000);
+      assert.equal(memB.currentBalancePaisa, 700_000);
       assert.equal(memA.activeCombinedGroupId, null);
       assert.equal(memB.activeCombinedGroupId, null);
       assert.equal(uncombineRes.body.data.householdSummary.totalDepositsPaisa, 1_200_000);
+      assert.equal(uncombineRes.body.data.householdSummary.totalExpensePayerCreditsPaisa, 400_000);
       assert.equal(uncombineRes.body.data.householdSummary.totalExpensesPaisa, 400_000);
-      assert.equal(uncombineRes.body.data.householdSummary.totalHouseholdBalancePaisa, 800_000);
+      assert.equal(uncombineRes.body.data.householdSummary.totalHouseholdBalancePaisa, 1_200_000);
 
       // Double-uncombine rejected (409)
       const doubleUncombine = await request(app)
@@ -836,7 +864,8 @@ describe('Phase 13.11 — Combined Member Management (Unit + API Integration)', 
           title: 'Shared Utility Bill',
           amountPaisa: 40_004,
           effectiveDate: '2026-03-11',
-          paidByMemberId: String(memB._id)
+          // Paid by Member C (outside Combined Group A+B) so A+B receives 2 shares (-20,002) and 0 payer credit
+          paidByMemberId: String(memC._id)
         });
       assert.equal(expRes.status, 201);
 

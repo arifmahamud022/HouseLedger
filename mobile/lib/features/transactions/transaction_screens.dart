@@ -41,8 +41,14 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
   String? _endDate; // yyyy-MM-dd
   String _sort = 'newest';
 
+  static const int _pageSize = 50;
+
   List<TransactionModel>? _items;
+  int _currentPage = 1;
+  bool _hasMore = false;
+  int _totalCount = 0;
   bool _loading = true;
+  bool _loadingMore = false;
   String? _error;
 
   @override
@@ -69,10 +75,14 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
   Future<void> _load() async {
     setState(() {
       _loading = true;
+      _loadingMore = false;
+      _currentPage = 1;
       _error = null;
     });
     try {
-      final list = await ref.read(repositoryProvider).fetchTransactions(
+      final result = await ref.read(repositoryProvider).fetchTransactionsPage(
+            page: 1,
+            limit: _pageSize,
             search: _searchCtrl.text.trim(),
             type: _typeFilter,
             status: _statusFilter,
@@ -82,11 +92,60 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
             endDate: _endDate,
             sort: _sort,
           );
-      if (mounted) setState(() => _items = list);
+      if (mounted) {
+        setState(() {
+          _items = result.items;
+          _currentPage = result.meta.page;
+          _hasMore = result.meta.hasNextPage;
+          _totalCount = result.meta.total;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    try {
+      final nextPage = _currentPage + 1;
+      final result = await ref.read(repositoryProvider).fetchTransactionsPage(
+            page: nextPage,
+            limit: _pageSize,
+            search: _searchCtrl.text.trim(),
+            type: _typeFilter,
+            status: _statusFilter,
+            memberId: _memberIdFilter,
+            combinedGroupId: _combinedGroupIdFilter,
+            startDate: _startDate,
+            endDate: _endDate,
+            sort: _sort,
+          );
+      if (mounted) {
+        final existing = _items ?? const <TransactionModel>[];
+        final seenIds = existing.map((t) => t.id).toSet();
+        final merged = [
+          ...existing,
+          ...result.items.where((t) => !seenIds.contains(t.id)),
+        ];
+        setState(() {
+          _items = merged;
+          _currentPage = result.meta.page;
+          _hasMore = result.meta.hasNextPage;
+          _totalCount = result.meta.total;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not load more transactions: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
     }
   }
 
@@ -500,6 +559,27 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
                                           ],
                                         ),
                                       ),
+                                      if (_hasMore) ...[
+                                        const SizedBox(height: AppSpacing.md),
+                                        Center(
+                                          child: OutlinedButton.icon(
+                                            key: const Key('tx_history_load_more_button'),
+                                            onPressed: _loadingMore ? null : _loadMore,
+                                            icon: _loadingMore
+                                                ? const SizedBox(
+                                                    width: 16,
+                                                    height: 16,
+                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                  )
+                                                : const Icon(Icons.expand_more_rounded),
+                                            label: Text(
+                                              _loadingMore
+                                                  ? 'Loading more…'
+                                                  : 'Load More (${_items!.length} of $_totalCount)',
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -652,10 +732,24 @@ class _LedgerTransactionTile extends StatelessWidget {
                     runSpacing: 4,
                     children: [
                       StatusPill(
-                        label: tx.isBalanceTransfer ? 'TRANSFER' : tx.type,
-                        backgroundColor: semantic.surfaceSubtle,
-                        foregroundColor: colorScheme.onSurfaceVariant,
+                        label: tx.isDeposit
+                            ? 'ADMIN DEPOSIT'
+                            : tx.isBalanceTransfer
+                                ? 'TRANSFER'
+                                : 'EXPENSE',
+                        backgroundColor: tx.isDeposit
+                            ? semantic.positiveTint
+                            : semantic.surfaceSubtle,
+                        foregroundColor: tx.isDeposit
+                            ? semantic.positiveText
+                            : colorScheme.onSurfaceVariant,
                       ),
+                      if (tx.isExpense && !tx.isReversed && tx.paidByName.isNotEmpty)
+                        StatusPill(
+                          label: 'Payer Credit: ${tx.paidByName}',
+                          backgroundColor: semantic.positiveTint,
+                          foregroundColor: semantic.positiveText,
+                        ),
                       StatusPill(
                         label: tx.status,
                         backgroundColor: tx.isReversed

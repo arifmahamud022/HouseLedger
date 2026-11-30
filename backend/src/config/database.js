@@ -8,8 +8,11 @@ const READY_STATE_LABELS = {
   3: 'disconnecting'
 };
 
+let connectionListenersAttached = false;
+
 /**
- * Connects to MongoDB via Mongoose with strict query sanitization and pool tuning.
+ * Connects to MongoDB via Mongoose with strict query sanitization and persistent pool tuning
+ * for the Render Docker Web Service runtime.
  *
  * @param {string} mongodbUri
  * @param {import('pino').Logger} [log=logger]
@@ -22,19 +25,21 @@ export async function connectDatabase(mongodbUri, log = logger) {
   mongoose.set('strictQuery', true);
   mongoose.set('sanitizeFilter', true);
 
-  mongoose.connection.on('error', (err) => {
-    log.error({ err }, 'MongoDB connection error');
-  });
+  if (!connectionListenersAttached) {
+    connectionListenersAttached = true;
+    mongoose.connection.on('error', (err) => {
+      log.error({ err }, 'MongoDB connection error');
+    });
 
-  mongoose.connection.on('disconnected', () => {
-    log.warn('MongoDB disconnected');
-  });
+    mongoose.connection.on('disconnected', () => {
+      log.warn('MongoDB disconnected');
+    });
+  }
 
-  const isServerless = Boolean(process.env.VERCEL);
   await mongoose.connect(mongodbUri, {
-    maxPoolSize: isServerless ? 10 : 20,
-    minPoolSize: isServerless ? 0 : 2,
-    serverSelectionTimeoutMS: isServerless ? 7000 : 10000,
+    maxPoolSize: 20,
+    minPoolSize: 2,
+    serverSelectionTimeoutMS: 10000,
     socketTimeoutMS: 45000
   });
 

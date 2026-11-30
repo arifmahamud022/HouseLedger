@@ -104,7 +104,7 @@ const transactionSchema = new mongoose.Schema(
       maxlength: 80,
       default: ''
     },
-    // EXPENSE Paid By (strictly informational — creates NO reimbursement or credit)
+    // EXPENSE Paid By — receives full expense-linked payer credit (distinct from Admin Deposit)
     paidByMemberId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Membership',
@@ -115,6 +115,22 @@ const transactionSchema = new mongoose.Schema(
       trim: true,
       maxlength: 80,
       default: ''
+    },
+    // Expense-linked payer credit in integer paisa (always equals amountPaisa for EXPENSE, 0 otherwise)
+    payerCreditPaisa: {
+      type: Number,
+      default: 0,
+      min: [0, 'payerCreditPaisa cannot be negative'],
+      validate: {
+        validator: Number.isSafeInteger,
+        message: 'payerCreditPaisa must be an integer value in paisa'
+      }
+    },
+    // Active Combined Group of the selected Paid By member at expense creation/edit time (if any)
+    payerCombinedGroupId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'CombinedGroup',
+      default: null
     },
     // Created By (authenticated creator — stored separately from Paid By)
     createdByUserId: {
@@ -213,6 +229,10 @@ transactionSchema.pre('validate', function deriveYearMonthAndCheckInvariant() {
   }
 
   if (this.type === TRANSACTION_TYPES.DEPOSIT) {
+    if (this.payerCreditPaisa && this.payerCreditPaisa !== 0) {
+      this.invalidate('payerCreditPaisa', 'DEPOSIT transactions must not have payerCreditPaisa');
+    }
+    this.payerCombinedGroupId = null;
     if (!this.targetMemberId) {
       this.invalidate('targetMemberId', 'targetMemberId is required for DEPOSIT transactions');
     }
@@ -222,6 +242,14 @@ transactionSchema.pre('validate', function deriveYearMonthAndCheckInvariant() {
   } else if (this.type === TRANSACTION_TYPES.EXPENSE) {
     if (!this.paidByMemberId) {
       this.invalidate('paidByMemberId', 'paidByMemberId is required for EXPENSE transactions');
+    }
+    if (this.payerCreditPaisa === undefined || this.payerCreditPaisa === null || this.payerCreditPaisa === 0) {
+      this.payerCreditPaisa = this.amountPaisa;
+    } else if (this.payerCreditPaisa !== this.amountPaisa) {
+      this.invalidate(
+        'payerCreditPaisa',
+        `Expense payerCreditPaisa (${this.payerCreditPaisa}) must equal transaction amountPaisa (${this.amountPaisa})`
+      );
     }
     if (!this.shares || this.shares.length === 0) {
       this.invalidate('shares', 'EXPENSE transactions must include at least one equal-share snapshot');
@@ -245,6 +273,10 @@ transactionSchema.pre('validate', function deriveYearMonthAndCheckInvariant() {
       }
     }
   } else if (this.type === TRANSACTION_TYPES.BALANCE_TRANSFER) {
+    if (this.payerCreditPaisa && this.payerCreditPaisa !== 0) {
+      this.invalidate('payerCreditPaisa', 'BALANCE_TRANSFER transactions must not have payerCreditPaisa');
+    }
+    this.payerCombinedGroupId = null;
     if (!this.fromMemberId || !this.toMemberId) {
       this.invalidate('fromMemberId', 'fromMemberId and toMemberId are required for BALANCE_TRANSFER transactions');
     } else if (String(this.fromMemberId) === String(this.toMemberId)) {

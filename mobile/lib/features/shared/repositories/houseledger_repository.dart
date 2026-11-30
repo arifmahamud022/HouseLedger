@@ -282,6 +282,16 @@ class HouseLedgerRepository {
             .toList(growable: false),
       );
 
+  Future<PaginatedResult<AuditLogModel>> fetchAuditLogsPage({
+    int page = 1,
+    int limit = 50,
+  }) =>
+      _api.getPaginated(
+        ApiEndpoints.auditLogs,
+        queryParameters: {'page': page, 'limit': limit},
+        itemParser: AuditLogModel.fromJson,
+      );
+
   // --- Transactions ---
   Future<List<TransactionModel>> fetchTransactions({
     String? search,
@@ -293,11 +303,41 @@ class HouseLedgerRepository {
     String? startDate,
     String? endDate,
     String sort = 'newest',
+  }) async {
+    final result = await fetchTransactionsPage(
+      page: 1,
+      limit: 100,
+      search: search,
+      type: type,
+      status: status,
+      memberId: memberId,
+      combinedGroupId: combinedGroupId,
+      yearMonth: yearMonth,
+      startDate: startDate,
+      endDate: endDate,
+      sort: sort,
+    );
+    return result.items;
+  }
+
+  Future<PaginatedResult<TransactionModel>> fetchTransactionsPage({
+    int page = 1,
+    int limit = 50,
+    String? search,
+    String? type,
+    String? status,
+    String? memberId,
+    String? combinedGroupId,
+    String? yearMonth,
+    String? startDate,
+    String? endDate,
+    String sort = 'newest',
   }) =>
-      _api.get(
+      _api.getPaginated(
         ApiEndpoints.transactions,
         queryParameters: {
-          'limit': 100,
+          'page': page,
+          'limit': limit,
           'sort': sort,
           if (search != null && search.isNotEmpty) 'search': search,
           if (type != null && type.isNotEmpty) 'type': type,
@@ -309,9 +349,7 @@ class HouseLedgerRepository {
           if (startDate != null && startDate.isNotEmpty) 'startDate': startDate,
           if (endDate != null && endDate.isNotEmpty) 'endDate': endDate,
         },
-        parser: (data) => (data as List<dynamic>)
-            .map((e) => TransactionModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
-            .toList(growable: false),
+        itemParser: TransactionModel.fromJson,
       );
 
   Future<({TransactionModel transaction, List<ApprovalRequestModel> requests})>
@@ -375,12 +413,24 @@ class HouseLedgerRepository {
       );
 
   // --- Peer Approval Workflow ---
-  Future<List<ApprovalRequestModel>> fetchApprovalRequests({String? status}) => _api.get(
+  Future<List<ApprovalRequestModel>> fetchApprovalRequests({String? status}) async {
+    final result = await fetchApprovalRequestsPage(page: 1, limit: 100, status: status);
+    return result.items;
+  }
+
+  Future<PaginatedResult<ApprovalRequestModel>> fetchApprovalRequestsPage({
+    int page = 1,
+    int limit = 50,
+    String? status,
+  }) =>
+      _api.getPaginated(
         ApiEndpoints.approvals,
-        queryParameters: {'limit': 100, if (status != null) 'status': status},
-        parser: (data) => (data as List<dynamic>)
-            .map((e) => ApprovalRequestModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
-            .toList(growable: false),
+        queryParameters: {
+          'page': page,
+          'limit': limit,
+          if (status != null && status.isNotEmpty) 'status': status,
+        },
+        itemParser: ApprovalRequestModel.fromJson,
       );
 
   Future<ApprovalRequestModel> fetchApprovalRequestDetails(String requestId) => _api.get(
@@ -445,19 +495,35 @@ class HouseLedgerRepository {
       );
 
   // --- Notifications ---
-  Future<({List<NotificationModel> items, int unreadCount})> fetchNotifications() => _api.get(
-        ApiEndpoints.notifications,
-        queryParameters: {'limit': 50},
-        parser: (data) {
-          final map = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
-          return (
-            items: (map['items'] as List<dynamic>? ?? const [])
-                .map((e) => NotificationModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
-                .toList(growable: false),
-            unreadCount: (map['unreadCount'] as num?)?.toInt() ?? 0,
+  Future<({List<NotificationModel> items, int unreadCount})> fetchNotifications() async {
+    final pageResult = await fetchNotificationsPage(page: 1, limit: 50);
+    return (items: pageResult.items, unreadCount: pageResult.unreadCount);
+  }
+
+  Future<({List<NotificationModel> items, int unreadCount, PaginationMeta meta})>
+      fetchNotificationsPage({
+    int page = 1,
+    int limit = 50,
+  }) =>
+          _api.get(
+            ApiEndpoints.notifications,
+            queryParameters: {'page': page, 'limit': limit},
+            parser: (data) {
+              final map = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
+              final items = (map['items'] as List<dynamic>? ?? const [])
+                  .map((e) =>
+                      NotificationModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
+                  .toList(growable: false);
+              final pagination = map['pagination'] is Map<dynamic, dynamic>
+                  ? Map<String, dynamic>.from(map['pagination'] as Map<dynamic, dynamic>)
+                  : null;
+              return (
+                items: items,
+                unreadCount: (map['unreadCount'] as num?)?.toInt() ?? 0,
+                meta: PaginationMeta.fromJson(pagination, fallbackCount: items.length),
+              );
+            },
           );
-        },
-      );
 
   Future<void> markNotificationRead(String notificationId) => _api.patch(
         ApiEndpoints.markNotificationRead(notificationId),

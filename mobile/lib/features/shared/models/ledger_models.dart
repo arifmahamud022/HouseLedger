@@ -41,6 +41,7 @@ class MemberModel {
     required this.deactivatedDate,
     required this.avatarColorIndex,
     required this.totalDepositsPaisa,
+    this.totalExpensePayerCreditPaisa = 0,
     required this.totalExpenseSharePaisa,
     required this.currentBalancePaisa,
     this.netSettlementTransferPaisa = 0,
@@ -59,6 +60,7 @@ class MemberModel {
   final String deactivatedDate;
   final int avatarColorIndex;
   final int totalDepositsPaisa;
+  final int totalExpensePayerCreditPaisa;
   final int totalExpenseSharePaisa;
   final int netSettlementTransferPaisa;
   final int currentBalancePaisa;
@@ -80,6 +82,8 @@ class MemberModel {
         deactivatedDate: (json['deactivatedDate'] ?? '').toString(),
         avatarColorIndex: (json['avatarColorIndex'] as num?)?.toInt() ?? 0,
         totalDepositsPaisa: (json['totalDepositsPaisa'] as num?)?.toInt() ?? 0,
+        totalExpensePayerCreditPaisa:
+            (json['totalExpensePayerCreditPaisa'] as num?)?.toInt() ?? 0,
         totalExpenseSharePaisa: (json['totalExpenseSharePaisa'] as num?)?.toInt() ?? 0,
         netSettlementTransferPaisa: (json['netSettlementTransferPaisa'] as num?)?.toInt() ?? 0,
         currentBalancePaisa: (json['currentBalancePaisa'] as num?)?.toInt() ?? 0,
@@ -102,6 +106,10 @@ class AuthUserProfile {
     this.joiningDate = '',
     this.isActive = true,
     this.currentBalancePaisa = 0,
+    this.totalDepositsPaisa = 0,
+    this.totalExpensePayerCreditPaisa = 0,
+    this.totalExpenseSharePaisa = 0,
+    this.netSettlementTransferPaisa = 0,
     this.activeCombinedGroupId,
   });
 
@@ -117,6 +125,10 @@ class AuthUserProfile {
   final String joiningDate;
   final bool isActive;
   final int currentBalancePaisa;
+  final int totalDepositsPaisa;
+  final int totalExpensePayerCreditPaisa;
+  final int totalExpenseSharePaisa;
+  final int netSettlementTransferPaisa;
   final String? activeCombinedGroupId;
 
   bool get isAdmin => role == 'ADMIN';
@@ -137,6 +149,12 @@ class AuthUserProfile {
       joiningDate: (membership?['joiningDate'] ?? '').toString(),
       isActive: membership?['isActive'] != false,
       currentBalancePaisa: (membership?['currentBalancePaisa'] as num?)?.toInt() ?? 0,
+      totalDepositsPaisa: (membership?['totalDepositsPaisa'] as num?)?.toInt() ?? 0,
+      totalExpensePayerCreditPaisa:
+          (membership?['totalExpensePayerCreditPaisa'] as num?)?.toInt() ?? 0,
+      totalExpenseSharePaisa: (membership?['totalExpenseSharePaisa'] as num?)?.toInt() ?? 0,
+      netSettlementTransferPaisa:
+          (membership?['netSettlementTransferPaisa'] as num?)?.toInt() ?? 0,
       activeCombinedGroupId: membership?['activeCombinedGroupId']?.toString(),
     );
   }
@@ -160,6 +178,80 @@ class ExpenseShareModel {
       );
 }
 
+class TransactionMemberImpactModel {
+  const TransactionMemberImpactModel({
+    required this.memberId,
+    required this.memberName,
+    required this.isPayer,
+    required this.payerCreditPaisa,
+    required this.sharePaisa,
+    required this.netImpactPaisa,
+  });
+
+  final String memberId;
+  final String memberName;
+  final bool isPayer;
+  final int payerCreditPaisa;
+  final int sharePaisa;
+  final int netImpactPaisa;
+
+  factory TransactionMemberImpactModel.fromJson(Map<String, dynamic> json) =>
+      TransactionMemberImpactModel(
+        memberId: (json['memberId'] ?? '').toString(),
+        memberName: (json['memberName'] ?? 'Member').toString(),
+        isPayer: json['isPayer'] == true,
+        payerCreditPaisa: (json['payerCreditPaisa'] as num?)?.toInt() ?? 0,
+        sharePaisa: (json['sharePaisa'] as num?)?.toInt() ?? 0,
+        netImpactPaisa: (json['netImpactPaisa'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class TransactionFinancialBreakdownModel {
+  const TransactionFinancialBreakdownModel({
+    required this.entryCategory,
+    this.expenseAmountPaisa = 0,
+    this.payerCreditPaisa = 0,
+    this.paidByMemberId,
+    this.paidByName = '',
+    this.payerCombinedGroupId,
+    this.payerCombinedGroupName,
+    this.totalExpenseSharesPaisa = 0,
+    this.netHouseholdImpactPaisa = 0,
+    this.memberImpacts = const [],
+  });
+
+  final String entryCategory;
+  final int expenseAmountPaisa;
+  final int payerCreditPaisa;
+  final String? paidByMemberId;
+  final String paidByName;
+  final String? payerCombinedGroupId;
+  final String? payerCombinedGroupName;
+  final int totalExpenseSharesPaisa;
+  final int netHouseholdImpactPaisa;
+  final List<TransactionMemberImpactModel> memberImpacts;
+
+  factory TransactionFinancialBreakdownModel.fromJson(Map<String, dynamic> json) =>
+      TransactionFinancialBreakdownModel(
+        entryCategory: (json['entryCategory'] ?? '').toString(),
+        expenseAmountPaisa: (json['expenseAmountPaisa'] as num?)?.toInt() ?? 0,
+        payerCreditPaisa: (json['payerCreditPaisa'] as num?)?.toInt() ?? 0,
+        paidByMemberId: json['paidByMemberId']?.toString(),
+        paidByName: (json['paidByName'] ?? '').toString(),
+        payerCombinedGroupId: json['payerCombinedGroupId']?.toString(),
+        payerCombinedGroupName: json['payerCombinedGroupName']?.toString(),
+        totalExpenseSharesPaisa: (json['totalExpenseSharesPaisa'] as num?)?.toInt() ?? 0,
+        netHouseholdImpactPaisa: (json['netHouseholdImpactPaisa'] as num?)?.toInt() ?? 0,
+        memberImpacts: (json['memberImpacts'] as List<dynamic>? ?? const [])
+            .map(
+              (e) => TransactionMemberImpactModel.fromJson(
+                Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
+              ),
+            )
+            .toList(growable: false),
+      );
+}
+
 class TransactionModel {
   const TransactionModel({
     required this.id,
@@ -177,14 +269,22 @@ class TransactionModel {
     required this.createdByName,
     required this.shares,
     required this.revisionCount,
+    this.payerCreditPaisa = 0,
+    this.payerCombinedGroupId,
     this.fromMemberId = '',
     this.fromMemberName = '',
     this.toMemberId = '',
     this.toMemberName = '',
     this.combinedGroupId,
     this.groupSignedImpactPaisa,
+    this.groupPayerCreditPaisa,
+    this.groupCombinedSharePaisa,
+    this.groupEntryCategory,
     this.memberSignedImpactPaisa,
+    this.memberPayerCreditPaisa,
     this.memberSharePaisa,
+    this.memberEntryCategory,
+    this.financialBreakdown,
     this.createdAt = '',
     this.reversedAt = '',
   });
@@ -204,19 +304,28 @@ class TransactionModel {
   final String createdByName;
   final List<ExpenseShareModel> shares;
   final int revisionCount;
+  final int payerCreditPaisa;
+  final String? payerCombinedGroupId;
   final String fromMemberId;
   final String fromMemberName;
   final String toMemberId;
   final String toMemberName;
   final String? combinedGroupId;
   final int? groupSignedImpactPaisa;
+  final int? groupPayerCreditPaisa;
+  final int? groupCombinedSharePaisa;
+  final String? groupEntryCategory;
   final int? memberSignedImpactPaisa;
+  final int? memberPayerCreditPaisa;
   final int? memberSharePaisa;
+  final String? memberEntryCategory;
+  final TransactionFinancialBreakdownModel? financialBreakdown;
   final String createdAt;
   final String reversedAt;
 
   bool get isDeposit => type == 'DEPOSIT';
   bool get isBalanceTransfer => type == 'BALANCE_TRANSFER';
+  bool get isExpense => type == 'EXPENSE';
   bool get isReversed => status == 'REVERSED';
 
   factory TransactionModel.fromJson(Map<String, dynamic> json) {
@@ -226,13 +335,23 @@ class TransactionModel {
     final memberImpact = json['memberImpact'] is Map<dynamic, dynamic>
         ? Map<String, dynamic>.from(json['memberImpact'] as Map<dynamic, dynamic>)
         : null;
+    final breakdown = json['financialBreakdown'] is Map<dynamic, dynamic>
+        ? TransactionFinancialBreakdownModel.fromJson(
+            Map<String, dynamic>.from(json['financialBreakdown'] as Map<dynamic, dynamic>),
+          )
+        : null;
+    final txType = (json['type'] ?? 'EXPENSE').toString();
+    final amount = (json['amountPaisa'] as num?)?.toInt() ?? 0;
+    final parsedPayerCredit = (json['payerCreditPaisa'] as num?)?.toInt() ??
+        (txType == 'EXPENSE' ? amount : 0);
+
     return TransactionModel(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
-      type: (json['type'] ?? 'EXPENSE').toString(),
+      type: txType,
       status: (json['status'] ?? 'ACTIVE').toString(),
       title: (json['title'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
-      amountPaisa: (json['amountPaisa'] as num?)?.toInt() ?? 0,
+      amountPaisa: amount,
       effectiveDate: (json['effectiveDate'] ?? '').toString(),
       targetMemberId: (json['targetMemberId'] ?? '').toString(),
       targetMemberName: (json['targetMemberName'] ?? '').toString(),
@@ -244,14 +363,22 @@ class TransactionModel {
           .map((e) => ExpenseShareModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
           .toList(),
       revisionCount: (json['revisionCount'] as num?)?.toInt() ?? 0,
+      payerCreditPaisa: parsedPayerCredit,
+      payerCombinedGroupId: json['payerCombinedGroupId']?.toString(),
       fromMemberId: (json['fromMemberId'] ?? '').toString(),
       fromMemberName: (json['fromMemberName'] ?? '').toString(),
       toMemberId: (json['toMemberId'] ?? '').toString(),
       toMemberName: (json['toMemberName'] ?? '').toString(),
       combinedGroupId: json['combinedGroupId']?.toString(),
       groupSignedImpactPaisa: (groupImpact?['signedImpactPaisa'] as num?)?.toInt(),
+      groupPayerCreditPaisa: (groupImpact?['payerCreditPaisa'] as num?)?.toInt(),
+      groupCombinedSharePaisa: (groupImpact?['combinedSharePaisa'] as num?)?.toInt(),
+      groupEntryCategory: groupImpact?['entryCategory']?.toString(),
       memberSignedImpactPaisa: (memberImpact?['signedImpactPaisa'] as num?)?.toInt(),
+      memberPayerCreditPaisa: (memberImpact?['payerCreditPaisa'] as num?)?.toInt(),
       memberSharePaisa: (memberImpact?['sharePaisa'] as num?)?.toInt(),
+      memberEntryCategory: memberImpact?['entryCategory']?.toString(),
+      financialBreakdown: breakdown,
       createdAt: (json['createdAt'] ?? '').toString(),
       reversedAt: (json['reversedAt'] ?? '').toString(),
     );
@@ -336,6 +463,7 @@ class MonthlyMemberStatementModel {
     required this.displayName,
     required this.openingBalancePaisa,
     required this.monthlyDepositsPaisa,
+    this.monthlyExpensePayerCreditPaisa = 0,
     required this.monthlyExpenseSharePaisa,
     this.monthlyNetTransfersPaisa = 0,
     required this.closingBalancePaisa,
@@ -345,6 +473,7 @@ class MonthlyMemberStatementModel {
   final String displayName;
   final int openingBalancePaisa;
   final int monthlyDepositsPaisa;
+  final int monthlyExpensePayerCreditPaisa;
   final int monthlyExpenseSharePaisa;
   final int monthlyNetTransfersPaisa;
   final int closingBalancePaisa;
@@ -355,6 +484,8 @@ class MonthlyMemberStatementModel {
         displayName: (json['displayName'] ?? '').toString(),
         openingBalancePaisa: (json['openingBalancePaisa'] as num?)?.toInt() ?? 0,
         monthlyDepositsPaisa: (json['monthlyDepositsPaisa'] as num?)?.toInt() ?? 0,
+        monthlyExpensePayerCreditPaisa:
+            (json['monthlyExpensePayerCreditPaisa'] as num?)?.toInt() ?? 0,
         monthlyExpenseSharePaisa: (json['monthlyExpenseSharePaisa'] as num?)?.toInt() ?? 0,
         monthlyNetTransfersPaisa: (json['monthlyNetTransfersPaisa'] as num?)?.toInt() ?? 0,
         closingBalancePaisa: (json['closingBalancePaisa'] as num?)?.toInt() ?? 0,
@@ -367,6 +498,7 @@ class MonthlyReportModel {
     required this.openingBalancePaisa,
     required this.monthlyDepositsPaisa,
     required this.monthlyExpensesPaisa,
+    this.monthlyExpensePayerCreditsPaisa = 0,
     required this.closingBalancePaisa,
     required this.depositCount,
     required this.expenseCount,
@@ -377,6 +509,7 @@ class MonthlyReportModel {
   final int openingBalancePaisa;
   final int monthlyDepositsPaisa;
   final int monthlyExpensesPaisa;
+  final int monthlyExpensePayerCreditsPaisa;
   final int closingBalancePaisa;
   final int depositCount;
   final int expenseCount;
@@ -387,6 +520,8 @@ class MonthlyReportModel {
         openingBalancePaisa: (json['openingBalancePaisa'] as num?)?.toInt() ?? 0,
         monthlyDepositsPaisa: (json['monthlyDepositsPaisa'] as num?)?.toInt() ?? 0,
         monthlyExpensesPaisa: (json['monthlyExpensesPaisa'] as num?)?.toInt() ?? 0,
+        monthlyExpensePayerCreditsPaisa:
+            (json['monthlyExpensePayerCreditsPaisa'] as num?)?.toInt() ?? 0,
         closingBalancePaisa: (json['closingBalancePaisa'] as num?)?.toInt() ?? 0,
         depositCount: (json['depositCount'] as num?)?.toInt() ?? 0,
         expenseCount: (json['expenseCount'] as num?)?.toInt() ?? 0,
@@ -476,6 +611,7 @@ class CombinedGroupModel {
     this.uncombinedDate = '',
     this.uncombinedByName = '',
     required this.totalDepositsPaisa,
+    this.totalExpensePayerCreditPaisa = 0,
     required this.totalExpenseSharePaisa,
     this.netSettlementTransferPaisa = 0,
     required this.currentBalancePaisa,
@@ -492,6 +628,7 @@ class CombinedGroupModel {
   final String uncombinedDate;
   final String uncombinedByName;
   final int totalDepositsPaisa;
+  final int totalExpensePayerCreditPaisa;
   final int totalExpenseSharePaisa;
   final int netSettlementTransferPaisa;
   final int currentBalancePaisa;
@@ -512,6 +649,8 @@ class CombinedGroupModel {
         uncombinedDate: (json['uncombinedDate'] ?? '').toString(),
         uncombinedByName: (json['uncombinedByName'] ?? '').toString(),
         totalDepositsPaisa: (json['totalDepositsPaisa'] as num?)?.toInt() ?? 0,
+        totalExpensePayerCreditPaisa:
+            (json['totalExpensePayerCreditPaisa'] as num?)?.toInt() ?? 0,
         totalExpenseSharePaisa: (json['totalExpenseSharePaisa'] as num?)?.toInt() ?? 0,
         netSettlementTransferPaisa: (json['netSettlementTransferPaisa'] as num?)?.toInt() ?? 0,
         currentBalancePaisa: (json['currentBalancePaisa'] as num?)?.toInt() ?? 0,
@@ -536,6 +675,7 @@ class DisplayBalanceItem {
     this.avatarColorIndex = 0,
     this.joiningDate = '',
     required this.totalDepositsPaisa,
+    this.totalExpensePayerCreditPaisa = 0,
     required this.totalExpenseSharePaisa,
     this.netSettlementTransferPaisa = 0,
     required this.currentBalancePaisa,
@@ -552,6 +692,7 @@ class DisplayBalanceItem {
   final int avatarColorIndex;
   final String joiningDate;
   final int totalDepositsPaisa;
+  final int totalExpensePayerCreditPaisa;
   final int totalExpenseSharePaisa;
   final int netSettlementTransferPaisa;
   final int currentBalancePaisa;
@@ -570,6 +711,7 @@ class DisplayBalanceItem {
         avatarColorIndex: member.avatarColorIndex,
         joiningDate: member.joiningDate,
         totalDepositsPaisa: member.totalDepositsPaisa,
+        totalExpensePayerCreditPaisa: member.totalExpensePayerCreditPaisa,
         totalExpenseSharePaisa: member.totalExpenseSharePaisa,
         netSettlementTransferPaisa: member.netSettlementTransferPaisa,
         currentBalancePaisa: member.currentBalancePaisa,
@@ -591,6 +733,8 @@ class DisplayBalanceItem {
         avatarColorIndex: (json['avatarColorIndex'] as num?)?.toInt() ?? 0,
         joiningDate: (json['joiningDate'] ?? '').toString(),
         totalDepositsPaisa: (json['totalDepositsPaisa'] as num?)?.toInt() ?? 0,
+        totalExpensePayerCreditPaisa:
+            (json['totalExpensePayerCreditPaisa'] as num?)?.toInt() ?? 0,
         totalExpenseSharePaisa: (json['totalExpenseSharePaisa'] as num?)?.toInt() ?? 0,
         netSettlementTransferPaisa: (json['netSettlementTransferPaisa'] as num?)?.toInt() ?? 0,
         currentBalancePaisa: (json['currentBalancePaisa'] as num?)?.toInt() ?? 0,
@@ -602,6 +746,7 @@ class CombinedGroupMonthlyStatementModel {
     required this.yearMonth,
     required this.openingBalancePaisa,
     required this.monthlyDepositsPaisa,
+    this.monthlyExpensePayerCreditPaisa = 0,
     required this.monthlyExpenseSharePaisa,
     this.monthlyNetTransfersPaisa = 0,
     required this.closingBalancePaisa,
@@ -611,6 +756,7 @@ class CombinedGroupMonthlyStatementModel {
   final String yearMonth;
   final int openingBalancePaisa;
   final int monthlyDepositsPaisa;
+  final int monthlyExpensePayerCreditPaisa;
   final int monthlyExpenseSharePaisa;
   final int monthlyNetTransfersPaisa;
   final int closingBalancePaisa;
@@ -621,6 +767,8 @@ class CombinedGroupMonthlyStatementModel {
         yearMonth: (json['yearMonth'] ?? '').toString(),
         openingBalancePaisa: (json['openingBalancePaisa'] as num?)?.toInt() ?? 0,
         monthlyDepositsPaisa: (json['monthlyDepositsPaisa'] as num?)?.toInt() ?? 0,
+        monthlyExpensePayerCreditPaisa:
+            (json['monthlyExpensePayerCreditPaisa'] as num?)?.toInt() ?? 0,
         monthlyExpenseSharePaisa: (json['monthlyExpenseSharePaisa'] as num?)?.toInt() ?? 0,
         monthlyNetTransfersPaisa: (json['monthlyNetTransfersPaisa'] as num?)?.toInt() ?? 0,
         closingBalancePaisa: (json['closingBalancePaisa'] as num?)?.toInt() ?? 0,
@@ -680,6 +828,7 @@ class MemberActivitySummary {
     this.expenseShareCount = 0,
     this.paidByCount = 0,
     this.totalPaidOutOfPocketPaisa = 0,
+    this.totalExpensePayerCreditPaisa = 0,
     this.pendingApprovalRequestsCount = 0,
   });
 
@@ -687,16 +836,22 @@ class MemberActivitySummary {
   final int expenseShareCount;
   final int paidByCount;
   final int totalPaidOutOfPocketPaisa;
+  final int totalExpensePayerCreditPaisa;
   final int pendingApprovalRequestsCount;
 
-  factory MemberActivitySummary.fromJson(Map<String, dynamic> json) => MemberActivitySummary(
-        depositCount: (json['depositCount'] as num?)?.toInt() ?? 0,
-        expenseShareCount: (json['expenseShareCount'] as num?)?.toInt() ?? 0,
-        paidByCount: (json['paidByCount'] as num?)?.toInt() ?? 0,
-        totalPaidOutOfPocketPaisa: (json['totalPaidOutOfPocketPaisa'] as num?)?.toInt() ?? 0,
-        pendingApprovalRequestsCount:
-            (json['pendingApprovalRequestsCount'] as num?)?.toInt() ?? 0,
-      );
+  factory MemberActivitySummary.fromJson(Map<String, dynamic> json) {
+    final outOfPocket = (json['totalPaidOutOfPocketPaisa'] as num?)?.toInt() ?? 0;
+    return MemberActivitySummary(
+      depositCount: (json['depositCount'] as num?)?.toInt() ?? 0,
+      expenseShareCount: (json['expenseShareCount'] as num?)?.toInt() ?? 0,
+      paidByCount: (json['paidByCount'] as num?)?.toInt() ?? 0,
+      totalPaidOutOfPocketPaisa: outOfPocket,
+      totalExpensePayerCreditPaisa:
+          (json['totalExpensePayerCreditPaisa'] as num?)?.toInt() ?? outOfPocket,
+      pendingApprovalRequestsCount:
+          (json['pendingApprovalRequestsCount'] as num?)?.toInt() ?? 0,
+    );
+  }
 }
 
 /// Backend-calculated Individual Member Dashboard payload (`GET /dashboards/members/:memberId`).
@@ -823,6 +978,7 @@ class HouseholdDashboardData {
     required this.totalBalancePaisa,
     required this.totalDepositsPaisa,
     required this.totalExpensesPaisa,
+    this.totalExpensePayerCreditsPaisa = 0,
     required this.activeMembersCount,
     this.totalMembersCount = 0,
     required this.members,
@@ -842,6 +998,7 @@ class HouseholdDashboardData {
   final int totalBalancePaisa;
   final int totalDepositsPaisa;
   final int totalExpensesPaisa;
+  final int totalExpensePayerCreditsPaisa;
   final int activeMembersCount;
   final int totalMembersCount;
   final List<MemberModel> members;
@@ -891,6 +1048,8 @@ class HouseholdDashboardData {
       totalBalancePaisa: (summary['totalHouseholdBalancePaisa'] as num?)?.toInt() ?? 0,
       totalDepositsPaisa: (summary['totalDepositsPaisa'] as num?)?.toInt() ?? 0,
       totalExpensesPaisa: (summary['totalExpensesPaisa'] as num?)?.toInt() ?? 0,
+      totalExpensePayerCreditsPaisa:
+          (summary['totalExpensePayerCreditsPaisa'] as num?)?.toInt() ?? 0,
       activeMembersCount: (summary['activeMembersCount'] as num?)?.toInt() ?? 0,
       totalMembersCount: (summary['totalMembersCount'] as num?)?.toInt() ?? membersList.length,
       members: membersList,

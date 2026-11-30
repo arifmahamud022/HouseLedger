@@ -1,6 +1,27 @@
 import mongoose from 'mongoose';
 import { ISO_DATE_REGEX, ROLES } from './constants.js';
 
+const activeIntervalSchema = new mongoose.Schema(
+  {
+    startDate: {
+      type: String,
+      required: true,
+      match: [ISO_DATE_REGEX, 'interval startDate must be formatted as YYYY-MM-DD']
+    },
+    endDate: {
+      type: String,
+      default: '',
+      validate: {
+        validator(val) {
+          return val === '' || ISO_DATE_REGEX.test(val);
+        },
+        message: 'interval endDate must be empty or formatted as YYYY-MM-DD'
+      }
+    }
+  },
+  { _id: false }
+);
+
 const membershipSchema = new mongoose.Schema(
   {
     householdId: {
@@ -48,6 +69,12 @@ const membershipSchema = new mongoose.Schema(
         message: 'deactivatedDate must be empty or formatted as YYYY-MM-DD'
       }
     },
+    // Chronological active membership intervals preserving historical inactive gaps across reactivations.
+    // An interval [startDate, endDate) means eligible when startDate <= date && (!endDate || date < endDate).
+    activeIntervals: {
+      type: [activeIntervalSchema],
+      default: []
+    },
     avatarColorIndex: {
       type: Number,
       min: 0,
@@ -66,6 +93,18 @@ const membershipSchema = new mongoose.Schema(
       default: 0,
       min: [0, 'totalDepositsPaisa cannot be negative'],
       validate: { validator: Number.isSafeInteger, message: 'totalDepositsPaisa must be a safe integer' }
+    },
+    // Linked credit from active EXPENSE transactions where this member was selected as Paid By
+    // Strictly distinct from Admin Deposits (totalDepositsPaisa).
+    totalExpensePayerCreditPaisa: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: [0, 'totalExpensePayerCreditPaisa cannot be negative'],
+      validate: {
+        validator: Number.isSafeInteger,
+        message: 'totalExpensePayerCreditPaisa must be a safe integer'
+      }
     },
     totalExpenseSharePaisa: {
       type: Number,

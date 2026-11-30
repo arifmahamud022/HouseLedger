@@ -42,14 +42,17 @@ export async function withHouseholdFinancialLock(householdId, work) {
 }
 
 /**
- * Pure Financial Business Logic Engine (Milestone M4).
+ * Pure Financial Business Logic Engine (Milestone M4 + Expense Payer Credit Rule).
  *
  * Invariants:
  * 1. All monetary values are integer minor units (paisa: 1 BDT = 100 paisa).
- * 2. Member Balance = Total Deposits - Total Expense Shares.
- * 3. Household Balance = Sum of all member balances.
+ * 2. Member Balance = Total Deposits + Total Expense Payer Credits - Total Expense Shares + Net Settlement Transfers.
+ * 3. Household Balance = Sum of all member balances === Total Deposits (every active expense has net household impact = 0).
  * 4. Every expense is equally divided among all eligible active members at `effectiveDate`.
- * 5. `Paid By` is strictly informational — NEVER creates reimbursement or extra credit.
+ * 5. `Paid By` receives an expense-linked payer credit equal to the full expense amount (strictly separate from Admin Deposits)
+ *    and is deducted their individual equal expense share like every other eligible member.
+ *    If `Paid By` belongs to a Combined Group, the credit is applied ONCE to that member (flowing once into the group balance),
+ *    while both group members receive their individual expense share deductions.
  * 6. New members participate only from their `joiningDate` (`joiningDate <= effectiveDate`).
  * 7. Deactivated members are excluded on/after `deactivatedDate` (`effectiveDate < deactivatedDate`).
  * 8. Historical expenses preserve immutable snapshots and NEVER change when members join/leave.
@@ -59,9 +62,23 @@ export async function withHouseholdFinancialLock(householdId, work) {
 
 /**
  * Determines if a member is eligible to share an expense on `effectiveDate` (YYYY-MM-DD).
+ * When `activeIntervals` history is present, checks whether `effectiveDate` falls inside
+ * any active `[startDate, endDate)` window so reactivated members are NOT retroactively pulled
+ * into expenses dated during their inactive gap.
+ * Legacy documents without `activeIntervals` fall back to `joiningDate`/`deactivatedDate`/`isActive`.
  */
 export function isMemberEligibleOnDate(member, effectiveDate) {
   if (!member || !member.joiningDate || !effectiveDate) return false;
+
+  if (Array.isArray(member.activeIntervals) && member.activeIntervals.length > 0) {
+    return member.activeIntervals.some(
+      (interval) =>
+        Boolean(interval?.startDate) &&
+        interval.startDate <= effectiveDate &&
+        (!interval.endDate || effectiveDate < interval.endDate)
+    );
+  }
+
   const joinedInTime = member.joiningDate <= effectiveDate;
   const notDeactivated = member.deactivatedDate
     ? effectiveDate < member.deactivatedDate
@@ -115,15 +132,22 @@ export function calculateEqualShares(amountPaisa, eligibleMembers) {
 
 /**
  * Computes exact per-member and total household balances from the active ledger.
- * Paid By is intentionally ignored in balance math (zero reimbursement rule).
+ * Each active EXPENSE credits the selected `paidByMemberId` with the full expense amount
+ * (as an expense-linked payer credit, distinct from Admin Deposits) and deducts each
+ * eligible member's locked equal share.
+ *
+ * Member Net Change on an Expense = Paid Amount Credit - Individual Expense Share.
+ * Net Household Change on an Expense = +amountPaisa - sum(shares) = 0.
  */
 export function computeBalancesFromLedger(members, transactions) {
   const depositsByMember = new Map();
+  const payerCreditsByMember = new Map();
   const expenseSharesByMember = new Map();
   const transfersByMember = new Map();
 
   let totalDepositsPaisa = 0;
   let totalExpensesPaisa = 0;
+  let totalExpensePayerCreditsPaisa = 0;
 
   for (const tx of transactions) {
     if (tx.status !== TRANSACTION_STATUSES.ACTIVE) continue;
@@ -136,6 +160,12 @@ export function computeBalancesFromLedger(members, transactions) {
       }
     } else if (tx.type === TRANSACTION_TYPES.EXPENSE) {
       totalExpensesPaisa += tx.amountPaisa;
+      if (tx.paidByMemberId) {
+        const payerKey = String(tx.paidByMemberId);
+        const creditPaisa = tx.amountPaisa;
+        payerCreditsByMember.set(payerKey, (payerCreditsByMember.get(payerKey) || 0) + creditPaisa);
+        totalExpensePayerCreditsPaisa += creditPaisa;
+      }
       for (const share of tx.shares || []) {
         const key = String(share.memberId);
         expenseSharesByMember.set(key, (expenseSharesByMember.get(key) || 0) + share.sharePaisa);
@@ -157,9 +187,10 @@ export function computeBalancesFromLedger(members, transactions) {
   const memberSummaries = members.map((member) => {
     const memberId = String(member._id ?? member.id);
     const deposits = depositsByMember.get(memberId) || 0;
+    const expensePayerCredit = payerCreditsByMember.get(memberId) || 0;
     const expenseShare = expenseSharesByMember.get(memberId) || 0;
     const netTransfers = transfersByMember.get(memberId) || 0;
-    const currentBalance = deposits - expenseShare + netTransfers;
+    const currentBalance = deposits + expensePayerCredit - expenseShare + netTransfers;
 
     return {
       memberId,
@@ -172,6 +203,7 @@ export function computeBalancesFromLedger(members, transactions) {
       avatarColorIndex: member.avatarColorIndex ?? 0,
       activeCombinedGroupId: member.activeCombinedGroupId ? String(member.activeCombinedGroupId) : null,
       totalDepositsPaisa: deposits,
+      totalExpensePayerCreditPaisa: expensePayerCredit,
       totalExpenseSharePaisa: expenseShare,
       netSettlementTransferPaisa: netTransfers,
       currentBalancePaisa: currentBalance
@@ -187,6 +219,7 @@ export function computeBalancesFromLedger(members, transactions) {
     totalHouseholdBalancePaisa,
     totalDepositsPaisa,
     totalExpensesPaisa,
+    totalExpensePayerCreditsPaisa,
     activeMembersCount: members.filter((m) => m.isActive).length,
     totalMembersCount: members.length,
     memberSummaries
@@ -225,8 +258,48 @@ export function calculateTotalExpenses(transactions, { yearMonth, upToDate } = {
 }
 
 /**
+ * Calculates a single member's total expense-linked payer credits in integer paisa
+ * from active EXPENSE transactions where `paidByMemberId === memberId`.
+ */
+export function calculateMemberExpensePayerCredit(
+  memberId,
+  transactions,
+  { yearMonth, upToDate } = {}
+) {
+  const targetId = String(memberId);
+  let total = 0;
+  for (const tx of transactions) {
+    if (tx.status !== TRANSACTION_STATUSES.ACTIVE) continue;
+    if (tx.type !== TRANSACTION_TYPES.EXPENSE) continue;
+    if (upToDate && tx.effectiveDate > upToDate) continue;
+    if (yearMonth && (tx.yearMonth || tx.effectiveDate?.slice(0, 7)) !== yearMonth) continue;
+    if (tx.paidByMemberId && String(tx.paidByMemberId) === targetId) {
+      total += tx.amountPaisa;
+    }
+  }
+  return total;
+}
+
+/**
+ * Calculates total active expense-linked payer credits in integer paisa across all expenses.
+ */
+export function calculateTotalExpensePayerCredits(transactions, { yearMonth, upToDate } = {}) {
+  let total = 0;
+  for (const tx of transactions) {
+    if (tx.status !== TRANSACTION_STATUSES.ACTIVE) continue;
+    if (tx.type !== TRANSACTION_TYPES.EXPENSE) continue;
+    if (upToDate && tx.effectiveDate > upToDate) continue;
+    if (yearMonth && (tx.yearMonth || tx.effectiveDate?.slice(0, 7)) !== yearMonth) continue;
+    if (tx.paidByMemberId) {
+      total += tx.amountPaisa;
+    }
+  }
+  return total;
+}
+
+/**
  * Calculates a single member's total expense shares in integer paisa strictly from preserved
- * historical transaction share snapshots (Paid By is never credited or specially charged).
+ * historical transaction share snapshots.
  */
 export function calculateMemberExpenseShare(memberId, transactions, { yearMonth, upToDate } = {}) {
   const targetId = String(memberId);
@@ -264,18 +337,28 @@ export function calculateMemberNetTransfers(memberId, transactions, { yearMonth,
 
 /**
  * Calculates a single member's exact balance:
- * Member Balance = Total Deposits - Total Expense Shares + Net Settlement Transfers.
+ * Member Balance = Total Deposits + Total Expense Payer Credits - Total Expense Shares + Net Settlement Transfers.
  */
 export function calculateMemberBalance(memberId, transactions, options = {}) {
   const totalDepositsPaisa = calculateTotalDeposits(transactions, { ...options, memberId });
+  const totalExpensePayerCreditPaisa = calculateMemberExpensePayerCredit(
+    memberId,
+    transactions,
+    options
+  );
   const totalExpenseSharePaisa = calculateMemberExpenseShare(memberId, transactions, options);
   const netSettlementTransferPaisa = calculateMemberNetTransfers(memberId, transactions, options);
   return {
     memberId: String(memberId),
     totalDepositsPaisa,
+    totalExpensePayerCreditPaisa,
     totalExpenseSharePaisa,
     netSettlementTransferPaisa,
-    currentBalancePaisa: totalDepositsPaisa - totalExpenseSharePaisa + netSettlementTransferPaisa
+    currentBalancePaisa:
+      totalDepositsPaisa +
+      totalExpensePayerCreditPaisa -
+      totalExpenseSharePaisa +
+      netSettlementTransferPaisa
   };
 }
 
@@ -311,6 +394,8 @@ export function splitCombinedBalanceDeterministically(combinedBalancePaisa, memb
 /**
  * Aggregates financial metrics for a CombinedGroup from already-computed individual member summaries.
  * Both members remain separate individuals for expense-sharing math; the group shows their exact sum.
+ * Because an expense's payer credit is assigned to the single selected `paidByMemberId`,
+ * summing the two members' payer credits reflects the full credit ONCE (never duplicated).
  */
 export function buildCombinedGroupFinancialSummary(group, memberSummaries) {
   const byId = new Map(memberSummaries.map((m) => [String(m.memberId), m]));
@@ -325,6 +410,7 @@ export function buildCombinedGroupFinancialSummary(group, memberSummaries) {
         displayName: snap?.displayName || 'Member',
         isActive: false,
         totalDepositsPaisa: 0,
+        totalExpensePayerCreditPaisa: 0,
         totalExpenseSharePaisa: 0,
         netSettlementTransferPaisa: 0,
         currentBalancePaisa: 0
@@ -333,6 +419,10 @@ export function buildCombinedGroupFinancialSummary(group, memberSummaries) {
   });
 
   const totalDepositsPaisa = members.reduce((sum, m) => sum + (m.totalDepositsPaisa || 0), 0);
+  const totalExpensePayerCreditPaisa = members.reduce(
+    (sum, m) => sum + (m.totalExpensePayerCreditPaisa || 0),
+    0
+  );
   const totalExpenseSharePaisa = members.reduce((sum, m) => sum + (m.totalExpenseSharePaisa || 0), 0);
   const netSettlementTransferPaisa = members.reduce(
     (sum, m) => sum + (m.netSettlementTransferPaisa || 0),
@@ -355,6 +445,7 @@ export function buildCombinedGroupFinancialSummary(group, memberSummaries) {
     uncombinedByName: group.uncombinedByName || '',
     uncombineSettlement: group.uncombineSettlement || null,
     totalDepositsPaisa,
+    totalExpensePayerCreditPaisa,
     totalExpenseSharePaisa,
     netSettlementTransferPaisa,
     currentBalancePaisa,
@@ -378,6 +469,7 @@ export function calculateHouseholdBalance(members, transactions, options = {}) {
 
   const totalDepositsPaisa = calculateTotalDeposits(transactions, options);
   const totalExpensesPaisa = calculateTotalExpenses(transactions, options);
+  const totalExpensePayerCreditsPaisa = calculateTotalExpensePayerCredits(transactions, options);
   const totalHouseholdBalancePaisa = memberBalances.reduce(
     (sum, item) => sum + item.currentBalancePaisa,
     0
@@ -387,6 +479,7 @@ export function calculateHouseholdBalance(members, transactions, options = {}) {
     totalHouseholdBalancePaisa,
     totalDepositsPaisa,
     totalExpensesPaisa,
+    totalExpensePayerCreditsPaisa,
     memberBalances
   };
 }
@@ -459,11 +552,13 @@ export function computeMonthlyCarryForwardReport(yearMonth, members, transaction
   const monthStart = `${yearMonth}-01`;
   const openingByMember = new Map();
   const monthlyDepositsByMember = new Map();
+  const monthlyPayerCreditsByMember = new Map();
   const monthlyExpensesByMember = new Map();
   const monthlyTransfersByMember = new Map();
 
   let monthlyDepositsPaisa = 0;
   let monthlyExpensesPaisa = 0;
+  let monthlyExpensePayerCreditsPaisa = 0;
   let depositCount = 0;
   let expenseCount = 0;
 
@@ -475,6 +570,10 @@ export function computeMonthlyCarryForwardReport(yearMonth, members, transaction
         const key = String(tx.targetMemberId);
         openingByMember.set(key, (openingByMember.get(key) || 0) + tx.amountPaisa);
       } else if (tx.type === TRANSACTION_TYPES.EXPENSE) {
+        if (tx.paidByMemberId) {
+          const payerKey = String(tx.paidByMemberId);
+          openingByMember.set(payerKey, (openingByMember.get(payerKey) || 0) + tx.amountPaisa);
+        }
         for (const share of tx.shares || []) {
           const key = String(share.memberId);
           openingByMember.set(key, (openingByMember.get(key) || 0) - share.sharePaisa);
@@ -500,6 +599,14 @@ export function computeMonthlyCarryForwardReport(yearMonth, members, transaction
       } else if (tx.type === TRANSACTION_TYPES.EXPENSE) {
         expenseCount += 1;
         monthlyExpensesPaisa += tx.amountPaisa;
+        if (tx.paidByMemberId) {
+          const payerKey = String(tx.paidByMemberId);
+          monthlyPayerCreditsByMember.set(
+            payerKey,
+            (monthlyPayerCreditsByMember.get(payerKey) || 0) + tx.amountPaisa
+          );
+          monthlyExpensePayerCreditsPaisa += tx.amountPaisa;
+        }
         for (const share of tx.shares || []) {
           const key = String(share.memberId);
           monthlyExpensesByMember.set(key, (monthlyExpensesByMember.get(key) || 0) + share.sharePaisa);
@@ -521,6 +628,7 @@ export function computeMonthlyCarryForwardReport(yearMonth, members, transaction
     const memberId = String(member._id ?? member.id);
     const opening = openingByMember.get(memberId) || 0;
     const deposits = monthlyDepositsByMember.get(memberId) || 0;
+    const payerCredit = monthlyPayerCreditsByMember.get(memberId) || 0;
     const expenseShare = monthlyExpensesByMember.get(memberId) || 0;
     const netTransfers = monthlyTransfersByMember.get(memberId) || 0;
     return {
@@ -529,20 +637,26 @@ export function computeMonthlyCarryForwardReport(yearMonth, members, transaction
       isActive: Boolean(member.isActive),
       openingBalancePaisa: opening,
       monthlyDepositsPaisa: deposits,
+      monthlyExpensePayerCreditPaisa: payerCredit,
       monthlyExpenseSharePaisa: expenseShare,
       monthlyNetTransfersPaisa: netTransfers,
-      closingBalancePaisa: opening + deposits - expenseShare + netTransfers
+      closingBalancePaisa: opening + deposits + payerCredit - expenseShare + netTransfers
     };
   });
 
   const openingBalancePaisa = memberStatements.reduce((sum, s) => sum + s.openingBalancePaisa, 0);
-  const closingBalancePaisa = openingBalancePaisa + monthlyDepositsPaisa - monthlyExpensesPaisa;
+  const closingBalancePaisa =
+    openingBalancePaisa +
+    monthlyDepositsPaisa +
+    monthlyExpensePayerCreditsPaisa -
+    monthlyExpensesPaisa;
 
   return {
     yearMonth,
     openingBalancePaisa,
     monthlyDepositsPaisa,
     monthlyExpensesPaisa,
+    monthlyExpensePayerCreditsPaisa,
     closingBalancePaisa,
     depositCount,
     expenseCount,
@@ -623,6 +737,10 @@ export function evaluateApprovalEligibility(approvalRequest, reviewerUserId) {
 /**
  * Verifies reconciliation integrity between materialized Membership balance caches
  * and freshly recomputed Transaction ledger balances.
+ *
+ * Accounting Invariant:
+ * - Total Expense Payer Credits === Total Active Expenses (net household impact of any expense = 0).
+ * - Sum of all member balances === Total Deposits + Total Expense Payer Credits - Total Expenses === Total Deposits.
  */
 export function verifyLedgerReconciliation(members, transactions) {
   const computed = computeBalancesFromLedger(members, transactions);
@@ -633,6 +751,7 @@ export function verifyLedgerReconciliation(members, transactions) {
     if (!member) continue;
     if (
       member.totalDepositsPaisa !== summary.totalDepositsPaisa ||
+      (member.totalExpensePayerCreditPaisa ?? 0) !== summary.totalExpensePayerCreditPaisa ||
       member.totalExpenseSharePaisa !== summary.totalExpenseSharePaisa ||
       (member.netSettlementTransferPaisa ?? 0) !== summary.netSettlementTransferPaisa ||
       member.currentBalancePaisa !== summary.currentBalancePaisa
@@ -646,10 +765,19 @@ export function verifyLedgerReconciliation(members, transactions) {
     }
   }
 
+  const expectedHouseholdBalancePaisa =
+    computed.totalDepositsPaisa +
+    computed.totalExpensePayerCreditsPaisa -
+    computed.totalExpensesPaisa;
+  const expenseCreditsMatchExpenses =
+    computed.totalExpensePayerCreditsPaisa === computed.totalExpensesPaisa;
+
   return {
-    isBalanced: discrepancies.length === 0,
+    isBalanced: discrepancies.length === 0 && expenseCreditsMatchExpenses,
+    expenseCreditsMatchExpenses,
     householdBalanceMatchesNet:
-      computed.totalHouseholdBalancePaisa === computed.totalDepositsPaisa - computed.totalExpensesPaisa,
+      computed.totalHouseholdBalancePaisa === expectedHouseholdBalancePaisa &&
+      expenseCreditsMatchExpenses,
     discrepancies,
     computed
   };
@@ -674,6 +802,7 @@ export async function recalculateHouseholdBalancesInSession(householdId, session
         update: {
           $set: {
             totalDepositsPaisa: item.totalDepositsPaisa,
+            totalExpensePayerCreditPaisa: item.totalExpensePayerCreditPaisa,
             totalExpenseSharePaisa: item.totalExpenseSharePaisa,
             netSettlementTransferPaisa: item.netSettlementTransferPaisa,
             currentBalancePaisa: item.currentBalancePaisa
@@ -713,6 +842,7 @@ export async function reconcileAndPersistHouseholdBalances(
             update: {
               $set: {
                 totalDepositsPaisa: item.totalDepositsPaisa,
+                totalExpensePayerCreditPaisa: item.totalExpensePayerCreditPaisa,
                 totalExpenseSharePaisa: item.totalExpenseSharePaisa,
                 netSettlementTransferPaisa: item.netSettlementTransferPaisa,
                 currentBalancePaisa: item.currentBalancePaisa

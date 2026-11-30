@@ -9,10 +9,67 @@ export function hashToken(rawToken) {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
+const MAX_REVOKED_ACCESS_TOKENS = 10_000;
+const DEFAULT_ACCESS_REVOKE_TTL_MS = 30 * 60 * 1000;
+const revokedAccessTokens = new Map();
+
+function pruneRevokedAccessTokens(now = Date.now()) {
+  for (const [jti, expiresAtMs] of revokedAccessTokens.entries()) {
+    if (expiresAtMs <= now) {
+      revokedAccessTokens.delete(jti);
+    }
+  }
+}
+
 /**
- * Signs a short-lived JWT access token carrying user ID, active household, role, and tokenVersion.
+ * Immediately revokes an access token by its unique `jti` until its natural expiry.
+ * Enforces immediate session termination on single-device logout on persistent Render nodes.
+ *
+ * @param {string|null|undefined} jti
+ * @param {number|null|undefined} expSeconds - JWT `exp` claim in UNIX seconds
+ */
+export function revokeAccessTokenJti(jti, expSeconds = null) {
+  if (!jti || typeof jti !== 'string') return;
+  const now = Date.now();
+  const expiresAtMs =
+    typeof expSeconds === 'number' && Number.isFinite(expSeconds)
+      ? Math.max(expSeconds * 1000, now + 5_000)
+      : now + DEFAULT_ACCESS_REVOKE_TTL_MS;
+
+  if (revokedAccessTokens.size >= MAX_REVOKED_ACCESS_TOKENS) {
+    pruneRevokedAccessTokens(now);
+    if (revokedAccessTokens.size >= MAX_REVOKED_ACCESS_TOKENS) {
+      const oldestKey = revokedAccessTokens.keys().next().value;
+      if (oldestKey !== undefined) revokedAccessTokens.delete(oldestKey);
+    }
+  }
+
+  revokedAccessTokens.set(jti, expiresAtMs);
+}
+
+/**
+ * Returns true if the given access token `jti` has been explicitly revoked and has not yet expired.
+ */
+export function isAccessTokenRevoked(jti) {
+  if (!jti || typeof jti !== 'string') return false;
+  const expiresAtMs = revokedAccessTokens.get(jti);
+  if (expiresAtMs === undefined) return false;
+  if (expiresAtMs <= Date.now()) {
+    revokedAccessTokens.delete(jti);
+    return false;
+  }
+  return true;
+}
+
+export function clearRevokedAccessTokens() {
+  revokedAccessTokens.clear();
+}
+
+/**
+ * Signs a short-lived JWT access token carrying user ID, active household, role, tokenVersion, and unique jti.
  */
 export function signAccessToken(payload, jwtConfig) {
+  const jti = crypto.randomUUID();
   return jwt.sign(
     {
       sub: String(payload.userId),
@@ -20,6 +77,7 @@ export function signAccessToken(payload, jwtConfig) {
       mid: payload.membershipId ? String(payload.membershipId) : null,
       role: payload.role || null,
       tv: payload.tokenVersion ?? 0,
+      jti,
       typ: 'access'
     },
     jwtConfig.accessSecret,
@@ -56,7 +114,7 @@ export function signRefreshToken(payload, jwtConfig) {
 }
 
 /**
- * Verifies an access token strictly against secret, issuer, audience, and type.
+ * Verifies an access token strictly against secret, issuer, audience, type, and active revocation denylist.
  */
 export function verifyAccessToken(token, jwtConfig) {
   try {
@@ -66,6 +124,9 @@ export function verifyAccessToken(token, jwtConfig) {
     });
     if (decoded.typ !== 'access' || !decoded.sub) {
       throw new AuthenticationError('Invalid access token type');
+    }
+    if (decoded.jti && isAccessTokenRevoked(decoded.jti)) {
+      throw new AuthenticationError('Session has been revoked. Please sign in again.');
     }
     return decoded;
   } catch (err) {

@@ -585,6 +585,10 @@ export async function getCombinedGroupDashboard(householdId, groupId, options = 
     yearMonth: selectedMonth,
     openingBalancePaisa: memberMonthlyStatements.reduce((s, m) => s + m.openingBalancePaisa, 0),
     monthlyDepositsPaisa: memberMonthlyStatements.reduce((s, m) => s + m.monthlyDepositsPaisa, 0),
+    monthlyExpensePayerCreditPaisa: memberMonthlyStatements.reduce(
+      (s, m) => s + (m.monthlyExpensePayerCreditPaisa || 0),
+      0
+    ),
     monthlyExpenseSharePaisa: memberMonthlyStatements.reduce(
       (s, m) => s + m.monthlyExpenseSharePaisa,
       0
@@ -623,7 +627,9 @@ export async function getCombinedGroupDashboard(householdId, groupId, options = 
         return {
           ...tx,
           groupImpact: {
+            entryCategory: 'ADMIN_DEPOSIT',
             roleInTransaction: 'DEPOSIT_RECIPIENT',
+            payerCreditPaisa: 0,
             combinedSharePaisa: 0,
             memberShares: [],
             signedImpactPaisa: isActive ? tx.amountPaisa : 0
@@ -643,7 +649,9 @@ export async function getCombinedGroupDashboard(householdId, groupId, options = 
         return {
           ...tx,
           groupImpact: {
+            entryCategory: 'SETTLEMENT_TRANSFER',
             roleInTransaction: 'GROUP_UNCOMBINE_SETTLEMENT',
+            payerCreditPaisa: 0,
             combinedSharePaisa: 0,
             memberShares: [],
             signedImpactPaisa
@@ -653,14 +661,25 @@ export async function getCombinedGroupDashboard(householdId, groupId, options = 
 
       const groupShares = (tx.shares || []).filter((s) => groupMemberIdSet.has(String(s.memberId)));
       const combinedSharePaisa = groupShares.reduce((sum, s) => sum + s.sharePaisa, 0);
+      const paidByGroupMember = groupMemberIdSet.has(String(tx.paidByMemberId));
+      // Credit full expense amount ONCE to the active Combined Group if either member was Paid By
+      const payerCreditPaisa = paidByGroupMember && isActive ? tx.amountPaisa : 0;
+      const activeCombinedSharePaisa = isActive ? combinedSharePaisa : 0;
+      const entryCategory = paidByGroupMember
+        ? groupShares.length > 0
+          ? 'EXPENSE_PAYER_CREDIT_AND_SHARE'
+          : 'EXPENSE_PAYER_CREDIT'
+        : 'EXPENSE_SHARE_DEDUCTION';
       return {
         ...tx,
         groupImpact: {
+          entryCategory,
           roleInTransaction: groupShares.length > 0 ? 'COMBINED_SHARED_EXPENSE' : 'PAID_OR_CREATED_ONLY',
-          paidByGroupMember: groupMemberIdSet.has(String(tx.paidByMemberId)),
+          paidByGroupMember,
+          payerCreditPaisa,
           combinedSharePaisa,
           memberShares: groupShares,
-          signedImpactPaisa: isActive ? -combinedSharePaisa : 0
+          signedImpactPaisa: isActive ? payerCreditPaisa - activeCombinedSharePaisa : 0
         }
       };
     });

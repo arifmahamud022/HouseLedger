@@ -483,6 +483,70 @@ void main() {
       expect(parsed.currentMonthReport?.closingBalancePaisa, 900000);
       expect(parsed.isBalanced, isTrue);
     });
+
+    test('parses Expense Payer Credit fields and TransactionFinancialBreakdownModel verbatim from backend JSON', () {
+      final tx = TransactionModel.fromJson(<String, dynamic>{
+        'id': 'tx-exp-credit-1',
+        'type': 'EXPENSE',
+        'status': 'ACTIVE',
+        'title': 'Grocery',
+        'amountPaisa': 400000,
+        'payerCreditPaisa': 400000,
+        'payerCombinedGroupId': 'cg-ab',
+        'effectiveDate': '2026-04-07',
+        'paidByMemberId': 'm-a',
+        'paidByName': 'Member A',
+        'createdByUserId': 'u-c',
+        'createdByName': 'Member C',
+        'groupImpact': <String, dynamic>{
+          'entryCategory': 'EXPENSE_PAYER_CREDIT_AND_SHARE',
+          'payerCreditPaisa': 400000,
+          'combinedSharePaisa': 200000,
+          'signedImpactPaisa': 200000,
+        },
+        'financialBreakdown': <String, dynamic>{
+          'entryCategory': 'EXPENSE_WITH_PAYER_CREDIT',
+          'expenseAmountPaisa': 400000,
+          'payerCreditPaisa': 400000,
+          'paidByMemberId': 'm-a',
+          'paidByName': 'Member A',
+          'payerCombinedGroupId': 'cg-ab',
+          'payerCombinedGroupName': 'Combined Group A+B',
+          'totalExpenseSharesPaisa': 400000,
+          'netHouseholdImpactPaisa': 0,
+          'memberImpacts': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'memberId': 'm-a',
+              'memberName': 'Member A',
+              'isPayer': true,
+              'payerCreditPaisa': 400000,
+              'sharePaisa': 100000,
+              'netImpactPaisa': 300000,
+            },
+            <String, dynamic>{
+              'memberId': 'm-c',
+              'memberName': 'Member C',
+              'isPayer': false,
+              'payerCreditPaisa': 0,
+              'sharePaisa': 100000,
+              'netImpactPaisa': -100000,
+            },
+          ],
+        },
+      });
+
+      expect(tx.payerCreditPaisa, 400000);
+      expect(tx.payerCombinedGroupId, 'cg-ab');
+      expect(tx.groupEntryCategory, 'EXPENSE_PAYER_CREDIT_AND_SHARE');
+      expect(tx.groupPayerCreditPaisa, 400000);
+      expect(tx.groupCombinedSharePaisa, 200000);
+      expect(tx.groupSignedImpactPaisa, 200000);
+      expect(tx.financialBreakdown?.payerCombinedGroupName, 'Combined Group A+B');
+      expect(tx.financialBreakdown?.netHouseholdImpactPaisa, 0);
+      expect(tx.financialBreakdown?.memberImpacts.length, 2);
+      expect(tx.financialBreakdown?.memberImpacts.first.netImpactPaisa, 300000);
+      expect(tx.financialBreakdown?.memberImpacts.last.netImpactPaisa, -100000);
+    });
   });
 
   group('Phase 14.3 — MainDashboardScreen States, Combined Groups & Navigation', () {

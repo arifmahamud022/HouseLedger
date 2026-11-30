@@ -543,28 +543,31 @@ describe('Phase 13.8 — Main Dashboard, Individual Member Dashboard & Transacti
 
     // Financial totals reconcile 100% with active ledger (REVERSED ৳5,000 excluded)
     assert.equal(data.financialSummary.totalDepositsPaisa, 800000);
+    assert.equal(data.financialSummary.totalExpensePayerCreditsPaisa, 850000);
     assert.equal(data.financialSummary.totalExpensesPaisa, 850000);
-    assert.equal(data.financialSummary.totalHouseholdBalancePaisa, -50000);
+    assert.equal(data.financialSummary.totalHouseholdBalancePaisa, 800000);
     assert.equal(data.financialSummary.activeMembersCount, 3);
     assert.equal(data.financialSummary.totalMembersCount, 4);
     assert.equal(data.reconciliation.isBalanced, true);
-    assert.equal(data.reconciliation.totalMemberBalanceSumPaisa, -50000);
-    assert.equal(data.reconciliation.netDepositsMinusExpensesPaisa, -50000);
+    assert.equal(data.reconciliation.totalMemberBalanceSumPaisa, 800000);
+    assert.equal(data.reconciliation.expectedHouseholdBalancePaisa, 800000);
+    assert.equal(data.reconciliation.expenseNetImpactPaisa, 0);
 
-    // Member-wise current balances
+    // Member-wise current balances (Deposits + Expense Payer Credits - Expense Shares)
     const byId = new Map(data.financialSummary.memberSummaries.map((m) => [m.memberId, m]));
-    assert.equal(byId.get(String(adminMemberId)).currentBalancePaisa, 150000);
-    assert.equal(byId.get(String(rahimMemberId)).currentBalancePaisa, -150000);
-    assert.equal(byId.get(String(karimMemberId)).currentBalancePaisa, -50000);
+    assert.equal(byId.get(String(adminMemberId)).currentBalancePaisa, 550000);  // 400k + 400k - 250k
+    assert.equal(byId.get(String(rahimMemberId)).currentBalancePaisa, 300000);  // 100k + 450k - 250k
+    assert.equal(byId.get(String(karimMemberId)).currentBalancePaisa, -50000);  // 200k + 0 - 250k (NEGATIVE!)
     assert.equal(byId.get(String(inactiveMemberId)).currentBalancePaisa, 0);
     assert.equal(byId.get(String(inactiveMemberId)).isActive, false);
 
-    // Monthly carry-forward summary for 2026-03 (Opening === Feb closing = +300000)
+    // Monthly carry-forward summary for 2026-03 (Opening === Feb closing = +700000)
     assert.equal(data.currentMonthReport.yearMonth, '2026-03');
-    assert.equal(data.currentMonthReport.openingBalancePaisa, 300000);
+    assert.equal(data.currentMonthReport.openingBalancePaisa, 700000);
     assert.equal(data.currentMonthReport.monthlyDepositsPaisa, 100000);
+    assert.equal(data.currentMonthReport.monthlyExpensePayerCreditsPaisa, 450000);
     assert.equal(data.currentMonthReport.monthlyExpensesPaisa, 450000);
-    assert.equal(data.currentMonthReport.closingBalancePaisa, -50000);
+    assert.equal(data.currentMonthReport.closingBalancePaisa, 800000);
 
     // Expense Trends (3 months: 2026-01, 2026-02, 2026-03)
     assert.equal(data.expenseTrends.length, 3);
@@ -600,16 +603,19 @@ describe('Phase 13.8 — Main Dashboard, Individual Member Dashboard & Transacti
     const rahimData = rahimRes.body.data;
     assert.equal(rahimData.memberName, 'Rahim Member');
     assert.equal(rahimData.memberSummary.totalDepositsPaisa, 100000);
+    assert.equal(rahimData.memberSummary.totalExpensePayerCreditPaisa, 450000);
     assert.equal(rahimData.memberSummary.totalExpenseSharePaisa, 250000);
-    assert.equal(rahimData.memberSummary.currentBalancePaisa, -150000);
+    assert.equal(rahimData.memberSummary.currentBalancePaisa, 300000); // 100k + 450k - 250k
     assert.equal(rahimData.monthlyStatement.openingBalancePaisa, 0);
+    assert.equal(rahimData.monthlyStatement.monthlyExpensePayerCreditPaisa, 450000);
     assert.equal(rahimData.monthlyStatement.monthlyExpenseSharePaisa, 150000);
-    assert.equal(rahimData.monthlyStatement.closingBalancePaisa, -150000);
+    assert.equal(rahimData.monthlyStatement.closingBalancePaisa, 300000);
 
-    // Relevant activity captures deposits, expense shares, informational Paid By total, and pending approvals
+    // Relevant activity captures deposits, expense payer credits, expense shares, and pending approvals
     assert.equal(rahimData.relevantActivity.depositCount, 1);
     assert.equal(rahimData.relevantActivity.expenseShareCount, 2);
     assert.equal(rahimData.relevantActivity.paidByCount, 1);
+    assert.equal(rahimData.relevantActivity.totalExpensePayerCreditPaisa, 450000);
     assert.equal(rahimData.relevantActivity.totalPaidOutOfPocketPaisa, 450000);
     assert.equal(rahimData.relevantActivity.pendingApprovalRequestsCount, 1);
 
@@ -638,7 +644,7 @@ describe('Phase 13.8 — Main Dashboard, Individual Member Dashboard & Transacti
       .set('Authorization', `Bearer ${karimToken}`);
     assert.equal(filteredRahim.status, 200);
     assert.equal(filteredRahim.body.data.transactions.length, 1);
-    assert.equal(filteredRahim.body.data.memberSummary.currentBalancePaisa, -150000);
+    assert.equal(filteredRahim.body.data.memberSummary.currentBalancePaisa, 300000);
 
     // Cross-household member dashboard access strictly blocked with 404
     const crossRes = await request(app)
@@ -712,8 +718,9 @@ describe('Phase 13.8 — Main Dashboard, Individual Member Dashboard & Transacti
     assert.equal(febSummary.body.data.timezone, 'UTC');
     assert.equal(febSummary.body.data.report.openingBalancePaisa, 0);
     assert.equal(febSummary.body.data.report.monthlyDepositsPaisa, 700000);
+    assert.equal(febSummary.body.data.report.monthlyExpensePayerCreditsPaisa, 400000);
     assert.equal(febSummary.body.data.report.monthlyExpensesPaisa, 400000);
-    assert.equal(febSummary.body.data.report.closingBalancePaisa, 300000);
+    assert.equal(febSummary.body.data.report.closingBalancePaisa, 700000);
 
     const marSummary = await request(app)
       .get('/api/v1/dashboards/monthly-summary?yearMonth=2026-03')
@@ -723,6 +730,6 @@ describe('Phase 13.8 — Main Dashboard, Individual Member Dashboard & Transacti
       marSummary.body.data.report.openingBalancePaisa,
       febSummary.body.data.report.closingBalancePaisa
     );
-    assert.equal(marSummary.body.data.report.closingBalancePaisa, -50000);
+    assert.equal(marSummary.body.data.report.closingBalancePaisa, 800000);
   });
 });

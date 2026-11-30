@@ -20,6 +20,20 @@ const transactionSnapshotSchema = new mongoose.Schema(
     effectiveDate: { type: String, required: true, match: ISO_DATE_REGEX },
     paidByMemberId: { type: mongoose.Schema.Types.ObjectId, ref: 'Membership', default: null },
     paidByName: { type: String, trim: true, maxlength: 80, default: '' },
+    payerCreditPaisa: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: 'payerCreditPaisa must be a safe integer'
+      }
+    },
+    payerCombinedGroupId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'CombinedGroup',
+      default: null
+    },
     targetMemberId: { type: mongoose.Schema.Types.ObjectId, ref: 'Membership', default: null },
     targetMemberName: { type: String, trim: true, maxlength: 80, default: '' }
   },

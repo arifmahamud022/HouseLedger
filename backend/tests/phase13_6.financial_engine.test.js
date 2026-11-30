@@ -72,7 +72,7 @@ function makeExpense(id, amountPaisa, effectiveDate, paidByMemberId, allMembers,
 }
 
 describe('Phase 13.6 — Financial Calculation Engine (3/4/5-Member Households, Rounding, History & Corrections)', () => {
-  it('computes 3-member household with multiple deposits, uneven division, zero Paid By credit, and negative member balance', () => {
+  it('computes 3-member household with multiple deposits, uneven division, Paid By payer credit, and negative member balance', () => {
     const m1 = makeMember('m1', 'Arif', '2026-01-01', { role: ROLES.ADMIN });
     const m2 = makeMember('m2', 'Rahim', '2026-01-01');
     const m3 = makeMember('m3', 'Karim', '2026-01-01');
@@ -83,11 +83,11 @@ describe('Phase 13.6 — Financial Calculation Engine (3/4/5-Member Households, 
       makeDeposit('d1', 'm1', 100000, '2026-01-02'), // ৳1,000.00
       makeDeposit('d2', 'm1', 50000, '2026-02-01'),  // ৳500.00  -> Arif total deposit = 150,000
       makeDeposit('d3', 'm2', 20000, '2026-01-05'),  // ৳200.00  -> Rahim total deposit = 20,000
-      // Karim has ZERO deposits -> will go deeply negative
+      // Karim has ZERO deposits
 
       // Uneven expense: 100,001 paisa (৳1,000.01) paid by Karim -> shares: 33,334 + 33,334 + 33,333
       makeExpense('e1', 100001, '2026-01-15', 'm3', members, { createdByMemberId: 'm1' }),
-      // Second uneven expense in Feb: 50,000 paisa -> shares: 16,667 + 16,667 + 16,666
+      // Second uneven expense in Feb: 50,000 paisa paid by Rahim -> shares: 16,667 + 16,667 + 16,666
       makeExpense('e2', 50000, '2026-02-10', 'm2', members, { createdByMemberId: 'm3' })
     ];
 
@@ -99,27 +99,33 @@ describe('Phase 13.6 — Financial Calculation Engine (3/4/5-Member Households, 
     assert.equal(calculateMemberExpenseShare('m2', transactions), 33334 + 16667); // 50,001
     assert.equal(calculateMemberExpenseShare('m3', transactions), 33333 + 16666); // 49,999
 
-    // Member balances = Total Deposits - Total Expense Shares (Paid By receives ZERO credit!)
+    // Member balances = Total Deposits + Expense Payer Credit - Total Expense Shares
     const arifBal = calculateMemberBalance('m1', transactions);
     const rahimBal = calculateMemberBalance('m2', transactions);
     const karimBal = calculateMemberBalance('m3', transactions);
 
-    assert.equal(arifBal.currentBalancePaisa, 150000 - 50001); // +99,999
-    assert.equal(rahimBal.currentBalancePaisa, 20000 - 50001); // -30,001 (negative!)
-    assert.equal(karimBal.currentBalancePaisa, 0 - 49999);     // -49,999 (negative despite paying e1!)
+    assert.equal(arifBal.totalExpensePayerCreditPaisa, 0);
+    assert.equal(arifBal.currentBalancePaisa, 150000 + 0 - 50001);      // +99,999
+    assert.equal(rahimBal.totalExpensePayerCreditPaisa, 50000);
+    assert.equal(rahimBal.currentBalancePaisa, 20000 + 50000 - 50001);  // +19,999
+    assert.equal(karimBal.totalExpensePayerCreditPaisa, 100001);
+    assert.equal(karimBal.currentBalancePaisa, 0 + 100001 - 49999);     // +50,002
 
-    // Household balance === sum of all member balances === totalDeposits - totalExpenses
+    // Household balance === sum of all member balances === totalDeposits + totalExpensePayerCredits - totalExpenses === totalDeposits
     const house = calculateHouseholdBalance(members, transactions);
-    assert.equal(house.totalHouseholdBalancePaisa, 99999 - 30001 - 49999); // +19,999
-    assert.equal(house.totalHouseholdBalancePaisa, 170000 - 150001);       // +19,999
+    assert.equal(house.totalExpensePayerCreditsPaisa, 150001);
+    assert.equal(house.totalHouseholdBalancePaisa, 99999 + 19999 + 50002); // +170,000
+    assert.equal(house.totalHouseholdBalancePaisa, 170000);
 
     // Monthly carry-forward without reset: Opening(2026-02) === Closing(2026-01)
     const jan = computeMonthlyCarryForwardReport('2026-01', members, transactions);
     const feb = computeMonthlyCarryForwardReport('2026-02', members, transactions);
     assert.equal(jan.openingBalancePaisa, 0);
-    assert.equal(jan.closingBalancePaisa, 120000 - 100001); // +19,999
+    assert.equal(jan.closingBalancePaisa, 120000); // Jan deposits 120,000 + Jan payer credits 100,001 - Jan expenses 100,001
+    // Rahim went negative at the end of Jan (20,000 - 33,334 = -13,334) before paying e2 in Feb!
+    assert.equal(jan.memberStatements.find((s) => s.memberId === 'm2').closingBalancePaisa, -13334);
     assert.equal(feb.openingBalancePaisa, jan.closingBalancePaisa);
-    assert.equal(feb.closingBalancePaisa, 19999 + 50000 - 50000); // +19,999
+    assert.equal(feb.closingBalancePaisa, 120000 + 50000 + 50000 - 50000); // +170,000
   });
 
   it('computes 4-member household with deterministic rounding and new member joining later without mutating historical expenses', () => {
@@ -151,17 +157,18 @@ describe('Phase 13.6 — Financial Calculation Engine (3/4/5-Member Households, 
     // Historical balance as of Jan 31 includes ONLY Jan transactions (m4 has 0 deposit, 0 share)
     const histJan = calculateHistoricalBalance('2026-01-31', allMembers, transactions);
     assert.equal(histJan.transactionCount, 2);
-    assert.equal(histJan.totalHouseholdBalancePaisa, 50000 - 90000); // -40,000
+    assert.equal(histJan.totalHouseholdBalancePaisa, 50000); // 50,000 deposit + 90,000 payer credit - 90,000 expense shares
     const danishJan = histJan.memberSummaries.find((s) => s.memberId === 'm4');
     assert.equal(danishJan.totalExpenseSharePaisa, 0);
     assert.equal(danishJan.currentBalancePaisa, 0);
 
-    // Final balance after Feb includes both
+    // Final balance after Feb includes both (Danish paid e_feb = 10,003 -> credit +10,003, share -2,500)
     const histFeb = calculateHistoricalBalance('2026-02-28', allMembers, transactions);
     const danishFeb = histFeb.memberSummaries.find((s) => s.memberId === 'm4');
     assert.equal(danishFeb.totalDepositsPaisa, 10000);
+    assert.equal(danishFeb.totalExpensePayerCreditPaisa, 10003);
     assert.equal(danishFeb.totalExpenseSharePaisa, 2500);
-    assert.equal(danishFeb.currentBalancePaisa, 7500);
+    assert.equal(danishFeb.currentBalancePaisa, 10000 + 10003 - 2500);
   });
 
   it('computes 5-member household uneven expense division and preserves original snapshot during approved amount correction', () => {
@@ -424,8 +431,9 @@ describe('Phase 13.6 — Concurrency Protection & Ledger Reconciliation Under Si
     assert.equal(reconciliation.isBalanced, true);
     assert.equal(reconciliation.householdBalanceMatchesNet, true);
     assert.equal(reconciliation.computed.totalDepositsPaisa, 400000);
+    assert.equal(reconciliation.computed.totalExpensePayerCreditsPaisa, expectedNewExpensesTotal);
     assert.equal(reconciliation.computed.totalExpensesPaisa, expectedNewExpensesTotal);
-    assert.equal(reconciliation.computed.totalHouseholdBalancePaisa, 400000 - expectedNewExpensesTotal);
+    assert.equal(reconciliation.computed.totalHouseholdBalancePaisa, 400000);
 
     // Simulate cache corruption on m3 and verify reconcileAndPersistHouseholdBalances repairs it + logs audit
     m3.currentBalancePaisa = -999999;

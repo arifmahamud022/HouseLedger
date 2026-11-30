@@ -17,7 +17,9 @@ import '../shared/providers/app_providers.dart';
 /// Key Financial & Architectural Rules:
 /// - Free-text Expense Title only (no predefined categories).
 /// - Paid By defaults to the authenticated member and may be changed to any eligible active member.
-/// - Paid By is informational (physical payer) and creates zero automatic credit or reimbursement.
+/// - The selected Paid By member (or their active Combined Group, credited once) receives an
+///   expense-linked payer credit equal to the full expense amount (distinct from Admin Deposits),
+///   while all eligible active members are deducted their equal expense share.
 /// - Created By is populated from the authenticated user and is strictly read-only.
 /// - Combined members represent 2 individual shares; all equal-share math and eligible-member
 ///   snapshots are computed authoritatively on the backend (zero share calculation in Flutter).
@@ -130,7 +132,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       if (!mounted) return;
       final shareCount = created.shares.length;
       final message = shareCount > 0
-          ? 'Expense saved and split equally across $shareCount eligible members.'
+          ? 'Expense saved: payer credit applied and split equally across $shareCount eligible members.'
           : 'Expense saved and balances updated.';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       context.pop();
@@ -283,7 +285,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                             value: _paidByMemberId,
                             isExpanded: true,
                             decoration: const InputDecoration(
-                              labelText: 'Paid By (Physical Payer)',
+                              labelText: 'Paid By (Receives Payer Credit)',
                               prefixIcon: Icon(Icons.payments_outlined, size: 20),
                             ),
                             items: selectablePayers.map((m) {
@@ -342,9 +344,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     const AppInlineBanner(
                       key: Key('add_expense_paid_by_policy_banner'),
                       tone: AppBannerTone.info,
-                      title: 'How Paid By & Equal Splitting Work',
+                      title: 'How Paid By Credit & Equal Splitting Work',
                       message:
-                          'Paid By records who physically paid the bill and does not add any reimbursement or balance credit. The server splits the expense equally among all eligible active members on the selected date and locks the snapshot.',
+                          'The selected Paid By member (or their active Combined Group) receives full expense payer credit—kept separate from Admin Deposits—while the server splits the expense equally among all eligible active members and locks the snapshot.',
                     ),
                     const SizedBox(height: AppSpacing.md),
                     _BackendShareParticipantsCard(

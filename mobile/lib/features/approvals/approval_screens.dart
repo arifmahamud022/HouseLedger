@@ -33,16 +33,92 @@ class PendingApprovalRequestsScreen extends ConsumerStatefulWidget {
 }
 
 class _PendingApprovalRequestsScreenState extends ConsumerState<PendingApprovalRequestsScreen> {
+  static const int _pageSize = 50;
+
   String _tab = 'PENDING';
+  List<ApprovalRequestModel>? _requests;
+  int _currentPage = 1;
+  bool _hasMore = false;
+  int _totalCount = 0;
+  bool _loading = true;
+  bool _loadingMore = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _loadingMore = false;
+      _currentPage = 1;
+      _error = null;
+    });
+    try {
+      final result = await ref.read(repositoryProvider).fetchApprovalRequestsPage(
+            page: 1,
+            limit: _pageSize,
+          );
+      if (mounted) {
+        setState(() {
+          _requests = result.items;
+          _currentPage = result.meta.page;
+          _hasMore = result.meta.hasNextPage;
+          _totalCount = result.meta.total;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    try {
+      final result = await ref.read(repositoryProvider).fetchApprovalRequestsPage(
+            page: _currentPage + 1,
+            limit: _pageSize,
+          );
+      if (mounted) {
+        final existing = _requests ?? const <ApprovalRequestModel>[];
+        final seenIds = existing.map((r) => r.id).toSet();
+        setState(() {
+          _requests = [
+            ...existing,
+            ...result.items.where((r) => !seenIds.contains(r.id)),
+          ];
+          _currentPage = result.meta.page;
+          _hasMore = result.meta.hasNextPage;
+          _totalCount = result.meta.total;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not load more requests: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final approvalsAsync = ref.watch(approvalsProvider);
     final auth = ref.watch(authControllerProvider);
     final currentUserId = auth.user?.id ?? '';
     final currency = auth.user?.household?.currencySymbol ?? '৳';
 
-    final allRequests = approvalsAsync.valueOrNull ?? const <ApprovalRequestModel>[];
+    // Real-time refresh when Socket.IO events invalidate approvalsProvider
+    ref.listen(approvalsProvider, (_, __) => _load());
+
+    final allRequests = _requests ?? const <ApprovalRequestModel>[];
     final pendingCount = allRequests.where((r) => r.isPending).length;
     final historyCount = allRequests.where((r) => !r.isPending).length;
 
@@ -70,62 +146,84 @@ class _PendingApprovalRequestsScreenState extends ConsumerState<PendingApprovalR
             ),
           ),
           Expanded(
-            child: approvalsAsync.when(
-              loading: () => const LoadingStateView(message: 'Loading approval queue…'),
-              error: (err, _) => ErrorStateView(
-                message: err.toString(),
-                onRetry: () => ref.invalidate(approvalsProvider),
-              ),
-              data: (requests) {
-                final filtered = requests
-                    .where((r) => _tab == 'PENDING' ? r.isPending : !r.isPending)
-                    .toList(growable: false);
+            child: _loading && _requests == null
+                ? const LoadingStateView(message: 'Loading approval queue…')
+                : _error != null && _requests == null
+                    ? ErrorStateView(
+                        message: _error!,
+                        onRetry: _load,
+                      )
+                    : Builder(
+                        builder: (context) {
+                          final filtered = allRequests
+                              .where((r) => _tab == 'PENDING' ? r.isPending : !r.isPending)
+                              .toList(growable: false);
 
-                if (filtered.isEmpty) {
-                  return Center(
-                    child: ResponsiveContentContainer(
-                      maxWidth: Responsive.maxFormWidth,
-                      padding: Responsive.screenPadding(context),
-                      child: EmptyStateView(
-                        icon: Icons.fact_check_outlined,
-                        title: _tab == 'PENDING'
-                            ? 'No pending approvals'
-                            : 'No resolved requests yet',
-                        subtitle: _tab == 'PENDING'
-                            ? 'All edit and deletion requests have been reviewed.'
-                            : 'Approved and rejected requests appear here with full reviewer audit logs.',
+                          if (filtered.isEmpty) {
+                            return Center(
+                              child: ResponsiveContentContainer(
+                                maxWidth: Responsive.maxFormWidth,
+                                padding: Responsive.screenPadding(context),
+                                child: EmptyStateView(
+                                  icon: Icons.fact_check_outlined,
+                                  title: _tab == 'PENDING'
+                                      ? 'No pending approvals'
+                                      : 'No resolved requests yet',
+                                  subtitle: _tab == 'PENDING'
+                                      ? 'All edit and deletion requests have been reviewed.'
+                                      : 'Approved and rejected requests appear here with full reviewer audit logs.',
+                                ),
+                              ),
+                            );
+                          }
+
+                          final showLoadMore = _hasMore;
+                          final totalRows = filtered.length + (showLoadMore ? 1 : 0);
+
+                          return RefreshIndicator(
+                            onRefresh: _load,
+                            child: ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: Responsive.screenPadding(context, vertical: AppSpacing.xs)
+                                  .copyWith(bottom: 96),
+                              itemCount: totalRows,
+                              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+                              itemBuilder: (context, idx) {
+                                if (showLoadMore && idx == filtered.length) {
+                                  return Center(
+                                    child: OutlinedButton.icon(
+                                      key: const Key('approvals_load_more_button'),
+                                      onPressed: _loadingMore ? null : _loadMore,
+                                      icon: _loadingMore
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                          : const Icon(Icons.expand_more_rounded),
+                                      label: Text(
+                                        _loadingMore
+                                            ? 'Loading more…'
+                                            : 'Load More (${allRequests.length} of $_totalCount)',
+                                      ),
+                                    ),
+                                  );
+                                }
+                                final req = filtered[idx];
+                                return ResponsiveContentContainer(
+                                  maxWidth: Responsive.maxListWidth,
+                                  child: _ApprovalRequestCard(
+                                    request: req,
+                                    currentUserId: currentUserId,
+                                    currencySymbol: currency,
+                                    onTap: () => context.push(AppRoutes.approvalDetails(req.id)),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
                       ),
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    ref.invalidate(approvalsProvider);
-                    await ref.read(approvalsProvider.future);
-                  },
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: Responsive.screenPadding(context, vertical: AppSpacing.xs)
-                        .copyWith(bottom: 96),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (context, idx) {
-                      final req = filtered[idx];
-                      return ResponsiveContentContainer(
-                        maxWidth: Responsive.maxListWidth,
-                        child: _ApprovalRequestCard(
-                          request: req,
-                          currentUserId: currentUserId,
-                          currencySymbol: currency,
-                          onTap: () => context.push(AppRoutes.approvalDetails(req.id)),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
           ),
         ],
       ),

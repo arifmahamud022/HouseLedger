@@ -9,6 +9,7 @@ import {
 } from '../models/index.js';
 import {
   hashToken,
+  revokeAccessTokenJti,
   signAccessToken,
   signPasswordChangeToken,
   signRefreshToken,
@@ -66,7 +67,9 @@ function buildUserResponse(user, membership, household) {
           deactivatedDate: membership.deactivatedDate || '',
           currentBalancePaisa: membership.currentBalancePaisa,
           totalDepositsPaisa: membership.totalDepositsPaisa,
+          totalExpensePayerCreditPaisa: membership.totalExpensePayerCreditPaisa ?? 0,
           totalExpenseSharePaisa: membership.totalExpenseSharePaisa,
+          netSettlementTransferPaisa: membership.netSettlementTransferPaisa ?? 0,
           activeCombinedGroupId: membership.activeCombinedGroupId
             ? String(membership.activeCombinedGroupId)
             : null
@@ -258,20 +261,35 @@ export async function refreshUserSession({ refreshToken, deviceInfo = '' }, conf
 }
 
 /**
- * Logs out the current session by removing the provided refresh token (or revoking all sessions if omitted).
+ * Logs out the current session by immediately revoking the caller's access token jti,
+ * removing the provided refresh token (or revoking all sessions if omitted or no refresh tokens remain).
  */
-export async function logoutUser({ userId, refreshToken }) {
-  const user = await User.findById(userId).select('+refreshTokens');
-  if (!user) return;
+export async function logoutUser({ userId, refreshToken, accessTokenJti = null, accessTokenExp = null }) {
+  if (accessTokenJti) {
+    revokeAccessTokenJti(accessTokenJti, accessTokenExp);
+  }
 
+  const user = await User.findById(userId).select('+refreshTokens');
+  if (!user) return { revokedAllSessions: !refreshToken };
+
+  let revokedAllSessions = false;
   if (refreshToken) {
     const incomingHash = hashToken(refreshToken);
-    user.refreshTokens = (user.refreshTokens || []).filter((entry) => entry.tokenHash !== incomingHash);
+    const now = new Date();
+    user.refreshTokens = (user.refreshTokens || []).filter(
+      (entry) => entry.tokenHash !== incomingHash && entry.expiresAt > now
+    );
+    if (user.refreshTokens.length === 0) {
+      user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+      revokedAllSessions = true;
+    }
   } else {
     user.refreshTokens = [];
-    user.tokenVersion += 1;
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+    revokedAllSessions = true;
   }
   await user.save();
+  return { revokedAllSessions };
 }
 
 /**

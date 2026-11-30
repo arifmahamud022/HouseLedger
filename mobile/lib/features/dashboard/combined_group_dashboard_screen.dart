@@ -142,7 +142,7 @@ class _CombinedGroupDashboardScreenState
                             children: [
                               Expanded(
                                 child: AppMetricTile(
-                                  label: 'Combined Deposits',
+                                  label: 'Admin Deposits',
                                   amountPaisa: group.totalDepositsPaisa,
                                   currencySymbol: currency,
                                   amountColor: semantic.positiveText,
@@ -151,12 +151,19 @@ class _CombinedGroupDashboardScreenState
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: AppMetricTile(
-                                  label: 'Combined Expense Shares',
-                                  amountPaisa: group.totalExpenseSharePaisa,
+                                  label: 'Expense Payer Credits',
+                                  amountPaisa: group.totalExpensePayerCreditPaisa,
                                   currencySymbol: currency,
+                                  amountColor: semantic.positiveText,
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          AppMetricTile(
+                            label: 'Combined Expense Shares (2 Individual Shares)',
+                            amountPaisa: group.totalExpenseSharePaisa,
+                            currencySymbol: currency,
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           AppInlineBanner(
@@ -165,7 +172,7 @@ class _CombinedGroupDashboardScreenState
                                 ? Icons.pie_chart_outline_rounded
                                 : Icons.history_rounded,
                             message: group.isActive
-                                ? 'Represents ${group.memberCount} individual members in household expense splitting. Each member keeps their own login and individual expense share.'
+                                ? 'Represents ${group.memberCount} individual members in household expense splitting. When either member pays an expense, the full payer credit applies once to this Combined Group while both individual shares are deducted.'
                                 : 'This Combined Group was uncombined${group.uncombinedDate.isNotEmpty ? ' on ${CurrencyFormatter.formatDisplayDate(group.uncombinedDate)}' : ''}${group.uncombinedByName.isNotEmpty ? ' by ${group.uncombinedByName}' : ''}. Complete historical transactions are preserved below without altering original records.',
                           ),
                           if (auth.isAdmin && group.isActive) ...[
@@ -204,6 +211,7 @@ class _CombinedGroupDashboardScreenState
                               ),
                               subtitle: Text(
                                 'Deposits ${CurrencyFormatter.formatBdt(group.members[i].totalDepositsPaisa, symbol: currency)} · '
+                                'Payer Credit ${CurrencyFormatter.formatBdt(group.members[i].totalExpensePayerCreditPaisa, symbol: currency)} · '
                                 'Shares ${CurrencyFormatter.formatBdt(group.members[i].totalExpenseSharePaisa, symbol: currency)}',
                                 style: theme.textTheme.bodySmall,
                               ),

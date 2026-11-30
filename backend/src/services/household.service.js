@@ -28,8 +28,10 @@ function formatMemberDto(membership, userDoc) {
     isActive: membership.isActive,
     joiningDate: membership.joiningDate,
     deactivatedDate: membership.deactivatedDate || '',
+    activeIntervals: Array.isArray(membership.activeIntervals) ? membership.activeIntervals : [],
     avatarColorIndex: membership.avatarColorIndex ?? 0,
     totalDepositsPaisa: membership.totalDepositsPaisa,
+    totalExpensePayerCreditPaisa: membership.totalExpensePayerCreditPaisa ?? 0,
     totalExpenseSharePaisa: membership.totalExpenseSharePaisa,
     netSettlementTransferPaisa: membership.netSettlementTransferPaisa ?? 0,
     currentBalancePaisa: membership.currentBalancePaisa,
@@ -119,6 +121,7 @@ export async function createHouseholdMember(authContext, payload, config, reques
           isActive: true,
           joiningDate: payload.joiningDate,
           deactivatedDate: '',
+          activeIntervals: [{ startDate: payload.joiningDate, endDate: '' }],
           avatarColorIndex: payload.avatarColorIndex ?? 0
         }
       ],
@@ -234,7 +237,22 @@ export async function updateHouseholdMember(authContext, memberId, payload, requ
 
     if (payload.displayName !== undefined) membership.displayName = payload.displayName;
     if (payload.role !== undefined) membership.role = payload.role;
-    if (payload.joiningDate !== undefined) membership.joiningDate = payload.joiningDate;
+    if (payload.joiningDate !== undefined) {
+      if (membership.deactivatedDate && payload.joiningDate > membership.deactivatedDate) {
+        throw new ValidationError('joiningDate cannot be after the member deactivatedDate');
+      }
+      if (Array.isArray(membership.activeIntervals) && membership.activeIntervals.length > 0) {
+        const firstInterval = membership.activeIntervals[0];
+        if (firstInterval.endDate && payload.joiningDate > firstInterval.endDate) {
+          throw new ValidationError('joiningDate cannot be after the first deactivation date');
+        }
+        membership.activeIntervals[0] = {
+          startDate: payload.joiningDate,
+          endDate: firstInterval.endDate || ''
+        };
+      }
+      membership.joiningDate = payload.joiningDate;
+    }
     if (payload.avatarColorIndex !== undefined) membership.avatarColorIndex = payload.avatarColorIndex;
 
     await membership.save({ session });
@@ -325,7 +343,47 @@ export async function setHouseholdMemberStatus(authContext, memberId, { isActive
       }
     }
 
-    const beforeState = { isActive: membership.isActive, deactivatedDate: membership.deactivatedDate };
+    const beforeState = {
+      isActive: membership.isActive,
+      deactivatedDate: membership.deactivatedDate,
+      activeIntervals: Array.isArray(membership.activeIntervals) ? membership.activeIntervals : []
+    };
+
+    const existingIntervals =
+      Array.isArray(membership.activeIntervals) && membership.activeIntervals.length > 0
+        ? membership.activeIntervals.map((iv) => ({
+            startDate: iv.startDate,
+            endDate: iv.endDate || ''
+          }))
+        : [
+            {
+              startDate: membership.joiningDate,
+              endDate: membership.isActive ? '' : membership.deactivatedDate || dateStr
+            }
+          ];
+
+    if (!isActive) {
+      const last = existingIntervals[existingIntervals.length - 1];
+      if (!last.endDate) {
+        last.endDate = dateStr;
+      } else {
+        last.endDate = dateStr;
+      }
+      membership.activeIntervals = existingIntervals;
+    } else {
+      const last = existingIntervals[existingIntervals.length - 1];
+      if (last && last.endDate) {
+        if (dateStr < last.endDate) {
+          throw new ValidationError(
+            `Reactivation date (${dateStr}) cannot precede previous deactivation date (${last.endDate})`
+          );
+        }
+        existingIntervals.push({ startDate: dateStr, endDate: '' });
+      } else if (!last) {
+        existingIntervals.push({ startDate: dateStr, endDate: '' });
+      }
+      membership.activeIntervals = existingIntervals;
+    }
 
     membership.isActive = isActive;
     membership.deactivatedDate = isActive ? '' : dateStr;

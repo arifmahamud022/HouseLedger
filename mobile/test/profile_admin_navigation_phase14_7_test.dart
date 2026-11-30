@@ -267,6 +267,30 @@ class _FakePhase147Repository extends HouseLedgerRepository {
   }
 
   @override
+  Future<({List<NotificationModel> items, int unreadCount, PaginationMeta meta})>
+      fetchNotificationsPage({
+    int page = 1,
+    int limit = 50,
+  }) async {
+    final res = await fetchNotifications();
+    final start = (page - 1) * limit;
+    final slice = start >= res.items.length
+        ? const <NotificationModel>[]
+        : res.items.sublist(start, (start + limit).clamp(0, res.items.length));
+    final totalPages = res.items.isEmpty ? 1 : (res.items.length / limit).ceil();
+    return (
+      items: slice,
+      unreadCount: res.unreadCount,
+      meta: PaginationMeta(
+        page: page,
+        limit: limit,
+        total: res.items.length,
+        totalPages: totalPages,
+      ),
+    );
+  }
+
+  @override
   Future<void> markNotificationRead(String notificationId) async {
     markReadCalls += 1;
     notifications = notifications
@@ -310,6 +334,28 @@ class _FakePhase147Repository extends HouseLedgerRepository {
 
   @override
   Future<List<AuditLogModel>> fetchAuditLogs({int limit = 50}) async => auditLogs;
+
+  @override
+  Future<PaginatedResult<AuditLogModel>> fetchAuditLogsPage({
+    int page = 1,
+    int limit = 50,
+  }) async {
+    final all = await fetchAuditLogs(limit: limit);
+    final start = (page - 1) * limit;
+    final slice = start >= all.length
+        ? const <AuditLogModel>[]
+        : all.sublist(start, (start + limit).clamp(0, all.length));
+    final totalPages = all.isEmpty ? 1 : (all.length / limit).ceil();
+    return PaginatedResult<AuditLogModel>(
+      items: slice,
+      meta: PaginationMeta(
+        page: page,
+        limit: limit,
+        total: all.length,
+        totalPages: totalPages,
+      ),
+    );
+  }
 
   @override
   Future<({

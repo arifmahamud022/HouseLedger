@@ -1080,8 +1080,9 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
 
     const dash = dashRes.body.data;
     assert.equal(dash.financialSummary.totalDepositsPaisa, 150_000);
+    assert.equal(dash.financialSummary.totalExpensePayerCreditsPaisa, 90_000);
     assert.equal(dash.financialSummary.totalExpensesPaisa, 90_000);
-    assert.equal(dash.financialSummary.totalHouseholdBalancePaisa, 60_000);
+    assert.equal(dash.financialSummary.totalHouseholdBalancePaisa, 150_000);
     assert.equal(dash.financialSummary.activeMembersCount, 4);
     assert.equal(dash.reconciliation.isBalanced, true);
 
@@ -1093,14 +1094,16 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
     assert.equal(groupRow.name, 'Ayesha & Bilal');
     assert.equal(groupRow.memberCount, 2);
     assert.equal(groupRow.totalDepositsPaisa, 150_000);
+    assert.equal(groupRow.totalExpensePayerCreditPaisa, 90_000);
     assert.equal(groupRow.totalExpenseSharePaisa, 60_000); // 30000 (A) + 30000 (B)
-    assert.equal(groupRow.currentBalancePaisa, 90_000); // 150000 - 60000
+    assert.equal(groupRow.currentBalancePaisa, 180_000); // 150000 + 90000 - 60000
 
-    // Verify Bilal (Paid By) received ZERO reimbursement credit:
+    // Verify Bilal (Paid By) received full Expense Payer Credit (+90,000, distinct from Admin Deposit 0) minus own share (-30,000):
     const bilalSummary = dash.financialSummary.memberSummaries.find((m) => (m.memberId ?? m.id) === memberB.id);
     assert.equal(bilalSummary.totalDepositsPaisa, 0);
+    assert.equal(bilalSummary.totalExpensePayerCreditPaisa, 90_000);
     assert.equal(bilalSummary.totalExpenseSharePaisa, 30_000);
-    assert.equal(bilalSummary.currentBalancePaisa, -30_000);
+    assert.equal(bilalSummary.currentBalancePaisa, 60_000);
 
     // Member C (joined 2026-01-20) has 0 share of the 2026-01-15 expense
     const champaSummary = dash.financialSummary.memberSummaries.find((m) => (m.memberId ?? m.id) === memberC.id);
@@ -1114,7 +1117,7 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
       .set('Authorization', `Bearer ${tokenB}`)
       .expect(200);
     assert.equal(memberADashRes.body.data.activeCombinedGroup.id, combinedGroup.id);
-    assert.equal(memberADashRes.body.data.activeCombinedGroup.currentBalancePaisa, 90_000);
+    assert.equal(memberADashRes.body.data.activeCombinedGroup.currentBalancePaisa, 180_000);
 
     // Combined Group Dashboard has BOTH transactions with zero duplicates & preserved identities
     const groupDashRes = await request(app)
@@ -1123,13 +1126,15 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(200);
     const groupDash = groupDashRes.body.data;
-    assert.equal(groupDash.combinedGroup.currentBalancePaisa, 90_000);
+    assert.equal(groupDash.combinedGroup.currentBalancePaisa, 180_000);
     assert.equal(groupDash.transactions.length, 2);
     const groupExpense = groupDash.transactions.find((t) => docId(t) === expenseTxId);
     assert.ok(groupExpense);
     assert.equal(groupExpense.createdByName, 'Ayesha Rahman');
     assert.equal(groupExpense.paidByName, 'Bilal Hasan');
-    assert.equal(groupExpense.groupImpact.signedImpactPaisa, -60_000);
+    assert.equal(groupExpense.groupImpact.payerCreditPaisa, 90_000);
+    assert.equal(groupExpense.groupImpact.combinedSharePaisa, 60_000);
+    assert.equal(groupExpense.groupImpact.signedImpactPaisa, 30_000);
 
     // Unified Transaction History filter by combinedGroupId + Flutter pagination meta contract
     const txListRes = await request(app)
@@ -1241,9 +1246,9 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
     // =========================================================================
     // SCENARIO G & H: Uncombine Preview + Uncombine 50/50 Split
     // Current state before uncombine:
-    //   Ayesha: Deposit 150,000 - Expense Share 40,000 = +110,000
-    //   Bilal:  Deposit 0       - Expense Share 40,000 = -40,000
-    //   Combined Balance = +70,000 paisa -> 50/50 split => +35,000 each!
+    //   Ayesha: Deposit 150,000 + Payer Credit 0       - Expense Share 40,000 = +110,000
+    //   Bilal:  Deposit 0       + Payer Credit 120,000 - Expense Share 40,000 = +80,000
+    //   Combined Balance = +190,000 paisa -> 50/50 split => +95,000 each!
     // =========================================================================
     const previewRes = await request(app)
       .get(`/api/v1/combined-groups/${combinedGroup.id}/uncombine-preview`)
@@ -1251,11 +1256,11 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
       .expect(200);
 
     const preview = previewRes.body.data;
-    assert.equal(preview.combinedBalancePaisa, 70_000);
+    assert.equal(preview.combinedBalancePaisa, 190_000);
     assert.equal(preview.afterBalances.length, 2);
-    assert.equal(preview.afterBalances[0].balancePaisa, 35_000);
-    assert.equal(preview.afterBalances[1].balancePaisa, 35_000);
-    assert.equal(preview.transferAmountPaisa, 75_000);
+    assert.equal(preview.afterBalances[0].balancePaisa, 95_000);
+    assert.equal(preview.afterBalances[1].balancePaisa, 95_000);
+    assert.equal(preview.transferAmountPaisa, 15_000);
 
     const uncombineRes = await request(app)
       .post(`/api/v1/combined-groups/${combinedGroup.id}/uncombine`)
@@ -1265,7 +1270,7 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
 
     assert.equal(uncombineRes.body.data.combinedGroup.status, COMBINED_GROUP_STATUSES.UNCOMBINED);
     assert.equal(uncombineRes.body.data.settlementTransaction.type, TRANSACTION_TYPES.BALANCE_TRANSFER);
-    assert.equal(uncombineRes.body.data.settlementTransaction.amountPaisa, 75_000);
+    assert.equal(uncombineRes.body.data.settlementTransaction.amountPaisa, 15_000);
 
     for (const sock of [socketAdmin, socketA, socketB]) {
       const evt = await sock.waitForEvent(SOCKET_EVENTS.COMBINED_GROUP_UNCOMBINED);
@@ -1288,8 +1293,8 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
     assert.equal(postDash.displayBalances.length, 4); // All 4 individual members shown separately
     const postA = postDash.financialSummary.memberSummaries.find((m) => (m.memberId ?? m.id) === memberA.id);
     const postB = postDash.financialSummary.memberSummaries.find((m) => (m.memberId ?? m.id) === memberB.id);
-    assert.equal(postA.currentBalancePaisa, 35_000);
-    assert.equal(postB.currentBalancePaisa, 35_000);
+    assert.equal(postA.currentBalancePaisa, 95_000);
+    assert.equal(postB.currentBalancePaisa, 95_000);
     assert.equal(postA.activeCombinedGroupId ?? null, null);
     assert.equal(postB.activeCombinedGroupId ?? null, null);
 
@@ -1472,6 +1477,7 @@ describe('Phase 15 — Complete Backend & Flutter Contract E2E Integration Suite
     ).body.data;
 
     assert.equal(dash.reconciliation.isBalanced, true);
-    assert.equal(dash.financialSummary.totalHouseholdBalancePaisa, -10_001);
+    // 0 deposits + 10,001 payer credit (Admin) - 10,001 expense shares = 0 household balance
+    assert.equal(dash.financialSummary.totalHouseholdBalancePaisa, 0);
   });
 });

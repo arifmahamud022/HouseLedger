@@ -49,7 +49,7 @@ const memberC = {
 };
 
 describe('M4 — Financial Calculation Engine (All 12 Business Invariants)', () => {
-  it('computes equal shares, zero Paid-By reimbursement, and exact household balance', () => {
+  it('computes equal shares, Paid-By payer credit, and exact household balance', () => {
     const members = [memberA, memberB, memberC];
     const deposits = members.map((m, idx) => ({
       _id: `dep_${idx}`,
@@ -74,14 +74,26 @@ describe('M4 — Financial Calculation Engine (All 12 Business Invariants)', () 
 
     const summary = computeBalancesFromLedger(members, [...deposits, expense]);
     assert.equal(summary.totalDepositsPaisa, 3_000_000);
+    assert.equal(summary.totalExpensePayerCreditsPaisa, 300_000);
     assert.equal(summary.totalExpensesPaisa, 300_000);
-    assert.equal(summary.totalHouseholdBalancePaisa, 2_700_000);
+    // Payer credit (+300,000) and expense shares (-300,000) net to 0 at household level
+    assert.equal(summary.totalHouseholdBalancePaisa, 3_000_000);
 
-    for (const ms of summary.memberSummaries) {
-      assert.equal(ms.totalDepositsPaisa, 1_000_000);
-      assert.equal(ms.totalExpenseSharePaisa, 100_000);
-      assert.equal(ms.currentBalancePaisa, 900_000);
-    }
+    const byId = new Map(summary.memberSummaries.map((m) => [m.memberId, m]));
+    assert.equal(byId.get('m_a').totalDepositsPaisa, 1_000_000);
+    assert.equal(byId.get('m_a').totalExpensePayerCreditPaisa, 0);
+    assert.equal(byId.get('m_a').totalExpenseSharePaisa, 100_000);
+    assert.equal(byId.get('m_a').currentBalancePaisa, 900_000);
+
+    assert.equal(byId.get('m_b').totalDepositsPaisa, 1_000_000);
+    assert.equal(byId.get('m_b').totalExpensePayerCreditPaisa, 300_000);
+    assert.equal(byId.get('m_b').totalExpenseSharePaisa, 100_000);
+    assert.equal(byId.get('m_b').currentBalancePaisa, 1_200_000);
+
+    assert.equal(byId.get('m_c').totalDepositsPaisa, 1_000_000);
+    assert.equal(byId.get('m_c').totalExpensePayerCreditPaisa, 0);
+    assert.equal(byId.get('m_c').totalExpenseSharePaisa, 100_000);
+    assert.equal(byId.get('m_c').currentBalancePaisa, 900_000);
   });
 
   it('conserves uneven paisa remainders deterministically with zero drift', () => {
@@ -176,6 +188,7 @@ describe('M4 — Financial Calculation Engine (All 12 Business Invariants)', () 
         amountPaisa: 200_000,
         effectiveDate: '2026-01-20',
         yearMonth: '2026-01',
+        paidByMemberId: 'm_a',
         shares: [
           { memberId: 'm_a', sharePaisa: 100_000 },
           { memberId: 'm_b', sharePaisa: 100_000 }
@@ -187,6 +200,7 @@ describe('M4 — Financial Calculation Engine (All 12 Business Invariants)', () 
         amountPaisa: 900_000,
         effectiveDate: '2026-01-25',
         yearMonth: '2026-01',
+        paidByMemberId: 'm_b',
         shares: [
           { memberId: 'm_a', sharePaisa: 450_000 },
           { memberId: 'm_b', sharePaisa: 450_000 }
@@ -198,6 +212,7 @@ describe('M4 — Financial Calculation Engine (All 12 Business Invariants)', () 
         amountPaisa: 100_000,
         effectiveDate: '2026-02-04',
         yearMonth: '2026-02',
+        paidByMemberId: 'm_b',
         shares: [
           { memberId: 'm_a', sharePaisa: 50_000 },
           { memberId: 'm_b', sharePaisa: 50_000 }
@@ -209,9 +224,9 @@ describe('M4 — Financial Calculation Engine (All 12 Business Invariants)', () 
     const feb = computeMonthlyCarryForwardReport('2026-02', members, txs);
 
     assert.equal(jan.openingBalancePaisa, 0);
-    assert.equal(jan.closingBalancePaisa, 300_000);
+    assert.equal(jan.closingBalancePaisa, 500_000);
     assert.equal(feb.openingBalancePaisa, jan.closingBalancePaisa);
-    assert.equal(feb.closingBalancePaisa, 200_000);
+    assert.equal(feb.closingBalancePaisa, 500_000);
 
     const trends = computeMonthlyTrendSeries(txs, '2026-02', 2);
     assert.equal(trends.length, 2);
@@ -220,8 +235,20 @@ describe('M4 — Financial Calculation Engine (All 12 Business Invariants)', () 
 
     const reconciliation = verifyLedgerReconciliation(
       [
-        { ...memberA, totalDepositsPaisa: 500_000, totalExpenseSharePaisa: 150_000, currentBalancePaisa: 350_000 },
-        { ...memberB, totalDepositsPaisa: 0, totalExpenseSharePaisa: 150_000, currentBalancePaisa: -150_000 }
+        {
+          ...memberA,
+          totalDepositsPaisa: 500_000,
+          totalExpensePayerCreditPaisa: 200_000,
+          totalExpenseSharePaisa: 150_000,
+          currentBalancePaisa: 550_000
+        },
+        {
+          ...memberB,
+          totalDepositsPaisa: 0,
+          totalExpensePayerCreditPaisa: 100_000,
+          totalExpenseSharePaisa: 150_000,
+          currentBalancePaisa: -50_000
+        }
       ],
       txs
     );

@@ -25,6 +25,7 @@
 ### 1.2 Database Preparation (`/backend/src/models` & `/backend/scripts`)
 - Audited all **8 MongoDB collections** (`User`, `Household`, `Membership`, `CombinedGroup`, `Transaction`, `ApprovalRequest`, `AuditLog`, `Notification`) — verified immutable references, integer-paisa invariants, partial unique indexes (preventing duplicate active Combined Groups, concurrent pending Approval Requests, and duplicate idempotency keys), soft-reversal historical preservation, and append-only `AuditLog` middleware protection.
 - Added `backend/scripts/verifyIndexes.js` (`npm --prefix backend run db:verify-indexes`) to synchronize and verify all indexes on production MongoDB Atlas.
+- Added `backend/scripts/migrateExpensePayerCredits.js` (`npm --prefix backend run db:migrate:payer-credits:dry-run` / `db:migrate:payer-credits`) for safe, idempotent historical expense payer-credit backfill and cached `Membership` balance reconciliation with zero-paisa drift verification.
 - Added `backend/scripts/backup-mongodb.sh` (gzip archive + SHA-256 checksum + retention pruning) and `backend/scripts/restore-mongodb.sh` (checksum-verified disaster recovery) alongside MongoDB Atlas Continuous Cloud Backup (PITR) instructions.
 
 ### 1.3 Flutter Production & Android Release Preparation (`/mobile`)
@@ -46,9 +47,10 @@
 
 | Check | Command | Status | Result |
 | --- | --- | --- | --- |
-| Backend Syntax Check | `npm --prefix backend run check` | **EXECUTED — PASS** | `server.js`, `app.js`, `bootstrapAdmin.js`, `verifyIndexes.js` valid |
-| Backend Automated Test Suite (Phases 13–17) | `npm --prefix backend test` | **EXECUTED — PASS** | **114/114 tests passed across 25 suites** (0 failures, 17.57s) |
-| Phase 17 Production Readiness Suite | `backend/tests/phase17.production_readiness.test.js` | **EXECUTED — PASS** | Verified production secret validation, wildcard CORS `*` rejection, `/health/ready` 503 vs 200 |
+| Backend Syntax Check | `npm --prefix backend run check` | **EXECUTED — PASS** | `server.js`, `app.js`, `bootstrapAdmin.js`, `verifyIndexes.js`, `migrateExpensePayerCredits.js` valid |
+| Backend Automated Test Suite (Phases 13–17 + Payer Credit + Phase A/B Remediation) | `npm --prefix backend test` | **EXECUTED — PASS** | **137/137 tests passed across 27 suites** (0 failures, 21.04s) |
+| Phase 17 Production Readiness & Phase A/B Remediation Suites | `phase17.production_readiness.test.js`, `phase_ab_remediation.test.js` | **EXECUTED — PASS** | Verified production secret validation, strict HTTP + Socket.IO CORS allowlist, `/health/ready` 503 vs 200, migration idempotency, immediate logout/password-change eviction, active intervals, and Zod v4 |
+| Backend Dependency Security Audit | `npm --prefix backend audit --json` | **EXECUTED — PASS** | **0 vulnerabilities** (`info: 0, low: 0, moderate: 0, high: 0, critical: 0`; `zod@^4.6.7`) |
 | Flutter Secret & Raw-Type Static Scan | `grep` across `mobile/lib` & `mobile/test` | **EXECUTED — PASS** | 0 hardcoded secrets; 0 raw `Map`/`List` violations |
 
 ---
@@ -63,7 +65,7 @@
 - [ ] **3. Member Creation:** Admin creates 3 active members; temporary password never exposed in responses/logs.
 - [ ] **4. Member Login:** Member completes mandatory password change and lands on Dashboard.
 - [ ] **5. Deposit Creation:** Admin adds individual deposit and verifies instant balance update.
-- [ ] **6. Expense Creation:** Member adds shared expense (testing `Paid By` ≠ `Created By` with 0 automatic credit).
+- [ ] **6. Expense Creation:** Member adds shared expense (testing `Paid By` ≠ `Created By`: selected `Paid By` receives full Expense Payer Credit tracked separately from Admin Deposits, while all eligible active members receive equal share deductions; creator receives 0 credit if not `Paid By`).
 - [ ] **7. Main Dashboard:** Total Household Balance = sum of member balances (`discrepancyPaisa === 0`).
 - [ ] **8. Individual Member Dashboard:** Displays accurate deposits, expense shares, monthly summary, and history.
 - [ ] **9. Combined Member Creation:** Admin combines 2 active members into one Combined Group.
@@ -81,22 +83,22 @@
 
 | Deliverable | Location | Status |
 | --- | --- | --- |
-| Production-ready Backend | `/backend` (`Dockerfile`, `render.yaml`, `scripts/`, hardened `env.js` & `health.routes.js`) | **READY & TESTED (114/114 tests passing)** |
-| Production-configured Flutter Application | `/mobile` (`app_config.dart`, `env.production.example.json`, `android/` release manifest/signing/ProGuard/network security/icon/splash) | **CONFIGURED — Local `flutter analyze` & `flutter test` required** |
-| Release APK (`app-release.apk`) | Build via `/docs/03_FLUTTER_BUILD_AND_ANDROID_RELEASE_GUIDE.md` | **NOT GENERATED IN CONTAINER (Flutter SDK & release keystore required locally)** |
+| Production-ready Backend | `/backend` (`Dockerfile`, `render.yaml`, `scripts/`, hardened `env.js`, `socketManager.js`, `health.routes.js`) | **READY & TESTED (137/137 tests passing, 0 audit vulnerabilities)** |
+| Production-configured Flutter Application | `/mobile` (`app_config.dart`, `env.production.example.json`, `android/` release manifest/signing/ProGuard/network security/icon/splash) | **CONFIGURED — CI/Local `flutter analyze` & `flutter test` required** |
+| Release APK (`app-release.apk`) | Build via GitHub Actions (`.github/workflows/build-flutter-apk.yml`) or `/docs/03_FLUTTER_BUILD_AND_ANDROID_RELEASE_GUIDE.md` | **NOT GENERATED IN CONTAINER (Flutter SDK & release keystore required in CI/locally)** |
 | Signed Play Store AAB (`app-release.aab`) | Build via `/docs/03_FLUTTER_BUILD_AND_ANDROID_RELEASE_GUIDE.md` | **NOT GENERATED IN CONTAINER (Flutter SDK & release keystore required locally)** |
-| Live Cloud Backend Deployment | Deploy via `/render.yaml` & `/docs/02_BACKEND_DEPLOYMENT_GUIDE.md` | **NOT DEPLOYED FROM CONTAINER (Cloud hosting & Atlas credentials required)** |
+| Live Cloud Backend Deployment | Deploy via `/render.yaml` & `/docs/02_BACKEND_DEPLOYMENT_GUIDE.md` | **NOT DEPLOYED FROM CONTAINER (Render & Atlas credentials required)** |
 | Complete Handover Documentation (10 Guides) | `/docs/01_*.md` through `/docs/10_*.md` | **COMPLETE** |
-| Database Setup & Backup Scripts/Guide | `/backend/scripts/` & `/docs/05_DATABASE_SETUP_AND_BACKUP_GUIDE.md` | **COMPLETE** |
-| QA & Production Reports | `/QA_REPORT_PHASE16.md` & `/PRODUCTION_DEPLOYMENT_REPORT_PHASE17.md` | **COMPLETE** |
+| Database Setup, Migration & Backup Scripts/Guide | `/backend/scripts/` & `/docs/05_DATABASE_SETUP_AND_BACKUP_GUIDE.md` | **COMPLETE** |
+| QA, Remediation & Production Reports | `/QA_REPORT_PHASE16.md`, `/HOUSELEDGER_FULL_SQA_AUDIT_REPORT.md`, `/PHASE_A_PHASE_B_REMEDIATION_REPORT.md`, `/PRODUCTION_DEPLOYMENT_REPORT_PHASE17.md` | **COMPLETE** |
 
 ---
 
 ## 5. Known Limitations & Future Improvement Recommendations
 
-1. **Local Release Build & Live Cloud Verification Gate:** Because `flutter`, `dart`, `mongod`, and cloud provider credentials are not present in this container, the final release team must run `flutter analyze`, `flutter test`, `flutter build apk --release`, `flutter build appbundle --release`, deploy to Render + MongoDB Atlas, and complete the 16-item Production Verification Checklist above before submitting to Google Play.
-2. **Dependency Advisory (`zod <4.6.6` — `GHSA-mrhx-c7xc-m3w5`):** Currently mitigated by Express's `100kb` JSON payload cap and rate limiting. Plan a Zod v3 → v4 migration in a post-launch maintenance sprint to reach zero high-severity `npm audit` findings.
-3. **Horizontal Scaling Beyond 1 Backend Instance:** Socket.IO rooms currently run in-memory on a single Node.js instance (sufficient for hundreds of concurrent households). Before scaling to multiple load-balanced replicas, configure `@socket.io/redis-adapter` and sticky sessions.
+1. **Local / CI Release Build & Live Cloud Verification Gate:** Because `flutter`, `dart`, `mongod`, and cloud provider credentials are not present in this container, the final release team must run `flutter analyze`, `flutter test`, `flutter build apk --release`, `flutter build appbundle --release` (or run the repaired GitHub Actions workflow), deploy to Render + MongoDB Atlas, and complete the 16-item Production Verification Checklist above before submitting to Google Play.
+2. **Dependency Advisory (`zod <4.6.6` — `GHSA-mrhx-c7xc-m3w5`) — RESOLVED:** Upgraded `zod` to `^4.6.7` during Phase B remediation (`BUG-012`); `npm --prefix backend audit --json` now reports **0 vulnerabilities**.
+3. **Horizontal Scaling Beyond 1 Backend Instance:** Socket.IO rooms, per-household financial write locks, and the short-lived access-token JTI denylist currently run in-memory on a single Render Docker Node.js instance (sufficient for hundreds of concurrent households). Before scaling to multiple load-balanced replicas, configure `@socket.io/redis-adapter`, shared Redis state, and sticky sessions.
 4. **Push Notifications (FCM):** Real-time updates currently sync live while the app is open via Socket.IO and on reopen via REST refresh. Adding Firebase Cloud Messaging (FCM) for background push alerts on pending approvals is a high-value v1.1 enhancement.
 5. **CSV / PDF Monthly Statement Export:** Adding downloadable monthly ledger statements for household record-keeping is recommended for v1.1.
 6. **Play Store Reviewer Account:** Because HouseLedger uses closed household accounts with no public sign-up, keep a dedicated staging/demo Admin & Member credential ready for Google Play Console **App Access** review.

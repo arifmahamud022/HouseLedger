@@ -1102,8 +1102,9 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
     assert.equal(groupDash.status, 200);
     const gd = groupDash.body.data;
     assert.equal(gd.combinedGroup.totalDepositsPaisa, 120000);
+    assert.equal(gd.combinedGroup.totalExpensePayerCreditPaisa, 40000);
     assert.equal(gd.combinedGroup.totalExpenseSharePaisa, 20000);
-    assert.equal(gd.combinedGroup.currentBalancePaisa, 100000); // +120000 - 20000
+    assert.equal(gd.combinedGroup.currentBalancePaisa, 140000); // +120000 + 40000 credit - 20000 shares
 
     // Zero duplicate transactions in combined history
     const txIds = gd.transactions.map((t) => String(t._id));
@@ -1114,9 +1115,11 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
     const expInHistory = gd.transactions.find((t) => t.title === 'March Groceries');
     assert.equal(expInHistory.createdByName, 'Rahim Uddin');
     assert.equal(expInHistory.paidByName, 'Karim Hasan');
+    assert.equal(expInHistory.groupImpact.payerCreditPaisa, 40000);
     assert.equal(expInHistory.groupImpact.combinedSharePaisa, 20000);
+    assert.equal(expInHistory.groupImpact.signedImpactPaisa, 20000);
 
-    // Case H: Uncombine with POSITIVE even balance (+100000 -> +50000 each)
+    // Case H: Uncombine with POSITIVE even balance (+140000 -> +70000 each)
     const uncombinePos = await request(app)
       .post(`/api/v1/combined-groups/${groupId}/uncombine`)
       .set('Authorization', `Bearer ${admin.accessToken}`)
@@ -1125,9 +1128,9 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
     assert.equal(uncombinePos.body.data.combinedGroup.status, COMBINED_GROUP_STATUSES.UNCOMBINED);
     const rahimAfterPos = memberships.get(String(rahimMemberId)).currentBalancePaisa;
     const karimAfterPos = memberships.get(String(karimMemberId)).currentBalancePaisa;
-    assert.equal(rahimAfterPos, 50000);
-    assert.equal(karimAfterPos, 50000);
-    assert.equal(rahimAfterPos + karimAfterPos, 100000);
+    assert.equal(rahimAfterPos, 70000);
+    assert.equal(karimAfterPos, 70000);
+    assert.equal(rahimAfterPos + karimAfterPos, 140000);
 
     // Case J: Uncombine with ZERO balance (re-combine, spend exact balance to hit 0, uncombine -> 0 & 0, no 0-paisa settlement tx)
     const cgZero = await request(app)
@@ -1135,11 +1138,11 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
       .set('Authorization', `Bearer ${admin.accessToken}`)
       .send({ memberIds: [String(rahimMemberId), String(karimMemberId)], name: 'Zero Balance Group' });
     assert.equal(cgZero.status, 201);
-    // Add 200000 expense across 4 -> each loses 50000 -> Rahim=0, Karim=0 -> combined=0
+    // Add 280000 expense across 4 (paid by Admin outside group) -> each loses 70000 -> Rahim=0, Karim=0 -> combined=0
     assert.equal(
       (await request(app).post('/api/v1/transactions/expenses').set('Authorization', `Bearer ${admin.accessToken}`).send({
         title: 'Utility Bulk Bill',
-        amountPaisa: 200000,
+        amountPaisa: 280000,
         effectiveDate: '2026-03-06',
         paidByMemberId: String(adminAMemberId)
       })).status,
@@ -1243,7 +1246,7 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
     assert.equal(mainDash.body.data.reconciliation.isBalanced, true);
     assert.equal(
       mainDash.body.data.reconciliation.totalMemberBalanceSumPaisa,
-      mainDash.body.data.reconciliation.netDepositsMinusExpensesPaisa
+      mainDash.body.data.reconciliation.expectedHouseholdBalancePaisa
     );
 
     const recon = verifyLedgerReconciliation(
@@ -1262,7 +1265,7 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
   // =========================================================================
   // SECTION 4: FINANCIAL CALCULATION ENGINE & HISTORICAL IMMUTABILITY
   // =========================================================================
-  it('Section 4: Verifies Paid By zero credit, deterministic rounding, monthly carry-forward, new member joining date, and immutable historical snapshots', async () => {
+  it('Section 4: Verifies Paid By payer credit, deterministic rounding, monthly carry-forward, new member joining date, and immutable historical snapshots', async () => {
     const admin = await loginAs('admin@greenview.org', 'AdminPass123!');
     const rahim = await loginAs('rahim@greenview.org', 'MemberPass123!');
 
@@ -1272,7 +1275,7 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
       .set('Authorization', `Bearer ${admin.accessToken}`)
       .send({ effectiveDate: '2026-01-01' });
 
-    // Month 1 (2026-01): Deposit 50000 for Arif; Expense 1000 paisa paid by Rahim (no reimbursement!)
+    // Month 1 (2026-01): Deposit 50000 for Arif; Expense 1000 paisa paid by Rahim (receives +1000 payer credit - own share)
     await request(app)
       .post('/api/v1/transactions/deposits')
       .set('Authorization', `Bearer ${admin.accessToken}`)
@@ -1292,11 +1295,14 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
     assert.deepEqual(shareValues, [334, 333, 333]); // Sum === 1000 exact!
     assert.equal(shareValues.reduce((a, b) => a + b, 0), 1000);
 
-    // Verify Paid By (Rahim) got ZERO reimbursement credit -> balance is strictly negative (-333 or -334)
+    // Verify Paid By (Rahim) received full payer credit (+1000) minus own share (333 or 334) -> +667 or +666
     const rahimJanBal = memberships.get(String(rahimMemberId)).currentBalancePaisa;
-    assert.ok(rahimJanBal === -333 || rahimJanBal === -334);
+    assert.ok(rahimJanBal === 667 || rahimJanBal === 666);
+    // Non-payer Karim with 0 deposits is strictly negative (-333 or -334)
+    const karimJanBal = memberships.get(String(karimMemberId)).currentBalancePaisa;
+    assert.ok(karimJanBal === -333 || karimJanBal === -334);
 
-    // Negative balance member (Rahim) can STILL record new expenses in Month 2 (2026-02)
+    // Add Tariq joining mid-February
     const newMember = await request(app)
       .post('/api/v1/members')
       .set('Authorization', `Bearer ${admin.accessToken}`)
@@ -1349,7 +1355,8 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
 
     assert.equal(febRep.openingBalancePaisa, janRep.closingBalancePaisa);
     assert.equal(marRep.openingBalancePaisa, febRep.closingBalancePaisa);
-    assert.equal(marRep.closingBalancePaisa, 50000 - 1000 - 30000 - 40000);
+    // Deposits (50000) + Payer Credits (71000) - Expenses (71000) = 50000
+    assert.equal(marRep.closingBalancePaisa, 50000);
 
     // Deterministic rounding invariant check across 1..100 paisa and 1..7 members
     for (let count = 1; count <= 7; count += 1) {
@@ -1637,7 +1644,9 @@ describe('PHASE 16 — Complete Quality Assurance, Security, Financial & Perform
     assert.equal(expenseResults.every((r) => r.status === 201), true);
 
     // Zero lost updates & zero drift after 20 concurrent writes
-    assert.equal(memberships.get(String(rahimMemberId)).currentBalancePaisa, 50000 - 10000);
+    // Rahim paid all 10 expenses (40,000 paisa credit) + 50,000 deposits - 10,000 shares = 80,000
+    assert.equal(memberships.get(String(rahimMemberId)).totalExpensePayerCreditPaisa, 40000);
+    assert.equal(memberships.get(String(rahimMemberId)).currentBalancePaisa, 50000 + 40000 - 10000);
     assert.equal(memberships.get(String(karimMemberId)).currentBalancePaisa, 50000 - 10000);
     assert.equal(memberships.get(String(adminAMemberId)).currentBalancePaisa, -10000);
     assert.equal(memberships.get(String(nadiaMemberId)).currentBalancePaisa, -10000);

@@ -383,7 +383,7 @@ describe('Phase 13.5 — Deposit & Expense Management APIs, Financial Rules & Id
     assert.equal(auditLogs.some((a) => a.action === AUDIT_ACTIONS.DEPOSIT_CREATED), true);
   });
 
-  it('allows active Member to create expense, preserves Paid By vs Created By, splits equally across eligible snapshot without Paid By credit, and ignores client-supplied shares', async () => {
+  it('allows active Member to create expense, preserves Paid By vs Created By, credits Paid By full amount separately from Admin Deposits, splits equally across eligible snapshot, and ignores client-supplied shares', async () => {
     const adminToken = tokenFor(adminAUserId, householdAId, adminAMembershipId, ROLES.ADMIN);
     const member1Token = tokenFor(member1UserId, householdAId, member1MembershipId, ROLES.MEMBER);
 
@@ -420,6 +420,7 @@ describe('Phase 13.5 — Deposit & Expense Management APIs, Financial Rules & Id
     assert.equal(tx.type, TRANSACTION_TYPES.EXPENSE);
     assert.equal(tx.title, 'Weekly Groceries');
     assert.equal(tx.amountPaisa, 10001);
+    assert.equal(tx.payerCreditPaisa, 10001);
     // Paid By is Karim, Created By is Rahim (authenticated user)
     assert.equal(tx.paidByMemberId, String(member2MembershipId));
     assert.equal(tx.paidByName, 'Karim Member');
@@ -438,15 +439,17 @@ describe('Phase 13.5 — Deposit & Expense Management APIs, Financial Rules & Id
     const shareAmounts = tx.shares.map((s) => s.sharePaisa).sort((a, b) => b - a);
     assert.deepEqual(shareAmounts, [3334, 3334, 3333]);
 
-    // Paid By (Karim) receives ZERO reimbursement and is NOT deducted full 10001!
+    // Paid By (Karim) receives full Expense Payer Credit (+10001, distinct from Admin Deposit 50000) minus own share!
     const karimShare = tx.shares.find((s) => s.memberId === String(member2MembershipId)).sharePaisa;
     const karimMember = membershipsById.get(String(member2MembershipId));
     assert.equal(karimMember.totalDepositsPaisa, 50000);
+    assert.equal(karimMember.totalExpensePayerCreditPaisa, 10001);
     assert.equal(karimMember.totalExpenseSharePaisa, karimShare);
-    assert.equal(karimMember.currentBalancePaisa, 50000 - karimShare);
+    assert.equal(karimMember.currentBalancePaisa, 50000 + 10001 - karimShare);
 
-    // Rahim (0 deposit) now has a negative balance (-rahimShare), which is permitted
+    // Rahim (0 deposit, creator NOT payer) receives 0 credit and now has a negative balance (-rahimShare)
     const rahimShare = tx.shares.find((s) => s.memberId === String(member1MembershipId)).sharePaisa;
+    assert.equal(membershipsById.get(String(member1MembershipId)).totalExpensePayerCreditPaisa, 0);
     assert.equal(membershipsById.get(String(member1MembershipId)).currentBalancePaisa, -rahimShare);
 
     // Nadia (joined 2026-03-20) still has 0 expense share

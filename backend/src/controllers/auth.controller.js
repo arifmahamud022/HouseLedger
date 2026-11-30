@@ -5,6 +5,7 @@ import {
   logoutUser,
   refreshUserSession
 } from '../services/auth.service.js';
+import { disconnectUserSockets } from '../socket/socketManager.js';
 import { asyncHandler, sendSuccess } from '../utils/apiResponse.js';
 
 export const loginController = asyncHandler(async (req, res) => {
@@ -21,10 +22,20 @@ export const refreshController = asyncHandler(async (req, res) => {
 });
 
 export const logoutController = asyncHandler(async (req, res) => {
-  await logoutUser({
+  const logoutResult = await logoutUser({
     userId: req.auth.userId,
-    refreshToken: req.body.refreshToken
+    refreshToken: req.body.refreshToken,
+    accessTokenJti: req.auth.accessTokenJti,
+    accessTokenExp: req.auth.accessTokenExp
   });
+  await disconnectUserSockets(
+    req.auth.userId,
+    req.auth.householdId,
+    'USER_LOGGED_OUT',
+    logoutResult?.revokedAllSessions || !req.auth.accessTokenJti
+      ? {}
+      : { onlyJti: req.auth.accessTokenJti }
+  );
   return sendSuccess(res, null, 'Signed out successfully');
 });
 
@@ -45,6 +56,11 @@ export const changePasswordController = asyncHandler(async (req, res) => {
       requestId: req.requestId
     },
     req.app.locals.config
+  );
+  await disconnectUserSockets(
+    req.auth.userId,
+    req.auth.householdId || result.user?.activeHouseholdId || null,
+    'PASSWORD_CHANGED'
   );
   return sendSuccess(res, result, 'Password updated successfully');
 });

@@ -90,6 +90,8 @@ export function authenticate(req, _res, next) {
         membershipId: membership ? String(membership._id) : null,
         membership,
         role: membership ? membership.role : null,
+        accessTokenJti: claims.jti || null,
+        accessTokenExp: claims.exp || null,
         isPasswordChangeOnly: false
       };
 
@@ -178,6 +180,8 @@ export function authenticateForPasswordChange(req, _res, next) {
         membershipId: membership ? String(membership._id) : null,
         membership,
         role: membership ? membership.role : null,
+        accessTokenJti: claims.jti || null,
+        accessTokenExp: claims.exp || null,
         isPasswordChangeOnly
       };
 

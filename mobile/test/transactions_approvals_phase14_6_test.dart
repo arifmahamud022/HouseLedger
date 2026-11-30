@@ -194,6 +194,47 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
   }
 
   @override
+  Future<PaginatedResult<TransactionModel>> fetchTransactionsPage({
+    int page = 1,
+    int limit = 50,
+    String? search,
+    String? type,
+    String? status,
+    String? memberId,
+    String? combinedGroupId,
+    String? yearMonth,
+    String? startDate,
+    String? endDate,
+    String sort = 'newest',
+  }) async {
+    final all = await fetchTransactions(
+      search: search,
+      type: type,
+      status: status,
+      memberId: memberId,
+      combinedGroupId: combinedGroupId,
+      yearMonth: yearMonth,
+      startDate: startDate,
+      endDate: endDate,
+      sort: sort,
+    );
+    final start = (page - 1) * limit;
+    final slice = start >= all.length
+        ? const <TransactionModel>[]
+        : all.sublist(start, (start + limit).clamp(0, all.length));
+    final totalPages = all.isEmpty ? 1 : (all.length / limit).ceil();
+    return PaginatedResult<TransactionModel>(
+      items: slice,
+      meta: PaginationMeta(
+        page: page,
+        limit: limit,
+        total: all.length,
+        totalPages: totalPages,
+      ),
+    );
+  }
+
+  @override
   Future<({TransactionModel transaction, List<ApprovalRequestModel> requests})>
       fetchTransactionDetails(String transactionId) async {
     final tx = transactions.firstWhere((t) => t.id == transactionId);
@@ -205,6 +246,29 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
   Future<List<ApprovalRequestModel>> fetchApprovalRequests({String? status}) async {
     if (status == null || status.isEmpty) return approvals;
     return approvals.where((r) => r.status == status).toList(growable: false);
+  }
+
+  @override
+  Future<PaginatedResult<ApprovalRequestModel>> fetchApprovalRequestsPage({
+    int page = 1,
+    int limit = 50,
+    String? status,
+  }) async {
+    final all = await fetchApprovalRequests(status: status);
+    final start = (page - 1) * limit;
+    final slice = start >= all.length
+        ? const <ApprovalRequestModel>[]
+        : all.sublist(start, (start + limit).clamp(0, all.length));
+    final totalPages = all.isEmpty ? 1 : (all.length / limit).ceil();
+    return PaginatedResult<ApprovalRequestModel>(
+      items: slice,
+      meta: PaginationMeta(
+        page: page,
+        limit: limit,
+        total: all.length,
+        totalPages: totalPages,
+      ),
+    );
   }
 
   @override
@@ -794,7 +858,8 @@ void main() {
         );
 
         expect(find.text('Weekly Groceries'), findsOneWidget);
-        expect(find.text('Locked Equal-Share Snapshot'), findsOneWidget);
+        expect(find.text('Expense Payer Credit'), findsOneWidget);
+        expect(find.text('Expense Payer Credit & Equal Shares'), findsOneWidget);
         expect(find.byKey(const Key('tx_details_combined_group_card')), findsOneWidget);
         expect(find.byKey(const Key('tx_details_request_edit_button')), findsOneWidget);
         expect(find.byKey(const Key('tx_details_request_delete_button')), findsOneWidget);

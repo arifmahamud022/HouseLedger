@@ -162,14 +162,21 @@ class _MonthlyFinancialSummaryScreenState extends ConsumerState<MonthlyFinancial
                       currency: currency,
                     ),
                     _StatementLine(
-                      label: 'Deposits in Month',
+                      label: 'Admin Deposits in Month',
                       amountPaisa: report.monthlyDepositsPaisa,
                       currency: currency,
                       showPlus: true,
                       forceColor: semantic.positiveText,
                     ),
                     _StatementLine(
-                      label: 'Expenses in Month',
+                      label: 'Expense Payer Credits in Month',
+                      amountPaisa: report.monthlyExpensePayerCreditsPaisa,
+                      currency: currency,
+                      showPlus: true,
+                      forceColor: semantic.positiveText,
+                    ),
+                    _StatementLine(
+                      label: 'Expense Shares in Month',
                       amountPaisa: -report.monthlyExpensesPaisa,
                       currency: currency,
                       forceColor: colorScheme.onSurface,
@@ -295,8 +302,9 @@ class _MemberStatementTile extends StatelessWidget {
       title: Text(item.displayName, style: theme.textTheme.titleSmall),
       subtitle: Text(
         'Open ${CurrencyFormatter.formatBdt(item.openingBalancePaisa, symbol: currency)} · '
-        '+${CurrencyFormatter.formatBdt(item.monthlyDepositsPaisa, symbol: currency)} · '
-        '-${CurrencyFormatter.formatBdt(item.monthlyExpenseSharePaisa, symbol: currency)}',
+        'Dep +${CurrencyFormatter.formatBdt(item.monthlyDepositsPaisa, symbol: currency)}'
+        '${item.monthlyExpensePayerCreditPaisa > 0 ? ' · Paid +${CurrencyFormatter.formatBdt(item.monthlyExpensePayerCreditPaisa, symbol: currency)}' : ''} · '
+        'Share -${CurrencyFormatter.formatBdt(item.monthlyExpenseSharePaisa, symbol: currency)}',
         style: theme.textTheme.bodySmall,
       ),
       trailing: Column(

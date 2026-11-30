@@ -25,9 +25,154 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  static const int _pageSize = 50;
+
   String _activeTab = 'NOTIFICATIONS'; // 'NOTIFICATIONS' | 'ACTIVITY'
   String _categoryFilter = 'ALL'; // 'ALL' | 'TRANSACTIONS' | 'APPROVALS' | 'COMBINED' | 'HOUSEHOLD'
   bool _markingAll = false;
+
+  List<NotificationModel>? _notifications;
+  int _unreadCount = 0;
+  int _notifPage = 1;
+  bool _notifHasMore = false;
+  int _notifTotal = 0;
+  bool _notifLoading = true;
+  bool _notifLoadingMore = false;
+  String? _notifError;
+
+  List<AuditLogModel>? _auditLogs;
+  int _auditPage = 1;
+  bool _auditHasMore = false;
+  int _auditTotal = 0;
+  bool _auditLoading = false;
+  bool _auditLoadingMore = false;
+  String? _auditError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotifications();
+  }
+
+  Future<void> _loadNotifications() async {
+    setState(() {
+      _notifLoading = true;
+      _notifLoadingMore = false;
+      _notifPage = 1;
+      _notifError = null;
+    });
+    try {
+      final result = await ref.read(repositoryProvider).fetchNotificationsPage(
+            page: 1,
+            limit: _pageSize,
+          );
+      if (mounted) {
+        setState(() {
+          _notifications = result.items;
+          _unreadCount = result.unreadCount;
+          _notifPage = result.meta.page;
+          _notifHasMore = result.meta.hasNextPage;
+          _notifTotal = result.meta.total;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _notifError = e.toString());
+    } finally {
+      if (mounted) setState(() => _notifLoading = false);
+    }
+  }
+
+  Future<void> _loadMoreNotifications() async {
+    if (_notifLoading || _notifLoadingMore || !_notifHasMore) return;
+    setState(() => _notifLoadingMore = true);
+    try {
+      final result = await ref.read(repositoryProvider).fetchNotificationsPage(
+            page: _notifPage + 1,
+            limit: _pageSize,
+          );
+      if (mounted) {
+        final existing = _notifications ?? const <NotificationModel>[];
+        final seenIds = existing.map((n) => n.id).toSet();
+        setState(() {
+          _notifications = [
+            ...existing,
+            ...result.items.where((n) => !seenIds.contains(n.id)),
+          ];
+          _unreadCount = result.unreadCount;
+          _notifPage = result.meta.page;
+          _notifHasMore = result.meta.hasNextPage;
+          _notifTotal = result.meta.total;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not load more notifications: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _notifLoadingMore = false);
+    }
+  }
+
+  Future<void> _loadAuditLogs() async {
+    setState(() {
+      _auditLoading = true;
+      _auditLoadingMore = false;
+      _auditPage = 1;
+      _auditError = null;
+    });
+    try {
+      final result = await ref.read(repositoryProvider).fetchAuditLogsPage(
+            page: 1,
+            limit: _pageSize,
+          );
+      if (mounted) {
+        setState(() {
+          _auditLogs = result.items;
+          _auditPage = result.meta.page;
+          _auditHasMore = result.meta.hasNextPage;
+          _auditTotal = result.meta.total;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _auditError = e.toString());
+    } finally {
+      if (mounted) setState(() => _auditLoading = false);
+    }
+  }
+
+  Future<void> _loadMoreAuditLogs() async {
+    if (_auditLoading || _auditLoadingMore || !_auditHasMore) return;
+    setState(() => _auditLoadingMore = true);
+    try {
+      final result = await ref.read(repositoryProvider).fetchAuditLogsPage(
+            page: _auditPage + 1,
+            limit: _pageSize,
+          );
+      if (mounted) {
+        final existing = _auditLogs ?? const <AuditLogModel>[];
+        final seenIds = existing.map((l) => l.id).toSet();
+        setState(() {
+          _auditLogs = [
+            ...existing,
+            ...result.items.where((l) => !seenIds.contains(l.id)),
+          ];
+          _auditPage = result.meta.page;
+          _auditHasMore = result.meta.hasNextPage;
+          _auditTotal = result.meta.total;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not load more activity logs: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _auditLoadingMore = false);
+    }
+  }
 
   bool _matchesCategory(NotificationModel n) {
     switch (_categoryFilter) {
@@ -57,6 +202,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         await ref.read(repositoryProvider).markNotificationRead(n.id);
         ref.invalidate(notificationsProvider);
         ref.invalidate(dashboardProvider);
+        await _loadNotifications();
       } catch (_) {}
     }
 
@@ -86,6 +232,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       await ref.read(repositoryProvider).markAllNotificationsRead();
       ref.invalidate(notificationsProvider);
       ref.invalidate(dashboardProvider);
+      await _loadNotifications();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('All notifications marked as read.')),
@@ -104,8 +251,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final notificationsAsync = ref.watch(notificationsProvider);
-    final unreadCount = notificationsAsync.valueOrNull?.unreadCount ?? 0;
+    // Keep paginated feeds synchronized when Socket.IO events invalidate providers
+    ref.listen(notificationsProvider, (_, __) => _loadNotifications());
+    ref.listen(auditLogsProvider, (_, __) {
+      if (_auditLogs != null) _loadAuditLogs();
+    });
+
+    final unreadCount = _unreadCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -144,7 +296,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ),
                   ],
                   selected: {_activeTab},
-                  onSelectionChanged: (set) => setState(() => _activeTab = set.first),
+                  onSelectionChanged: (set) {
+                    final nextTab = set.first;
+                    setState(() => _activeTab = nextTab);
+                    if (nextTab == 'ACTIVITY' && _auditLogs == null && !_auditLoading) {
+                      _loadAuditLogs();
+                    }
+                  },
                 ),
                 if (_activeTab == 'NOTIFICATIONS') ...[
                   const SizedBox(height: AppSpacing.xs),
@@ -176,7 +334,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
           Expanded(
             child: _activeTab == 'NOTIFICATIONS'
-                ? _buildNotificationsFeed(notificationsAsync)
+                ? _buildNotificationsFeed()
                 : _buildActivityFeed(),
           ),
         ],
@@ -184,52 +342,50 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _buildNotificationsFeed(
-    AsyncValue<({List<NotificationModel> items, int unreadCount})> notificationsAsync,
-  ) {
-    return notificationsAsync.when(
-      loading: () => const LoadingStateView(message: 'Loading notifications…'),
-      error: (err, _) => ErrorStateView(
-        message: err.toString(),
-        onRetry: () => ref.invalidate(notificationsProvider),
-      ),
-      data: (result) {
-        final filtered = result.items.where(_matchesCategory).toList(growable: false);
-        if (filtered.isEmpty) {
-          return Center(
-            child: ResponsiveContentContainer(
-              maxWidth: Responsive.maxFormWidth,
-              padding: Responsive.screenPadding(context),
-              child: EmptyStateView(
-                icon: Icons.notifications_none_rounded,
-                title: _categoryFilter == 'ALL'
-                    ? 'All caught up'
-                    : 'No matching alerts',
-                subtitle: _categoryFilter == 'ALL'
-                    ? 'Transaction updates, approval decisions, and combine/uncombine alerts will appear here.'
-                    : 'Try selecting another category to view all household notifications.',
-                actionLabel: _categoryFilter == 'ALL' ? null : 'Show All',
-                onAction: _categoryFilter == 'ALL'
-                    ? null
-                    : () => setState(() => _categoryFilter = 'ALL'),
-              ),
-            ),
-          );
-        }
+  Widget _buildNotificationsFeed() {
+    if (_notifLoading && _notifications == null) {
+      return const LoadingStateView(message: 'Loading notifications…');
+    }
+    if (_notifError != null && _notifications == null) {
+      return ErrorStateView(
+        message: _notifError!,
+        onRetry: _loadNotifications,
+      );
+    }
 
-        return RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(notificationsProvider);
-            await ref.read(notificationsProvider.future);
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: Responsive.screenPadding(context, vertical: AppSpacing.xs)
-                .copyWith(bottom: 96),
-            children: [
-              ResponsiveContentContainer(
-                maxWidth: Responsive.maxListWidth,
-                child: AppSurfaceCard(
+    final allItems = _notifications ?? const <NotificationModel>[];
+    final filtered = allItems.where(_matchesCategory).toList(growable: false);
+    if (filtered.isEmpty) {
+      return Center(
+        child: ResponsiveContentContainer(
+          maxWidth: Responsive.maxFormWidth,
+          padding: Responsive.screenPadding(context),
+          child: EmptyStateView(
+            icon: Icons.notifications_none_rounded,
+            title: _categoryFilter == 'ALL' ? 'All caught up' : 'No matching alerts',
+            subtitle: _categoryFilter == 'ALL'
+                ? 'Transaction updates, approval decisions, and combine/uncombine alerts will appear here.'
+                : 'Try selecting another category to view all household notifications.',
+            actionLabel: _categoryFilter == 'ALL' ? null : 'Show All',
+            onAction: _categoryFilter == 'ALL'
+                ? null
+                : () => setState(() => _categoryFilter = 'ALL'),
+          ),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadNotifications,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: Responsive.screenPadding(context, vertical: AppSpacing.xs).copyWith(bottom: 96),
+        children: [
+          ResponsiveContentContainer(
+            maxWidth: Responsive.maxListWidth,
+            child: Column(
+              children: [
+                AppSurfaceCard(
                   child: Column(
                     children: [
                       for (var i = 0; i < filtered.length; i++) ...[
@@ -237,56 +393,77 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           notification: filtered[i],
                           onTap: () => _handleNotificationTap(filtered[i]),
                         ),
-                        if (i < filtered.length - 1)
-                          const Divider(indent: 16, endIndent: 16),
+                        if (i < filtered.length - 1) const Divider(indent: 16, endIndent: 16),
                       ],
                     ],
                   ),
                 ),
-              ),
-            ],
+                if (_notifHasMore) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Center(
+                    child: OutlinedButton.icon(
+                      key: const Key('notifications_load_more_button'),
+                      onPressed: _notifLoadingMore ? null : _loadMoreNotifications,
+                      icon: _notifLoadingMore
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.expand_more_rounded),
+                      label: Text(
+                        _notifLoadingMore
+                            ? 'Loading more…'
+                            : 'Load More (${allItems.length} of $_notifTotal)',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
   Widget _buildActivityFeed() {
-    final logsAsync = ref.watch(auditLogsProvider);
-    return logsAsync.when(
-      loading: () => const LoadingStateView(message: 'Loading household activity…'),
-      error: (err, _) => ErrorStateView(
-        message: err.toString(),
-        onRetry: () => ref.invalidate(auditLogsProvider),
-      ),
-      data: (logs) {
-        if (logs.isEmpty) {
-          return Center(
-            child: ResponsiveContentContainer(
-              maxWidth: Responsive.maxFormWidth,
-              padding: Responsive.screenPadding(context),
-              child: const EmptyStateView(
-                icon: Icons.history_rounded,
-                title: 'No household activity yet',
-                subtitle: 'Deposits, expenses, approvals, and member updates are logged here permanently.',
-              ),
-            ),
-          );
-        }
+    if (_auditLoading && _auditLogs == null) {
+      return const LoadingStateView(message: 'Loading household activity…');
+    }
+    if (_auditError != null && _auditLogs == null) {
+      return ErrorStateView(
+        message: _auditError!,
+        onRetry: _loadAuditLogs,
+      );
+    }
 
-        return RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(auditLogsProvider);
-            await ref.read(auditLogsProvider.future);
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: Responsive.screenPadding(context, vertical: AppSpacing.xs)
-                .copyWith(bottom: 96),
-            children: [
-              ResponsiveContentContainer(
-                maxWidth: Responsive.maxListWidth,
-                child: AppSurfaceCard(
+    final logs = _auditLogs ?? const <AuditLogModel>[];
+    if (logs.isEmpty) {
+      return Center(
+        child: ResponsiveContentContainer(
+          maxWidth: Responsive.maxFormWidth,
+          padding: Responsive.screenPadding(context),
+          child: const EmptyStateView(
+            icon: Icons.history_rounded,
+            title: 'No household activity yet',
+            subtitle: 'Deposits, expenses, approvals, and member updates are logged here permanently.',
+          ),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadAuditLogs,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: Responsive.screenPadding(context, vertical: AppSpacing.xs).copyWith(bottom: 96),
+        children: [
+          ResponsiveContentContainer(
+            maxWidth: Responsive.maxListWidth,
+            child: Column(
+              children: [
+                AppSurfaceCard(
                   child: Column(
                     children: [
                       for (var i = 0; i < logs.length; i++) ...[
@@ -294,17 +471,37 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           log: logs[i],
                           onTap: () => _navigateToReference(logs[i].targetType, logs[i].targetId),
                         ),
-                        if (i < logs.length - 1)
-                          const Divider(indent: 16, endIndent: 16),
+                        if (i < logs.length - 1) const Divider(indent: 16, endIndent: 16),
                       ],
                     ],
                   ),
                 ),
-              ),
-            ],
+                if (_auditHasMore) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Center(
+                    child: OutlinedButton.icon(
+                      key: const Key('audit_logs_load_more_button'),
+                      onPressed: _auditLoadingMore ? null : _loadMoreAuditLogs,
+                      icon: _auditLoadingMore
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.expand_more_rounded),
+                      label: Text(
+                        _auditLoadingMore
+                            ? 'Loading more…'
+                            : 'Load More (${logs.length} of $_auditTotal)',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

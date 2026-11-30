@@ -15,10 +15,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -29,33 +29,71 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Ensure Android Gradle wrapper matches installed Flutter SDK
+      - name: Sync missing root Android Gradle scaffold without overwriting app/build.gradle.kts
         working-directory: mobile
         run: |
           flutter create --platforms=android --org com.houseledger --project-name mobile /tmp/fl_scaffold
-          rm -f /tmp/fl_scaffold/android/app/build.gradle /tmp/fl_scaffold/android/app/build.gradle.kts
+          # Preserve committed app/build.gradle.kts (release signing, ProGuard, jvmToolchain(17)) and proguard-rules.pro
+          rm -f /tmp/fl_scaffold/android/app/build.gradle /tmp/fl_scaffold/android/app/build.gradle.kts /tmp/fl_scaffold/android/app/proguard-rules.pro
           cp -rn /tmp/fl_scaffold/android/. ./android/
           rm -rf /tmp/fl_scaffold
+
+      - name: Verify committed Android release build configuration is intact
+        working-directory: mobile
+        run: |
+          test -f android/app/build.gradle.kts
+          grep -q 'isMinifyEnabled = true' android/app/build.gradle.kts
+          grep -q 'isShrinkResources = true' android/app/build.gradle.kts
+          grep -q 'jvmToolchain(17)' android/app/build.gradle.kts
+          ! grep -q 'kotlinOptions' android/app/build.gradle.kts
+
+      - name: Configure Android release upload keystore (if GitHub Secrets are set)
+        working-directory: mobile
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ -n "$ANDROID_STORE_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=../upload-keystore.jks
+          EOF
+            echo "Production release upload keystore configured."
+          else
+            echo "No release keystore secrets configured; APK will use fallback debug signing (sideload testing only)."
+          fi
 
       - name: Install Flutter dependencies
         working-directory: mobile
         run: flutter pub get
 
-      - name: Run Flutter static analysis & tests
+      - name: Run Flutter static analysis & tests (blocking quality gate)
         working-directory: mobile
-        continue-on-error: true
         run: |
           flutter analyze
           flutter test
 
-      - name: Build Android Release APK
+      - name: Build Android Release APK (Render Production Backend)
         working-directory: mobile
+        env:
+          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://houseledger-api.onrender.com/api/v1' }}
+          SOCKET_URL: ${{ vars.PRODUCTION_SOCKET_URL || 'https://houseledger-api.onrender.com' }}
         run: |
           flutter build apk --release \
             --dart-define=APP_ENV=production \
-            --dart-define=API_BASE_URL=https://house-ledger-weld.vercel.app/api/v1 \
-            --dart-define=SOCKET_URL=https://house-ledger-weld.vercel.app
+            --dart-define="API_BASE_URL=${API_BASE_URL}" \
+            --dart-define="SOCKET_URL=${SOCKET_URL}"
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/HouseLedger-v1.0.0.apk
+
+      - name: Clean up ephemeral release signing files
+        if: always()
+        working-directory: mobile
+        run: rm -f android/upload-keystore.jks android/key.properties
 
       - name: Upload downloadable Android APK artifact
         uses: actions/upload-artifact@v4

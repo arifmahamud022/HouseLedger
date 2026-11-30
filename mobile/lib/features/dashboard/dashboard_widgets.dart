@@ -487,10 +487,17 @@ class DisplayBalanceTile extends StatelessWidget {
       item.totalDepositsPaisa,
       symbol: currencySymbol,
     );
+    final payerCreditText = CurrencyFormatter.formatBdt(
+      item.totalExpensePayerCreditPaisa,
+      symbol: currencySymbol,
+    );
     final shareText = CurrencyFormatter.formatBdt(
       item.totalExpenseSharePaisa,
       symbol: currencySymbol,
     );
+    final breakdownLine = item.totalExpensePayerCreditPaisa > 0
+        ? 'Deposits $depositsText · Paid $payerCreditText · Shares $shareText'
+        : 'Deposits $depositsText · Shares $shareText';
 
     return InkWell(
       key: Key(item.isCombinedGroup ? 'combined_group_tile_${item.id}' : 'member_tile_${item.id}'),
@@ -547,7 +554,7 @@ class DisplayBalanceTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Deposits $depositsText · Shares $shareText',
+                    breakdownLine,
                     style: theme.textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -637,11 +644,31 @@ class DashboardTransactionTile extends StatelessWidget {
 
     final String subtitle;
     if (isDeposit) {
-      subtitle = 'To ${tx.targetMemberName} · Created by ${tx.createdByName}';
+      subtitle = 'Admin Deposit · To ${tx.targetMemberName} · By ${tx.createdByName}';
     } else if (isTransfer) {
       subtitle = '${tx.fromMemberName} → ${tx.toMemberName} · Created by ${tx.createdByName}';
     } else {
-      subtitle = 'Paid by ${tx.paidByName} · Created by ${tx.createdByName}';
+      final int? payerCredit = overrideSignedAmountPaisa != null
+          ? (tx.groupPayerCreditPaisa ?? tx.memberPayerCreditPaisa)
+          : null;
+      final int? shareDeducted = overrideSignedAmountPaisa != null
+          ? (tx.groupCombinedSharePaisa ?? tx.memberSharePaisa)
+          : null;
+      if (payerCredit != null && payerCredit > 0) {
+        final creditFmt = CurrencyFormatter.formatBdt(
+          payerCredit,
+          symbol: currencySymbol,
+          showPlus: true,
+        );
+        final shareFmt = shareDeducted != null && shareDeducted > 0
+            ? ' · Share ${CurrencyFormatter.formatBdt(-shareDeducted, symbol: currencySymbol)}'
+            : '';
+        subtitle = 'Payer Credit $creditFmt$shareFmt · Paid by ${tx.paidByName}';
+      } else if (shareDeducted != null && shareDeducted > 0) {
+        subtitle = 'Expense Share · Paid by ${tx.paidByName} · By ${tx.createdByName}';
+      } else {
+        subtitle = 'Paid by ${tx.paidByName} · Created by ${tx.createdByName}';
+      }
     }
 
     final int signedAmount = overrideSignedAmountPaisa ??

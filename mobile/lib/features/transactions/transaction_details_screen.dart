@@ -104,7 +104,7 @@ class _TransactionDetailsBody extends StatelessWidget {
   }
 
   String _formatTypeLabel(TransactionModel tx) {
-    if (tx.isDeposit) return 'DEPOSIT';
+    if (tx.isDeposit) return 'ADMIN DEPOSIT';
     if (tx.isBalanceTransfer) return 'SETTLEMENT TRANSFER';
     return 'EXPENSE';
   }
@@ -213,11 +213,29 @@ class _TransactionDetailsBody extends StatelessWidget {
                         label: 'Transferred To',
                         value: tx.toMemberName.isNotEmpty ? tx.toMemberName : '—',
                       ),
-                    ] else
+                    ] else ...[
                       _DetailMetaRow(
-                        label: 'Paid By (Informational)',
+                        label: 'Paid By',
                         value: tx.paidByName.isNotEmpty ? tx.paidByName : '—',
                       ),
+                      _DetailMetaRow(
+                        label: 'Expense Payer Credit',
+                        value: tx.isReversed
+                            ? 'Reversed (0)'
+                            : CurrencyFormatter.formatBdt(
+                                tx.financialBreakdown?.payerCreditPaisa ??
+                                    (tx.payerCreditPaisa > 0 ? tx.payerCreditPaisa : tx.amountPaisa),
+                                symbol: currencySymbol,
+                                showPlus: true,
+                              ),
+                      ),
+                      if (tx.financialBreakdown?.payerCombinedGroupName != null &&
+                          tx.financialBreakdown!.payerCombinedGroupName!.isNotEmpty)
+                        _DetailMetaRow(
+                          label: 'Credited Combined Group',
+                          value: tx.financialBreakdown!.payerCombinedGroupName!,
+                        ),
+                    ],
                     _DetailMetaRow(
                       label: 'Created By',
                       value: tx.createdByName.isNotEmpty ? tx.createdByName : '—',
@@ -302,41 +320,90 @@ class _TransactionDetailsBody extends StatelessWidget {
                 ),
               ],
 
-              // Immutable Equal-Share Snapshot (Expenses Only)
+              // Immutable Equal-Share & Net Impact Snapshot (Expenses Only)
               if (!tx.isDeposit && !tx.isBalanceTransfer && tx.shares.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
                 AppSectionHeader(
-                  title: 'Locked Equal-Share Snapshot',
+                  title: 'Expense Payer Credit & Equal Shares',
                   subtitle:
-                      'Split equally across ${tx.shares.length} eligible ${tx.shares.length == 1 ? 'member' : 'members'} at creation',
+                      'Payer credit (${tx.paidByName}) minus ${tx.shares.length} equal ${tx.shares.length == 1 ? 'share' : 'shares'} · Net household impact 0',
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 AppSurfaceCard(
                   child: Column(
                     children: [
-                      for (var i = 0; i < tx.shares.length; i++) ...[
-                        ListTile(
-                          dense: true,
-                          leading: MemberAvatar(
-                            name: tx.shares[i].memberName,
-                            colorIndex: i,
-                            size: 32,
+                      if (tx.financialBreakdown != null &&
+                          tx.financialBreakdown!.memberImpacts.isNotEmpty)
+                        for (var i = 0; i < tx.financialBreakdown!.memberImpacts.length; i++) ...[
+                          Builder(
+                            builder: (_) {
+                              final impact = tx.financialBreakdown!.memberImpacts[i];
+                              final creditText = impact.payerCreditPaisa > 0
+                                  ? 'Payer Credit ${CurrencyFormatter.formatBdt(impact.payerCreditPaisa, symbol: currencySymbol, showPlus: true)} · '
+                                  : '';
+                              final shareText =
+                                  'Expense Share ${CurrencyFormatter.formatBdt(-impact.sharePaisa, symbol: currencySymbol)}';
+                              return ListTile(
+                                dense: true,
+                                leading: MemberAvatar(
+                                  name: impact.memberName,
+                                  colorIndex: i,
+                                  size: 32,
+                                ),
+                                title: Wrap(
+                                  spacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      impact.memberName,
+                                      style: theme.textTheme.titleSmall,
+                                    ),
+                                    if (impact.isPayer)
+                                      StatusPill(
+                                        label: 'Paid By',
+                                        backgroundColor: semantic.positiveTint,
+                                        foregroundColor: semantic.positiveText,
+                                      ),
+                                  ],
+                                ),
+                                subtitle: Text(
+                                  '$creditText$shareText',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                trailing: BalanceAmountText(
+                                  amountPaisa: impact.netImpactPaisa,
+                                  currencySymbol: currencySymbol,
+                                ),
+                              );
+                            },
                           ),
-                          title: Text(
-                            tx.shares[i].memberName,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          trailing: Text(
-                            CurrencyFormatter.formatBdt(
-                              tx.shares[i].sharePaisa,
-                              symbol: currencySymbol,
+                          if (i < tx.financialBreakdown!.memberImpacts.length - 1)
+                            const Divider(indent: 16, endIndent: 16),
+                        ]
+                      else
+                        for (var i = 0; i < tx.shares.length; i++) ...[
+                          ListTile(
+                            dense: true,
+                            leading: MemberAvatar(
+                              name: tx.shares[i].memberName,
+                              colorIndex: i,
+                              size: 32,
                             ),
-                            style: AppTypography.bodyAmount(color: colorScheme.onSurface),
+                            title: Text(
+                              tx.shares[i].memberName,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            trailing: Text(
+                              CurrencyFormatter.formatBdt(
+                                -tx.shares[i].sharePaisa,
+                                symbol: currencySymbol,
+                              ),
+                              style: AppTypography.bodyAmount(color: colorScheme.onSurface),
+                            ),
                           ),
-                        ),
-                        if (i < tx.shares.length - 1)
-                          const Divider(indent: 16, endIndent: 16),
-                      ],
+                          if (i < tx.shares.length - 1)
+                            const Divider(indent: 16, endIndent: 16),
+                        ],
                     ],
                   ),
                 ),

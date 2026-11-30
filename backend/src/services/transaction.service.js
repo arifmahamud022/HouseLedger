@@ -22,6 +22,7 @@ import {
   evaluateApprovalEligibility,
   formatBdtPaisa,
   getEligibleMembersForDate,
+  isMemberEligibleOnDate,
   recalculateHouseholdBalancesInSession,
   withHouseholdFinancialLock
 } from './financialEngine.service.js';
@@ -231,6 +232,11 @@ export async function createExpenseTransaction(authContext, payload, idempotency
         if (!paidByMember) {
           throw new NotFoundError('Selected Paid By member does not belong to this household');
         }
+        if (!isMemberEligibleOnDate(paidByMember, payload.effectiveDate)) {
+          throw new ValidationError(
+            `Selected Paid By member (${paidByMember.displayName}) was not an eligible active member on ${payload.effectiveDate}.`
+          );
+        }
 
         const eligibleMembers = getEligibleMembersForDate(allMembers, payload.effectiveDate);
         if (eligibleMembers.length === 0) {
@@ -240,6 +246,7 @@ export async function createExpenseTransaction(authContext, payload, idempotency
         }
 
         const shares = calculateEqualShares(payload.amountPaisa, eligibleMembers);
+        const payerCombinedGroupId = paidByMember.activeCombinedGroupId || null;
 
         const [tx] = await Transaction.create(
           [
@@ -254,6 +261,8 @@ export async function createExpenseTransaction(authContext, payload, idempotency
               yearMonth: payload.effectiveDate.slice(0, 7),
               paidByMemberId: paidByMember._id,
               paidByName: paidByMember.displayName,
+              payerCreditPaisa: payload.amountPaisa,
+              payerCombinedGroupId,
               createdByUserId: authContext.userId,
               createdByMemberId: authContext.membershipId,
               createdByName: authContext.membership.displayName,
@@ -298,12 +307,14 @@ export async function createExpenseTransaction(authContext, payload, idempotency
               actorName: authContext.membership.displayName,
               targetType: 'TRANSACTION',
               targetId: tx._id,
-              summary: `Recorded expense "${tx.title}" (${totalText}, ${shares.length}-way split)`,
+              summary: `Recorded expense "${tx.title}" (${totalText}, ${shares.length}-way split, payer credit to ${paidByMember.displayName})`,
               afterState: {
                 title: tx.title,
                 amountPaisa: tx.amountPaisa,
+                payerCreditPaisa: tx.payerCreditPaisa,
                 effectiveDate: tx.effectiveDate,
                 paidByMemberId: String(paidByMember._id),
+                payerCombinedGroupId: payerCombinedGroupId ? String(payerCombinedGroupId) : null,
                 eligibleCount: shares.length
               },
               requestId
@@ -488,7 +499,9 @@ export async function listHouseholdTransactions(householdId, query = {}) {
 }
 
 /**
- * Returns full immutable transaction details along with any related approval requests.
+ * Returns full immutable transaction details along with backend-computed financial breakdown
+ * (distinguishing Admin Deposits, Expense Payer Credits, and Expense Share Deductions)
+ * and any related approval requests.
  */
 export async function getTransactionDetails(householdId, transactionId, viewerUserId = null) {
   const [transaction, relatedRequests] = await Promise.all([
@@ -500,6 +513,89 @@ export async function getTransactionDetails(householdId, transactionId, viewerUs
     throw new NotFoundError('Transaction not found');
   }
 
+  const isActive = transaction.status === TRANSACTION_STATUSES.ACTIVE;
+  let financialBreakdown = null;
+
+  if (transaction.type === TRANSACTION_TYPES.EXPENSE) {
+    const payerIdStr = transaction.paidByMemberId ? String(transaction.paidByMemberId) : null;
+    let payerGroup = null;
+    if (transaction.payerCombinedGroupId) {
+      payerGroup = await CombinedGroup.findOne({
+        _id: transaction.payerCombinedGroupId,
+        householdId
+      }).lean();
+    } else if (transaction.payerCombinedGroupId === undefined && payerIdStr) {
+      payerGroup = await CombinedGroup.findOne({
+        householdId,
+        status: COMBINED_GROUP_STATUSES.ACTIVE,
+        memberIds: transaction.paidByMemberId
+      }).lean();
+    }
+
+    const memberImpacts = [];
+    let payerSeenInShares = false;
+    for (const share of transaction.shares || []) {
+      const mId = String(share.memberId);
+      const isPayer = payerIdStr === mId;
+      if (isPayer) payerSeenInShares = true;
+      const payerCreditPaisa = isActive && isPayer ? transaction.amountPaisa : 0;
+      const sharePaisa = isActive ? share.sharePaisa : 0;
+      memberImpacts.push({
+        memberId: mId,
+        memberName: share.memberName,
+        isPayer,
+        payerCreditPaisa,
+        sharePaisa,
+        netImpactPaisa: payerCreditPaisa - sharePaisa
+      });
+    }
+    if (payerIdStr && !payerSeenInShares) {
+      const payerCreditPaisa = isActive ? transaction.amountPaisa : 0;
+      memberImpacts.unshift({
+        memberId: payerIdStr,
+        memberName: transaction.paidByName || 'Payer',
+        isPayer: true,
+        payerCreditPaisa,
+        sharePaisa: 0,
+        netImpactPaisa: payerCreditPaisa
+      });
+    }
+
+    financialBreakdown = {
+      entryCategory: 'EXPENSE_WITH_PAYER_CREDIT',
+      expenseAmountPaisa: transaction.amountPaisa,
+      payerCreditPaisa: isActive ? transaction.amountPaisa : 0,
+      paidByMemberId: payerIdStr,
+      paidByName: transaction.paidByName || '',
+      payerCombinedGroupId: payerGroup ? String(payerGroup._id) : null,
+      payerCombinedGroupName: payerGroup ? payerGroup.name : null,
+      createdByName: transaction.createdByName || '',
+      totalExpenseSharesPaisa: isActive
+        ? (transaction.shares || []).reduce((sum, s) => sum + s.sharePaisa, 0)
+        : 0,
+      netHouseholdImpactPaisa: 0,
+      memberImpacts
+    };
+  } else if (transaction.type === TRANSACTION_TYPES.DEPOSIT) {
+    financialBreakdown = {
+      entryCategory: 'ADMIN_DEPOSIT',
+      adminDepositPaisa: isActive ? transaction.amountPaisa : 0,
+      payerCreditPaisa: 0,
+      totalExpenseSharesPaisa: 0,
+      netHouseholdImpactPaisa: isActive ? transaction.amountPaisa : 0,
+      memberImpacts: []
+    };
+  } else if (transaction.type === TRANSACTION_TYPES.BALANCE_TRANSFER) {
+    financialBreakdown = {
+      entryCategory: 'SETTLEMENT_TRANSFER',
+      transferAmountPaisa: isActive ? transaction.amountPaisa : 0,
+      payerCreditPaisa: 0,
+      totalExpenseSharesPaisa: 0,
+      netHouseholdImpactPaisa: 0,
+      memberImpacts: []
+    };
+  }
+
   const enrichedRequests = viewerUserId
     ? relatedRequests.map((reqDoc) => ({
         ...reqDoc,
@@ -508,7 +604,15 @@ export async function getTransactionDetails(householdId, transactionId, viewerUs
     : relatedRequests;
 
   return {
-    transaction,
+    transaction: {
+      ...transaction,
+      payerCreditPaisa:
+        transaction.type === TRANSACTION_TYPES.EXPENSE
+          ? transaction.payerCreditPaisa ?? transaction.amountPaisa
+          : 0,
+      financialBreakdown
+    },
+    financialBreakdown,
     approvalRequests: enrichedRequests
   };
 }
@@ -553,6 +657,7 @@ export async function getMainHouseholdDashboard(authContext, query = {}) {
       memberIds: group.memberIds,
       members: group.members,
       totalDepositsPaisa: group.totalDepositsPaisa,
+      totalExpensePayerCreditPaisa: group.totalExpensePayerCreditPaisa,
       totalExpenseSharePaisa: group.totalExpenseSharePaisa,
       netSettlementTransferPaisa: group.netSettlementTransferPaisa,
       currentBalancePaisa: group.currentBalancePaisa
@@ -569,6 +674,7 @@ export async function getMainHouseholdDashboard(authContext, query = {}) {
         role: member.role,
         avatarColorIndex: member.avatarColorIndex,
         totalDepositsPaisa: member.totalDepositsPaisa,
+        totalExpensePayerCreditPaisa: member.totalExpensePayerCreditPaisa,
         totalExpenseSharePaisa: member.totalExpenseSharePaisa,
         netSettlementTransferPaisa: member.netSettlementTransferPaisa,
         currentBalancePaisa: member.currentBalancePaisa
@@ -593,6 +699,10 @@ export async function getMainHouseholdDashboard(authContext, query = {}) {
 
   const netDepositsMinusExpensesPaisa =
     financialSummary.totalDepositsPaisa - financialSummary.totalExpensesPaisa;
+  const expenseNetImpactPaisa =
+    financialSummary.totalExpensePayerCreditsPaisa - financialSummary.totalExpensesPaisa;
+  const expectedHouseholdBalancePaisa =
+    financialSummary.totalDepositsPaisa + expenseNetImpactPaisa;
 
   return {
     household: {
@@ -608,8 +718,15 @@ export async function getMainHouseholdDashboard(authContext, query = {}) {
     combinedGroups,
     displayBalances,
     reconciliation: {
-      isBalanced: financialSummary.totalHouseholdBalancePaisa === netDepositsMinusExpensesPaisa,
+      isBalanced:
+        financialSummary.totalHouseholdBalancePaisa === expectedHouseholdBalancePaisa &&
+        expenseNetImpactPaisa === 0,
       totalMemberBalanceSumPaisa: financialSummary.totalHouseholdBalancePaisa,
+      expectedHouseholdBalancePaisa,
+      totalDepositsPaisa: financialSummary.totalDepositsPaisa,
+      totalExpensePayerCreditsPaisa: financialSummary.totalExpensePayerCreditsPaisa,
+      totalExpensesPaisa: financialSummary.totalExpensesPaisa,
+      expenseNetImpactPaisa,
       netDepositsMinusExpensesPaisa
     },
     currentMonthReport,
@@ -686,7 +803,9 @@ export async function getIndividualMemberDashboard(householdId, memberId, option
         return {
           ...tx,
           memberImpact: {
+            entryCategory: 'ADMIN_DEPOSIT',
             roleInTransaction: 'DEPOSIT_RECIPIENT',
+            payerCreditPaisa: 0,
             sharePaisa: 0,
             signedImpactPaisa: isActive ? tx.amountPaisa : 0
           }
@@ -697,7 +816,9 @@ export async function getIndividualMemberDashboard(householdId, memberId, option
         return {
           ...tx,
           memberImpact: {
+            entryCategory: 'SETTLEMENT_TRANSFER',
             roleInTransaction: 'GROUP_UNCOMBINE_SETTLEMENT',
+            payerCreditPaisa: 0,
             sharePaisa: 0,
             signedImpactPaisa: isActive ? (isRecipient ? tx.amountPaisa : -tx.amountPaisa) : 0
           }
@@ -706,13 +827,22 @@ export async function getIndividualMemberDashboard(householdId, memberId, option
       const shareEntry = (tx.shares || []).find((s) => String(s.memberId) === targetIdStr);
       const sharePaisa = shareEntry ? shareEntry.sharePaisa : 0;
       const paidByMember = String(tx.paidByMemberId) === targetIdStr;
+      const payerCreditPaisa = paidByMember && isActive ? tx.amountPaisa : 0;
+      const activeSharePaisa = isActive ? sharePaisa : 0;
+      const entryCategory = paidByMember
+        ? shareEntry
+          ? 'EXPENSE_PAYER_CREDIT_AND_SHARE'
+          : 'EXPENSE_PAYER_CREDIT'
+        : 'EXPENSE_SHARE_DEDUCTION';
       return {
         ...tx,
         memberImpact: {
+          entryCategory,
           roleInTransaction: shareEntry ? 'SHARED_EXPENSE' : paidByMember ? 'PAID_BY_ONLY' : 'OTHER',
           paidByThisMember: paidByMember,
+          payerCreditPaisa,
           sharePaisa,
-          signedImpactPaisa: isActive ? -sharePaisa : 0
+          signedImpactPaisa: isActive ? payerCreditPaisa - activeSharePaisa : 0
         }
       };
     });
@@ -766,6 +896,7 @@ export async function getIndividualMemberDashboard(householdId, memberId, option
       expenseShareCount,
       paidByCount,
       totalPaidOutOfPocketPaisa,
+      totalExpensePayerCreditPaisa: totalPaidOutOfPocketPaisa,
       pendingApprovalRequestsCount,
       recentDeposits: sortedNewest
         .filter((tx) => tx.type === TRANSACTION_TYPES.DEPOSIT && tx.status === TRANSACTION_STATUSES.ACTIVE)

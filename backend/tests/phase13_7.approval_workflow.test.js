@@ -667,8 +667,11 @@ describe('Phase 13.7 — Transaction Edit & Delete Approval Workflow', () => {
       false
     );
 
-    // Household & member balances recalculated accurately: Total Deposits (600000) - Total Expense (360100) = 239900
-    assert.equal(approveRes.body.data.summary.totalHouseholdBalancePaisa, 239900);
+    // Household & member balances recalculated accurately:
+    // Total Deposits (600000) + Total Payer Credits (360100) - Total Expenses (360100) = 600000
+    assert.equal(approveRes.body.data.summary.totalExpensePayerCreditsPaisa, 360100);
+    assert.equal(approveRes.body.data.summary.totalHouseholdBalancePaisa, 600000);
+    assert.equal(membershipsById.get(String(member1MembershipId)).totalExpensePayerCreditPaisa, 360100);
     assert.equal(membershipsById.get(String(lateJoinerMembershipId)).currentBalancePaisa, 0);
 
     // Audit log captured requester, approver, decision, timestamps, and before/after states
@@ -736,14 +739,15 @@ describe('Phase 13.7 — Transaction Edit & Delete Approval Workflow', () => {
     const statuses = [resA.status, resB.status].sort((a, b) => a - b);
     assert.deepEqual(statuses, [200, 409]);
 
-    // Transaction revised strictly ONCE, balances exact (500000 - 240000 = 260000)
+    // Transaction revised strictly ONCE, balances exact (Deposits 500000 + Payer Credit 240000 - Expense Shares 240000 = 500000)
     const txAfter = transactionsById.get(String(expense._id));
     assert.equal(txAfter.revisionCount, 1);
     assert.equal(txAfter.amountPaisa, 240000);
+    assert.equal(txAfter.payerCreditPaisa, 240000);
     const totalBalance = [...membershipsById.values()]
       .filter((m) => String(m.householdId) === String(householdAId))
       .reduce((sum, m) => sum + m.currentBalancePaisa, 0);
-    assert.equal(totalBalance, 260000);
+    assert.equal(totalBalance, 500000);
   });
 
   it('5. Soft-reverses deleted transactions (never hard-deletes), recalculates balances, and blocks further edits on REVERSED records', async () => {
@@ -996,8 +1000,10 @@ describe('Phase 13.7 — Transaction Edit & Delete Approval Workflow', () => {
       .send({ decisionNote: 'Confirmed bank transfer slip' });
     assert.equal(approveDepEdit.status, 200);
     assert.equal(approveDepEdit.body.data.summary.totalDepositsPaisa, 500000);
+    assert.equal(approveDepEdit.body.data.summary.totalExpensePayerCreditsPaisa, 400000);
     assert.equal(approveDepEdit.body.data.summary.totalExpensesPaisa, 400000);
-    assert.equal(approveDepEdit.body.data.summary.totalHouseholdBalancePaisa, 100000);
-    assert.equal(membershipsById.get(String(member1MembershipId)).currentBalancePaisa, 400000);
+    assert.equal(approveDepEdit.body.data.summary.totalHouseholdBalancePaisa, 500000);
+    // Rahim: Deposit 500000 + Payer Credit 400000 - Share 100000 = 800000
+    assert.equal(membershipsById.get(String(member1MembershipId)).currentBalancePaisa, 800000);
   });
 });

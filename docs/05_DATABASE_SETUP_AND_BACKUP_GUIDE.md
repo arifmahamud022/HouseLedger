@@ -18,10 +18,10 @@ All 8 collections were reviewed in Phase 17 and can be synchronized/verified via
 | --- | --- | --- |
 | `users` (`User`) | `activeHouseholdId -> Household`; `passwordHash` (`select: false`, bcrypt regex validated); `refreshTokens` (`select: false`); `toJSON`/`toObject` strip secrets | `{ email: 1 }` (unique), `{ activeHouseholdId: 1, status: 1 }`, `{ role: 1, status: 1 }` |
 | `households` (`Household`) | `createdByUserId -> User` (immutable); `inviteCode` auto-generated crypto-random | `{ inviteCode: 1 }` (unique), `{ createdByUserId: 1 }` |
-| `memberships` (`Membership`) | `householdId -> Household`, `userId -> User` (both immutable); `activeCombinedGroupId -> CombinedGroup`; integer paisa balances (`currentBalancePaisa` allows negative) | `{ householdId: 1, userId: 1 }` (unique), `{ householdId: 1, isActive: 1, joiningDate: 1 }`, `{ userId: 1, isActive: 1 }` |
+| `memberships` (`Membership`) | `householdId -> Household`, `userId -> User` (both immutable); `activeCombinedGroupId -> CombinedGroup`; `activeIntervals[]` preserves historical active/inactive windows across reactivation; integer paisa balances (`totalDepositsPaisa`, `totalExpensePayerCreditPaisa`, `totalExpenseSharePaisa`, `netSettlementTransferPaisa`, `currentBalancePaisa` allows negative) | `{ householdId: 1, userId: 1 }` (unique), `{ householdId: 1, isActive: 1, joiningDate: 1 }`, `{ userId: 1, isActive: 1 }` |
 | `combinedgroups` (`CombinedGroup`) | `householdId -> Household`, `memberIds[2] -> Membership` (immutable, canonically sorted, rejects self-combine); `uncombineSettlement` preserves before/after balances & transfer link | `{ householdId: 1, status: 1, createdAt: -1 }`, **`{ householdId: 1, memberIds: 1 }` (unique partial where `status: 'ACTIVE'`)** — prevents any member joining 2 active groups simultaneously |
-| `transactions` (`Transaction`) | `householdId`, `type`, `createdByUserId`, `createdByMemberId` immutable; validates `Σ(shares.sharePaisa) === amountPaisa` on `EXPENSE`; soft-reversals (`REVERSED`) preserve history | `{ householdId: 1, effectiveDate: -1, createdAt: -1 }`, `{ householdId: 1, yearMonth: 1, status: 1 }`, `{ householdId: 1, type: 1, status: 1 }`, `{ householdId: 1, targetMemberId: 1, status: 1 }`, `{ householdId: 1, fromMemberId: 1, status: 1 }`, `{ householdId: 1, toMemberId: 1, status: 1 }`, `{ householdId: 1, combinedGroupId: 1, effectiveDate: -1 }`, `{ householdId: 1, 'shares.memberId': 1, status: 1 }`, **`{ householdId: 1, idempotencyKey: 1 }` (unique partial where string)** |
-| `approvalrequests` (`ApprovalRequest`) | `householdId`, `transactionId`, `requestType`, `requesterUserId`, `originalCreatorUserId` immutable; pre-validate hook blocks requester or original creator as reviewer | `{ householdId: 1, status: 1, createdAt: -1 }`, `{ householdId: 1, transactionId: 1, status: 1 }`, **`{ householdId: 1, transactionId: 1 }` (unique partial where `status: 'PENDING'`)** — prevents concurrent duplicate requests |
+| `transactions` (`Transaction`) | `householdId`, `type`, `createdByUserId`, `createdByMemberId` immutable; validates `Σ(shares.sharePaisa) === amountPaisa` and `payerCreditPaisa === amountPaisa` on `EXPENSE`; `payerCombinedGroupId` records historical group attribution; soft-reversals (`REVERSED`) preserve history | `{ householdId: 1, effectiveDate: -1, createdAt: -1 }`, `{ householdId: 1, yearMonth: 1, status: 1 }`, `{ householdId: 1, type: 1, status: 1 }`, `{ householdId: 1, targetMemberId: 1, status: 1 }`, `{ householdId: 1, fromMemberId: 1, status: 1 }`, `{ householdId: 1, toMemberId: 1, status: 1 }`, `{ householdId: 1, combinedGroupId: 1, effectiveDate: -1 }`, `{ householdId: 1, 'shares.memberId': 1, status: 1 }`, **`{ householdId: 1, idempotencyKey: 1 }` (unique partial where string)** |
+| `approvalrequests` (`ApprovalRequest`) | `householdId`, `transactionId`, `requestType`, `requesterUserId`, `originalCreatorUserId` immutable; `originalSnapshot` preserves `payerCreditPaisa` and `payerCombinedGroupId`; pre-validate hook blocks requester or original creator as reviewer | `{ householdId: 1, status: 1, createdAt: -1 }`, `{ householdId: 1, transactionId: 1, status: 1 }`, **`{ householdId: 1, transactionId: 1 }` (unique partial where `status: 'PENDING'`)** — prevents concurrent duplicate requests |
 | `auditlogs` (`AuditLog`) | All fields `immutable: true`; `updateOne`/`updateMany`/`findOneAndUpdate`/`deleteOne`/`deleteMany`/`findOneAndDelete` hooks throw error (strictly append-only) | `{ householdId: 1, createdAt: -1 }`, `{ householdId: 1, action: 1, createdAt: -1 }`, `{ householdId: 1, targetId: 1, createdAt: -1 }` |
 | `notifications` (`Notification`) | `householdId` immutable; `eventId` UUID unique for deduplication; `readByUserIds -> User[]` | `{ eventId: 1 }` (unique), `{ householdId: 1, createdAt: -1 }`, `{ householdId: 1, readByUserIds: 1 }` |
 
@@ -54,3 +54,36 @@ MONGODB_URI="mongodb+srv://..." BACKUP_DIR=/var/backups/houseledger BACKUP_RETEN
    ```
 4. Verify financial reconciliation on the restored instance via `GET /api/v1/dashboards/household` (`reconciliation.isBalanced === true`, `discrepancyPaisa === 0`).
 5. Perform monthly restore drills in staging to verify backup readability.
+
+## 5.4 Historical Expense Payer Credit Migration & Rollback Runbook
+
+For existing MongoDB databases containing historical `EXPENSE` records written before the Expense Payer Credit rule, use the idempotent migration script `/backend/scripts/migrateExpensePayerCredits.js`.
+
+### Safety Guarantees
+- **Zero Financial History Mutation:** Never alters `amountPaisa`, `effectiveDate`, `yearMonth`, `shares[]`, `createdByUserId`, `createdByMemberId`, `paidByMemberId`, `status`, or `AuditLog` entries.
+- **Strictly Idempotent (`$set` only, never `$inc`):** Backfills `payerCreditPaisa = amountPaisa` and historical `payerCombinedGroupId` (resolved from `CombinedGroup` active window at `effectiveDate` / `createdAt`, or preserved if already set) only where missing/outdated. Re-running produces zero additional mutations and zero duplicate credits.
+- **Per-Household ACID Isolation & Reconciliation Gate:** Executes each household inside `withHouseholdFinancialLock` + `runInTransaction`, recomputes cached `Membership` totals via `recalculateHouseholdBalancesInSession`, and asserts `verifyLedgerReconciliation(...).isBalanced === true` (`discrepancyPaisa === 0`) before committing.
+
+### Execution Procedure (Staging First, Then Production)
+1. **Take Mandatory Pre-Migration Backups:**
+   - Trigger an on-demand **MongoDB Atlas Snapshot** in the Atlas console.
+   - Run an off-platform logical backup via `./backend/scripts/backup-mongodb.sh` and verify its `.sha256` checksum.
+2. **Dry-Run & Capture Pre-Migration Balance Snapshot (No Database Writes):**
+   ```bash
+   MONGODB_URI="mongodb+srv://..." npm --prefix backend run db:migrate:payer-credits:dry-run -- \
+     --snapshot-out=/tmp/houseledger_pre_migration_snapshot.json
+   ```
+   Review the JSON report (`expensesPlanned`, `membershipsPlanned`, `before` vs `after` balances, and `reconciliation.isBalanced === true`). You can scope to a single household first with `--household-id=<ObjectId>`.
+3. **Apply Migration:**
+   ```bash
+   MONGODB_URI="mongodb+srv://..." npm --prefix backend run db:migrate:payer-credits -- \
+     --snapshot-out=/tmp/houseledger_applied_snapshot.json
+   ```
+4. **Verify Idempotency & Reconciliation:**
+   - Re-run `--dry-run` immediately and confirm `expensesPlanned === 0` and `membershipsPlanned === 0`.
+   - Verify `GET /api/v1/dashboards/household` returns `reconciliation.isBalanced === true` and `discrepancyPaisa === 0`.
+5. **Rollback / Recovery Procedure (If Needed):**
+   - **Preferred:** Restore the pre-migration MongoDB Atlas Snapshot or Point-in-Time Recovery (PITR) timestamp captured in Step 1.
+   - **Alternative Logical Restore:** Restore the `.archive.gz` backup from Step 1 using `./backend/scripts/restore-mongodb.sh`, then run `npm --prefix backend run db:verify-indexes`.
+   - Store the exported JSON snapshot file securely for audit traceability (never commit to Git).
+

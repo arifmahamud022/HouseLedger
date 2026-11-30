@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import { Membership, USER_STATUSES, User } from '../models/index.js';
-import { verifyAccessToken } from '../services/token.service.js';
+import { isAccessTokenRevoked, verifyAccessToken } from '../services/token.service.js';
 import {
   SOCKET_EVENTS,
   buildSocketPayload,
@@ -55,7 +55,11 @@ function isDuplicateAndRemember(dedupKey) {
  * Revalidates live User status, password-change requirement, tokenVersion, and active Membership
  * against MongoDB. Used during handshake AND reconnect/resync checks.
  */
-async function validateLiveSocketIdentity(userId, householdId, tokenVersion) {
+async function validateLiveSocketIdentity(userId, householdId, tokenVersion, accessTokenJti = null) {
+  if (accessTokenJti && isAccessTokenRevoked(accessTokenJti)) {
+    return { ok: false, code: 'SESSION_INVALID' };
+  }
+
   const user = await User.findById(userId).lean();
   if (
     !user ||
@@ -95,6 +99,34 @@ async function validateLiveSocketIdentity(userId, householdId, tokenVersion) {
 }
 
 /**
+ * Builds a strict Socket.IO CORS origin validator matching Express API policy:
+ * - Requests without an `Origin` header (native Flutter mobile / non-browser clients) are allowed.
+ * - Browser requests with an `Origin` header must match an explicit entry in `config.corsOrigins`.
+ * - In production, an empty `corsOrigins` list NEVER falls back to permissive reflection (`origin: true`);
+ *   it rejects all browser cross-origin requests while continuing to allow native mobile clients.
+ * - In non-production (`development`/`test`), an empty allowlist permits local tooling origins.
+ *
+ * @param {ReturnType<import('../config/env.js').loadEnvConfig>} config
+ */
+export function createSocketCorsOriginValidator(config) {
+  const allowedOrigins = Array.isArray(config?.corsOrigins) ? config.corsOrigins : [];
+  const isProduction = Boolean(config?.isProduction);
+
+  return function validateSocketCorsOrigin(origin, callback) {
+    if (!origin) {
+      return callback(null, true);
+    }
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    if (!isProduction && allowedOrigins.length === 0) {
+      return callback(null, true);
+    }
+    return callback(new Error(`Origin not allowed by Socket.IO CORS policy: ${origin}`), false);
+  };
+}
+
+/**
  * Initializes the JWT-authenticated Socket.IO server with strict household & member room isolation.
  * Rooms are derived EXCLUSIVELY from server-verified JWT + live MongoDB membership records;
  * client-supplied household room IDs are NEVER trusted.
@@ -106,7 +138,7 @@ async function validateLiveSocketIdentity(userId, householdId, tokenVersion) {
 export function initSocketServer(httpServer, config, log) {
   const io = new Server(httpServer, {
     cors: {
-      origin: config.corsOrigins.length > 0 ? config.corsOrigins : true,
+      origin: createSocketCorsOriginValidator(config),
       credentials: true,
       methods: ['GET', 'POST']
     },
@@ -129,7 +161,12 @@ export function initSocketServer(httpServer, config, log) {
       }
 
       const claims = verifyAccessToken(token, config.jwt);
-      const verified = await validateLiveSocketIdentity(claims.sub, claims.hid, claims.tv ?? 0);
+      const verified = await validateLiveSocketIdentity(
+        claims.sub,
+        claims.hid,
+        claims.tv ?? 0,
+        claims.jti || null
+      );
       if (!verified.ok) {
         return next(new Error(verified.code));
       }
@@ -139,6 +176,7 @@ export function initSocketServer(httpServer, config, log) {
       socket.data.membershipId = verified.membershipId;
       socket.data.role = verified.role;
       socket.data.tokenVersion = verified.tokenVersion;
+      socket.data.accessTokenJti = claims.jti || null;
       socket.data.connectedAt = new Date().toISOString();
       socket.data.reconnected = Boolean(socket.handshake.auth?.lastSeenAt || socket.handshake.auth?.reconnected);
       return next();
@@ -212,7 +250,8 @@ export function initSocketServer(httpServer, config, log) {
       const verified = await validateLiveSocketIdentity(
         socket.data.userId,
         socket.data.householdId,
-        socket.data.tokenVersion
+        socket.data.tokenVersion,
+        socket.data.accessTokenJti
       );
       if (!verified.ok) {
         socket.emit(
@@ -255,7 +294,8 @@ export function initSocketServer(httpServer, config, log) {
         const verified = await validateLiveSocketIdentity(
           socket.data.userId,
           socket.data.householdId,
-          socket.data.tokenVersion
+          socket.data.tokenVersion,
+          socket.data.accessTokenJti
         );
 
         if (!verified.ok) {
@@ -355,19 +395,29 @@ export function emitUserEvent(userId, householdId, eventName, data, options = {}
 }
 
 /**
- * Immediately evicts all live sockets belonging to a deactivated or password-reset user
+ * Immediately evicts live sockets belonging to a deactivated, logged-out, or password-reset user
  * so they stop receiving household broadcasts the instant their access is revoked.
  */
-export async function disconnectUserSockets(userId, householdId, reason = 'SESSION_REVOKED') {
+export async function disconnectUserSockets(
+  userId,
+  householdId,
+  reason = 'SESSION_REVOKED',
+  { onlyJti = null } = {}
+) {
   if (!ioInstance) return 0;
   const userRoom = getUserRoom(userId);
   const sockets = await ioInstance.in(userRoom).fetchSockets();
+  let disconnectedCount = 0;
   for (const sock of sockets) {
-    if (householdId) {
+    if (onlyJti && sock.data?.accessTokenJti !== onlyJti) {
+      continue;
+    }
+    const targetHouseholdId = householdId || sock.data?.householdId || null;
+    if (targetHouseholdId) {
       sock.emit(
         SOCKET_EVENTS.SESSION_REVOKED,
         buildSocketPayload({
-          householdId,
+          householdId: targetHouseholdId,
           type: SOCKET_EVENTS.SESSION_REVOKED,
           actorUserId: userId,
           data: { reason }
@@ -375,8 +425,9 @@ export async function disconnectUserSockets(userId, householdId, reason = 'SESSI
       );
     }
     sock.disconnect(true);
+    disconnectedCount += 1;
   }
-  return sockets.length;
+  return disconnectedCount;
 }
 
 /**
