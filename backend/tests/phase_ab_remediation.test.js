@@ -1006,4 +1006,103 @@ describe('Phase A & Phase B SQA Remediation Verification Suite', () => {
     assert.equal('passwordHash' in payload.data, false);
     assert.equal('inviteCode' in payload.data, false);
   });
+
+  it('Admin Settings Database Status: GET /api/v1/household/database-status reports live MongoDB status & record counts for Admin only', async () => {
+    const app = createApp(testConfig);
+    const householdId = new mongoose.Types.ObjectId();
+    const adminUserId = new mongoose.Types.ObjectId();
+    const memberUserId = new mongoose.Types.ObjectId();
+    const adminMemId = new mongoose.Types.ObjectId();
+    const memberMemId = new mongoose.Types.ObjectId();
+
+    store.households.push({ _id: householdId, name: 'Status Flat', currencyCode: 'BDT', currencySymbol: '৳' });
+    store.users.push(
+      {
+        _id: adminUserId,
+        fullName: 'Admin One',
+        email: 'admin@status.test',
+        isGlobalActive: true,
+        status: USER_STATUSES.ACTIVE,
+        mustChangePassword: false,
+        tokenVersion: 0,
+        activeHouseholdId: householdId
+      },
+      {
+        _id: memberUserId,
+        fullName: 'Member One',
+        email: 'member@status.test',
+        isGlobalActive: true,
+        status: USER_STATUSES.ACTIVE,
+        mustChangePassword: false,
+        tokenVersion: 0,
+        activeHouseholdId: householdId
+      }
+    );
+    store.memberships.push(
+      {
+        _id: adminMemId,
+        householdId,
+        userId: adminUserId,
+        displayName: 'Admin One',
+        role: ROLES.ADMIN,
+        isActive: true,
+        joiningDate: '2026-01-01',
+        deactivatedDate: ''
+      },
+      {
+        _id: memberMemId,
+        householdId,
+        userId: memberUserId,
+        displayName: 'Member One',
+        role: ROLES.MEMBER,
+        isActive: true,
+        joiningDate: '2026-01-01',
+        deactivatedDate: ''
+      }
+    );
+    store.transactions.push({
+      _id: new mongoose.Types.ObjectId(),
+      householdId,
+      type: TRANSACTION_TYPES.DEPOSIT,
+      status: TRANSACTION_STATUSES.ACTIVE,
+      amountPaisa: 100000
+    });
+
+    const adminToken = signAccessToken(
+      { userId: adminUserId, householdId, membershipId: adminMemId, role: ROLES.ADMIN, tokenVersion: 0 },
+      testConfig.jwt
+    );
+    const memberToken = signAccessToken(
+      { userId: memberUserId, householdId, membershipId: memberMemId, role: ROLES.MEMBER, tokenVersion: 0 },
+      testConfig.jwt
+    );
+
+    // Non-admin member is blocked (403)
+    const memberRes = await request(app)
+      .get('/api/v1/household/database-status')
+      .set('Authorization', `Bearer ${memberToken}`);
+    assert.equal(memberRes.status, 403);
+
+    // Admin sees Database is Live when mongoose readyState === 1
+    const originalReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+    Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true });
+    try {
+      const adminRes = await request(app)
+        .get('/api/v1/household/database-status')
+        .set('Authorization', `Bearer ${adminToken}`);
+      assert.equal(adminRes.status, 200);
+      assert.equal(adminRes.body.data.isLive, true);
+      assert.equal(adminRes.body.data.statusLabel, 'Database is Live');
+      assert.equal(adminRes.body.data.engine, 'MongoDB');
+      assert.equal(adminRes.body.data.collections.members, 2);
+      assert.equal(adminRes.body.data.collections.transactions, 1);
+    } finally {
+      if (originalReadyState) {
+        Object.defineProperty(mongoose.connection, 'readyState', originalReadyState);
+      } else {
+        delete mongoose.connection.readyState;
+      }
+    }
+  });
 });
+

@@ -1,13 +1,16 @@
 import bcrypt from 'bcryptjs';
-import { runInTransaction } from '../config/database.js';
+import mongoose from 'mongoose';
+import { getDatabaseStatus, runInTransaction } from '../config/database.js';
 import {
   AUDIT_ACTIONS,
+  ApprovalRequest,
   AuditLog,
   Household,
   Membership,
   NOTIFICATION_TYPES,
   Notification,
   ROLES,
+  Transaction,
   USER_STATUSES,
   User,
   generateInviteCode
@@ -755,3 +758,65 @@ export async function listHouseholdAuditLogs(householdId, { page = 1, limit = 25
 
   return { items, page, limit, total };
 }
+
+async function safeCountDocuments(Model, filter) {
+  if (typeof Model.countDocuments === 'function') {
+    return Model.countDocuments(filter);
+  }
+  const rows = await Model.find(filter).lean();
+  return Array.isArray(rows) ? rows.length : 0;
+}
+
+/**
+ * Admin-only: verifies live MongoDB connectivity (real admin ping when native driver is connected)
+ * and returns household-scoped stored record counts without exposing any secrets or cluster URIs.
+ */
+export async function getHouseholdDatabaseStatus(authContext) {
+  const dbStatus = getDatabaseStatus();
+  let pingOk = dbStatus.isConnected;
+  let latencyMs = null;
+
+  if (dbStatus.isConnected && mongoose.connection.db && typeof mongoose.connection.db.admin === 'function') {
+    const startedAt = Date.now();
+    try {
+      await mongoose.connection.db.admin().ping();
+      latencyMs = Date.now() - startedAt;
+      pingOk = true;
+    } catch {
+      pingOk = false;
+    }
+  }
+
+  const filter = { householdId: authContext.householdId };
+  let members = 0;
+  let transactions = 0;
+  let approvalRequests = 0;
+  let auditLogs = 0;
+
+  if (pingOk) {
+    [members, transactions, approvalRequests, auditLogs] = await Promise.all([
+      safeCountDocuments(Membership, filter),
+      safeCountDocuments(Transaction, filter),
+      safeCountDocuments(ApprovalRequest, filter),
+      safeCountDocuments(AuditLog, filter)
+    ]);
+  }
+
+  const isLive = Boolean(dbStatus.isConnected && pingOk);
+  return {
+    isLive,
+    statusLabel: isLive ? 'Database is Live' : 'Database Disconnected',
+    engine: 'MongoDB',
+    state: isLive ? 'connected' : dbStatus.state,
+    readyState: dbStatus.readyState,
+    latencyMs,
+    collections: {
+      members,
+      transactions,
+      approvalRequests,
+      auditLogs
+    },
+    checkedAt: new Date().toISOString()
+  };
+}
+

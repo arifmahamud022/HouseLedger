@@ -258,6 +258,12 @@ class HouseLedgerRepository {
         parser: (data) => HouseholdInfo.fromJson(Map<String, dynamic>.from(data as Map<dynamic, dynamic>)),
       );
 
+  Future<DatabaseStatusModel> fetchDatabaseStatus() => _api.get(
+        ApiEndpoints.householdDatabaseStatus,
+        parser: (data) =>
+            DatabaseStatusModel.fromJson(Map<String, dynamic>.from(data as Map<dynamic, dynamic>)),
+      );
+
   Future<HouseholdInfo> updateHouseholdSettings({
     required String name,
     String address = '',

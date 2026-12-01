@@ -28,6 +28,52 @@ class HouseholdInfo {
       );
 }
 
+class DatabaseStatusModel {
+  const DatabaseStatusModel({
+    required this.isLive,
+    required this.statusLabel,
+    this.engine = 'MongoDB',
+    this.state = 'disconnected',
+    this.latencyMs,
+    this.membersCount = 0,
+    this.transactionsCount = 0,
+    this.approvalRequestsCount = 0,
+    this.auditLogsCount = 0,
+    this.checkedAt = '',
+  });
+
+  final bool isLive;
+  final String statusLabel;
+  final String engine;
+  final String state;
+  final int? latencyMs;
+  final int membersCount;
+  final int transactionsCount;
+  final int approvalRequestsCount;
+  final int auditLogsCount;
+  final String checkedAt;
+
+  factory DatabaseStatusModel.fromJson(Map<String, dynamic> json) {
+    final collections = json['collections'] is Map<dynamic, dynamic>
+        ? Map<String, dynamic>.from(json['collections'] as Map<dynamic, dynamic>)
+        : const <String, dynamic>{};
+    final live = json['isLive'] == true;
+    return DatabaseStatusModel(
+      isLive: live,
+      statusLabel: (json['statusLabel'] ?? (live ? 'Database is Live' : 'Database Disconnected'))
+          .toString(),
+      engine: (json['engine'] ?? 'MongoDB').toString(),
+      state: (json['state'] ?? (live ? 'connected' : 'disconnected')).toString(),
+      latencyMs: (json['latencyMs'] as num?)?.toInt(),
+      membersCount: (collections['members'] as num?)?.toInt() ?? 0,
+      transactionsCount: (collections['transactions'] as num?)?.toInt() ?? 0,
+      approvalRequestsCount: (collections['approvalRequests'] as num?)?.toInt() ?? 0,
+      auditLogsCount: (collections['auditLogs'] as num?)?.toInt() ?? 0,
+      checkedAt: (json['checkedAt'] ?? '').toString(),
+    );
+  }
+}
+
 class MemberModel {
   const MemberModel({
     required this.id,

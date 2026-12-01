@@ -8,6 +8,9 @@ on:
       - 'mobile/**'
       - '.github/workflows/build-flutter-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-android-apk:
     name: Build Release APK (Flutter)
@@ -33,9 +36,18 @@ jobs:
         working-directory: mobile
         run: |
           flutter create --platforms=android --org com.houseledger --project-name mobile /tmp/fl_scaffold
+          # Detect whether the active Flutter stable SDK uses AGP 9+ built-in Kotlin (no standalone kotlin-android plugin)
+          USES_BUILTIN_KOTLIN="false"
+          if [ -f /tmp/fl_scaffold/android/app/build.gradle.kts ] && ! grep -q 'kotlin-android' /tmp/fl_scaffold/android/app/build.gradle.kts; then
+            USES_BUILTIN_KOTLIN="true"
+          fi
           # Preserve committed app/build.gradle.kts (release signing, ProGuard, jvmToolchain(17)) and proguard-rules.pro
           rm -f /tmp/fl_scaffold/android/app/build.gradle /tmp/fl_scaffold/android/app/build.gradle.kts /tmp/fl_scaffold/android/app/proguard-rules.pro
           cp -rn /tmp/fl_scaffold/android/. ./android/
+          if [ "$USES_BUILTIN_KOTLIN" = "true" ]; then
+            echo "AGP 9+ built-in Kotlin detected; removing legacy kotlin-android plugin line for build compatibility."
+            sed -i '/id("kotlin-android")/d' android/app/build.gradle.kts
+          fi
           rm -rf /tmp/fl_scaffold
 
       - name: Verify committed Android release build configuration is intact
@@ -95,9 +107,26 @@ jobs:
         working-directory: mobile
         run: rm -f android/upload-keystore.jks android/key.properties
 
-      - name: Upload downloadable Android APK artifact
+      - name: Upload downloadable Android APK artifact (GitHub Actions)
         uses: actions/upload-artifact@v4
         with:
           name: HouseLedger-Android-APK
           path: mobile/build/app/outputs/flutter-apk/HouseLedger-v1.0.0.apk
           retention-days: 30
+
+      - name: Publish direct-download APK to GitHub Releases (latest-apk)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH="mobile/build/app/outputs/flutter-apk/HouseLedger-v1.0.0.apk"
+          TAG="latest-apk"
+          NOTES="Latest HouseLedger Android APK built from commit ${GITHUB_SHA::7}. Download HouseLedger-v1.0.0.apk directly on your Android phone and install."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+            gh release edit "$TAG" --title "HouseLedger Android APK (Latest)" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "HouseLedger Android APK (Latest)" \
+              --notes "$NOTES" \
+              --latest
+          fi

@@ -19,6 +19,7 @@ class ApiEndpoints {
   // Profile & Household Settings
   static const String profile = '/profile';
   static const String householdSettings = '/household/settings';
+  static const String householdDatabaseStatus = '/household/database-status';
   static const String regenerateInviteCode = '/household/invite-code/regenerate';
   static const String auditLogs = '/household/audit-logs';
 

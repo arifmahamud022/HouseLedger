@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createMemberController,
   deactivateMemberController,
+  getDatabaseStatusController,
   getHouseholdSettingsController,
   getMemberController,
   getProfileController,
@@ -82,6 +83,7 @@ export function createHouseholdRoutes(rateLimiters) {
   router.use(authenticate, requireHouseholdContext);
 
   router.get('/settings', getHouseholdSettingsController);
+  router.get('/database-status', requireAdmin, getDatabaseStatusController);
   router.patch(
     '/settings',
     requireAdmin,

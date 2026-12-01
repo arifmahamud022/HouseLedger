@@ -26,10 +26,13 @@ class _HouseholdSettingsScreenState extends ConsumerState<HouseholdSettingsScree
   final _notesCtrl = TextEditingController();
 
   HouseholdInfo? _info;
+  DatabaseStatusModel? _dbStatus;
   bool _loading = true;
+  bool _checkingDb = false;
   bool _saving = false;
   bool _regenerating = false;
   String? _loadError;
+  String? _dbError;
   String? _actionError;
 
   @override
@@ -50,12 +53,23 @@ class _HouseholdSettingsScreenState extends ConsumerState<HouseholdSettingsScree
     setState(() {
       _loading = true;
       _loadError = null;
+      _dbError = null;
     });
     try {
-      final info = await ref.read(repositoryProvider).fetchHouseholdSettings();
+      final repo = ref.read(repositoryProvider);
+      final info = await repo.fetchHouseholdSettings();
+      DatabaseStatusModel? dbStatus;
+      String? dbError;
+      try {
+        dbStatus = await repo.fetchDatabaseStatus();
+      } catch (e) {
+        dbError = e.toString();
+      }
       if (mounted) {
         setState(() {
           _info = info;
+          _dbStatus = dbStatus;
+          _dbError = dbError;
           _nameCtrl.text = info.name;
           _addressCtrl.text = info.address;
           _notesCtrl.text = info.notes;
@@ -67,6 +81,31 @@ class _HouseholdSettingsScreenState extends ConsumerState<HouseholdSettingsScree
         setState(() {
           _loadError = e.toString();
           _loading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _refreshDatabaseStatus() async {
+    if (_checkingDb) return;
+    setState(() {
+      _checkingDb = true;
+      _dbError = null;
+    });
+    try {
+      final status = await ref.read(repositoryProvider).fetchDatabaseStatus();
+      if (mounted) {
+        setState(() {
+          _dbStatus = status;
+          _checkingDb = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _dbStatus = null;
+          _dbError = e.toString();
+          _checkingDb = false;
         });
       }
     }
@@ -208,6 +247,13 @@ class _HouseholdSettingsScreenState extends ConsumerState<HouseholdSettingsScree
                               ),
                               const SizedBox(height: AppSpacing.md),
                             ],
+                            _DatabaseLiveStatusCard(
+                              status: _dbStatus,
+                              checking: _checkingDb,
+                              error: _dbError,
+                              onRefresh: _refreshDatabaseStatus,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
                             AppSurfaceCard(
                               padding: const EdgeInsets.all(AppSpacing.md),
                               child: Column(
@@ -349,3 +395,152 @@ class _HouseholdSettingsScreenState extends ConsumerState<HouseholdSettingsScree
     );
   }
 }
+
+class _DatabaseLiveStatusCard extends StatelessWidget {
+  const _DatabaseLiveStatusCard({
+    required this.status,
+    required this.checking,
+    required this.error,
+    required this.onRefresh,
+  });
+
+  final DatabaseStatusModel? status;
+  final bool checking;
+  final String? error;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
+    final isLive = status?.isLive == true && error == null;
+    final statusLabel = isLive
+        ? (status!.statusLabel.isNotEmpty ? status!.statusLabel : 'Database is Live')
+        : 'Database Offline';
+    final pillBg = isLive ? semantic.positiveTint : semantic.negativeTint;
+    final pillFg = isLive ? semantic.positiveText : semantic.negativeText;
+
+    return AppSurfaceCard(
+      key: const Key('admin_database_status_card'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: pillBg,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Icon(
+                  isLive ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+                  color: pillFg,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'MongoDB Cloud Storage',
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isLive
+                          ? (status!.latencyMs != null
+                              ? 'Connected & saving records live (${status!.latencyMs} ms ping)'
+                              : 'Connected & saving household records live')
+                          : (error ?? 'Unable to verify database connection'),
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: const Key('admin_database_status_refresh_button'),
+                tooltip: 'Check database connection',
+                onPressed: checking ? null : onRefresh,
+                icon: checking
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: pillFg,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              StatusPill(
+                key: const Key('admin_database_status_pill'),
+                label: statusLabel,
+                backgroundColor: pillBg,
+                foregroundColor: pillFg,
+              ),
+            ],
+          ),
+          if (isLive && status != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            const Divider(),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                _DbCountChip(label: 'Members', count: status!.membersCount),
+                _DbCountChip(label: 'Transactions', count: status!.transactionsCount),
+                _DbCountChip(label: 'Approvals', count: status!.approvalRequestsCount),
+                _DbCountChip(label: 'Audit Logs', count: status!.auditLogsCount),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DbCountChip extends StatelessWidget {
+  const _DbCountChip({required this.label, required this.count});
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final semantic = context.semanticColors;
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: semantic.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Text(
+        '$label: $count',
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurface,
+        ),
+      ),
+    );
+  }
+}
+

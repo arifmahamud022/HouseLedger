@@ -225,6 +225,20 @@ class _FakePhase147Repository extends HouseLedgerRepository {
   Future<HouseholdInfo> fetchHouseholdSettings() async => household;
 
   @override
+  Future<DatabaseStatusModel> fetchDatabaseStatus() async => DatabaseStatusModel(
+        isLive: true,
+        statusLabel: 'Database is Live',
+        engine: 'MongoDB',
+        state: 'connected',
+        latencyMs: 24,
+        membersCount: members.length,
+        transactionsCount: memberTransactions.length,
+        approvalRequestsCount: 2,
+        auditLogsCount: auditLogs.length,
+        checkedAt: '2026-03-20T10:00:00.000Z',
+      );
+
+  @override
   Future<HouseholdInfo> updateHouseholdSettings({
     required String name,
     String address = '',
@@ -854,8 +868,14 @@ void main() {
         repo: repo,
       );
 
+      expect(find.text('Database is Live'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('household_regenerate_code_button')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       expect(find.text('HL-12345'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('household_regenerate_code_button')));
       await tester.tap(find.byKey(const Key('household_regenerate_code_button')));
       await tester.pumpAndSettle();
 

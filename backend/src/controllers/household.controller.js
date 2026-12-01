@@ -1,6 +1,7 @@
 import { getAuthenticatedProfile } from '../services/auth.service.js';
 import {
   createHouseholdMember,
+  getHouseholdDatabaseStatus,
   getHouseholdMemberById,
   getHouseholdSettings,
   listHouseholdAuditLogs,
@@ -103,3 +104,9 @@ export const listAuditLogsController = asyncHandler(async (req, res) => {
   const result = await listHouseholdAuditLogs(req.auth.householdId, req.query);
   return sendPaginated(res, result.items, result, 'Audit logs retrieved');
 });
+
+export const getDatabaseStatusController = asyncHandler(async (req, res) => {
+  const status = await getHouseholdDatabaseStatus(req.auth);
+  return sendSuccess(res, status, status.statusLabel);
+});
+
