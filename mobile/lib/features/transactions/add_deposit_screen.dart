@@ -328,32 +328,35 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
                         children: [
                           Text('Deposit Details', style: theme.textTheme.titleMedium),
                           const SizedBox(height: AppSpacing.md),
-                          DropdownButtonFormField<String>(
-                            key: const Key('add_deposit_member_dropdown'),
-                            value: selectedMember.id,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Member (Deposit Recipient)',
-                              prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                          KeyedSubtree(
+                            key: ValueKey<String>(selectedMember.id),
+                            child: DropdownButtonFormField<String>(
+                              key: const Key('add_deposit_member_dropdown'),
+                              initialValue: selectedMember.id,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Member (Deposit Recipient)',
+                                prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                              ),
+                              items: members.map((m) {
+                                final group = _findActiveGroupForMember(m, activeGroups);
+                                final statusTag = m.isActive ? '' : ' (Inactive)';
+                                final groupTag = group != null ? ' · Combined: ${group.name}' : '';
+                                return DropdownMenuItem<String>(
+                                  value: m.id,
+                                  child: Text(
+                                    '${m.displayName}$statusTag$groupTag',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                );
+                              }).toList(growable: false),
+                              onChanged: _submitting
+                                  ? null
+                                  : (v) {
+                                      setState(() => _selectedMemberId = v);
+                                      _onDraftEdited();
+                                    },
                             ),
-                            items: members.map((m) {
-                              final group = _findActiveGroupForMember(m, activeGroups);
-                              final statusTag = m.isActive ? '' : ' (Inactive)';
-                              final groupTag = group != null ? ' · Combined: ${group.name}' : '';
-                              return DropdownMenuItem<String>(
-                                value: m.id,
-                                child: Text(
-                                  '${m.displayName}$statusTag$groupTag',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              );
-                            }).toList(growable: false),
-                            onChanged: _submitting
-                                ? null
-                                : (v) {
-                                    setState(() => _selectedMemberId = v);
-                                    _onDraftEdited();
-                                  },
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           AppAmountField(

@@ -316,30 +316,33 @@ class _EditTransactionRequestScreenState extends ConsumerState<EditTransactionRe
                       ),
                       if (!tx.isDeposit && eligiblePaidByMembers.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
-                        DropdownButtonFormField<String>(
-                          key: const Key('edit_request_paid_by_dropdown'),
-                          value: paidByValue,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Paid By (Receives Payer Credit)',
-                            prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
-                          ),
-                          items: eligiblePaidByMembers
-                              .map(
-                                (m) => DropdownMenuItem<String>(
-                                  value: m.id,
-                                  child: Text(
-                                    m.isActive ? m.displayName : '${m.displayName} (Inactive)',
+                        KeyedSubtree(
+                          key: ValueKey<String?>(paidByValue),
+                          child: DropdownButtonFormField<String>(
+                            key: const Key('edit_request_paid_by_dropdown'),
+                            initialValue: paidByValue,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Paid By (Receives Payer Credit)',
+                              prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                            ),
+                            items: eligiblePaidByMembers
+                                .map(
+                                  (m) => DropdownMenuItem<String>(
+                                    value: m.id,
+                                    child: Text(
+                                      m.isActive ? m.displayName : '${m.displayName} (Inactive)',
+                                    ),
                                   ),
-                                ),
-                              )
-                              .toList(growable: false),
-                          onChanged: _submitting
-                              ? null
-                              : (val) => setState(() {
-                                    _paidByMemberId = val;
-                                    _submitError = null;
-                                  }),
+                                )
+                                .toList(growable: false),
+                            onChanged: _submitting
+                                ? null
+                                : (val) => setState(() {
+                                      _paidByMemberId = val;
+                                      _submitError = null;
+                                    }),
+                          ),
                         ),
                       ] else if (tx.isDeposit) ...[
                         const SizedBox(height: AppSpacing.sm),

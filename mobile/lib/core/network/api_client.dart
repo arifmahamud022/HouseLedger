@@ -77,7 +77,7 @@ class PaginatedResult<T> {
 class ApiClient {
   ApiClient({
     required TokenStorage tokenStorage,
-    VoidCallback? onSessionExpired,
+    void Function()? onSessionExpired,
     void Function(String newAccessToken)? onTokenRefreshed,
     void Function(String code, String message)? onSessionRevoked,
     Dio? dio,
@@ -470,5 +470,3 @@ class ApiClient {
     );
   }
 }
-
-typedef VoidCallback = void Function();

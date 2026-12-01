@@ -829,18 +829,21 @@ class _AddEditMemberScreenState extends ConsumerState<AddEditMemberScreen> {
                               enabled: !_isSaving,
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            DropdownButtonFormField<String>(
-                              value: _role,
-                              decoration: const InputDecoration(
-                                labelText: 'Role',
-                                prefixIcon: Icon(Icons.badge_outlined, size: 20),
+                            KeyedSubtree(
+                              key: ValueKey<String>(_role),
+                              child: DropdownButtonFormField<String>(
+                                initialValue: _role,
+                                decoration: const InputDecoration(
+                                  labelText: 'Role',
+                                  prefixIcon: Icon(Icons.badge_outlined, size: 20),
+                                ),
+                                items: const [
+                                  DropdownMenuItem<String>(value: 'MEMBER', child: Text('Member')),
+                                  DropdownMenuItem<String>(value: 'ADMIN', child: Text('Admin')),
+                                ],
+                                onChanged:
+                                    _isSaving ? null : (v) => setState(() => _role = v ?? 'MEMBER'),
                               ),
-                              items: const [
-                                DropdownMenuItem(value: 'MEMBER', child: Text('Member')),
-                                DropdownMenuItem(value: 'ADMIN', child: Text('Admin')),
-                              ],
-                              onChanged:
-                                  _isSaving ? null : (v) => setState(() => _role = v ?? 'MEMBER'),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             ListTile(

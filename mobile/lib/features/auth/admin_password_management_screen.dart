@@ -299,34 +299,37 @@ class _AdminResetMemberPasswordPanelState
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
-                    DropdownButtonFormField<String>(
-                      key: const Key('admin_reset_member_dropdown'),
-                      value: selectedMember.id,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Select Household Member',
-                        prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
-                      ),
-                      items: resettableMembers
-                          .map(
-                            (m) => DropdownMenuItem<String>(
-                              value: m.id,
-                              child: Text(
-                                '${m.displayName} (${m.email})',
-                                overflow: TextOverflow.ellipsis,
+                    KeyedSubtree(
+                      key: ValueKey<String>(selectedMember.id),
+                      child: DropdownButtonFormField<String>(
+                        key: const Key('admin_reset_member_dropdown'),
+                        initialValue: selectedMember.id,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Select Household Member',
+                          prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                        ),
+                        items: resettableMembers
+                            .map(
+                              (m) => DropdownMenuItem<String>(
+                                value: m.id,
+                                child: Text(
+                                  '${m.displayName} (${m.email})',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                            ),
-                          )
-                          .toList(growable: false),
-                      onChanged: _submitting
-                          ? null
-                          : (value) {
-                              setState(() {
-                                _selectedMemberId = value;
-                                _errorMessage = null;
-                                _successMessage = null;
-                              });
-                            },
+                            )
+                            .toList(growable: false),
+                        onChanged: _submitting
+                            ? null
+                            : (value) {
+                                setState(() {
+                                  _selectedMemberId = value;
+                                  _errorMessage = null;
+                                  _successMessage = null;
+                                });
+                              },
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Row(

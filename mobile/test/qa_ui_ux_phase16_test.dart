@@ -165,10 +165,10 @@ void main() {
 
     test('Responsive size class maps compact phone vs medium/expanded tablet navigation rail correctly',
         () {
-      expect(Responsive.sizeClassForWidth(360), WindowSizeClass.compact);
-      expect(Responsive.sizeClassForWidth(412), WindowSizeClass.compact);
-      expect(Responsive.sizeClassForWidth(680), WindowSizeClass.medium);
-      expect(Responsive.sizeClassForWidth(900), WindowSizeClass.expanded);
+      expect(Responsive.sizeClassForWidth(360), ScreenSizeClass.compact);
+      expect(Responsive.sizeClassForWidth(412), ScreenSizeClass.compact);
+      expect(Responsive.sizeClassForWidth(680), ScreenSizeClass.medium);
+      expect(Responsive.sizeClassForWidth(900), ScreenSizeClass.expanded);
     });
   });
 }

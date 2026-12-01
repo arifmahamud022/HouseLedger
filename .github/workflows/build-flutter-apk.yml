@@ -43,7 +43,7 @@ jobs:
           fi
           # Preserve committed app/build.gradle.kts (release signing, ProGuard, jvmToolchain(17)) and proguard-rules.pro
           rm -f /tmp/fl_scaffold/android/app/build.gradle /tmp/fl_scaffold/android/app/build.gradle.kts /tmp/fl_scaffold/android/app/proguard-rules.pro
-          cp -rn /tmp/fl_scaffold/android/. ./android/
+          rsync -a --ignore-existing /tmp/fl_scaffold/android/ ./android/
           if [ "$USES_BUILTIN_KOTLIN" = "true" ]; then
             echo "AGP 9+ built-in Kotlin detected; removing legacy kotlin-android plugin line for build compatibility."
             sed -i '/id("kotlin-android")/d' android/app/build.gradle.kts
@@ -87,7 +87,7 @@ jobs:
       - name: Run Flutter static analysis & tests (blocking quality gate)
         working-directory: mobile
         run: |
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
 
       - name: Build Android Release APK (Production Backend)

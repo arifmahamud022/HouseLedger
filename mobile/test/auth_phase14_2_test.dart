@@ -435,7 +435,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // PopScope blocks back navigation
-        final popScope = tester.widget<PopScope>(find.byType(PopScope));
+        final popScope = tester.widget<PopScope<dynamic>>(find.byType(PopScope<dynamic>).first);
         expect(popScope.canPop, isFalse);
 
         await tester.enterText(

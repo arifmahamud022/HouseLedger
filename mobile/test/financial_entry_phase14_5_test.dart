@@ -500,7 +500,7 @@ void main() {
       final repo = _FakeFinancialEntryRepository(
         members: [_memberA, _memberB, _memberC],
         groups: [_activeGroup],
-        errorToThrow: ApiException(message: 'Target member not found', statusCode: 404),
+        errorToThrow: const ApiException(message: 'Target member not found', statusCode: 404),
       );
 
       await _pumpEntryScreen(

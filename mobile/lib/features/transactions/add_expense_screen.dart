@@ -280,37 +280,40 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                             ),
                           ),
                           const SizedBox(height: AppSpacing.sm),
-                          DropdownButtonFormField<String>(
-                            key: const Key('add_expense_paid_by_dropdown'),
-                            value: _paidByMemberId,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Paid By (Receives Payer Credit)',
-                              prefixIcon: Icon(Icons.payments_outlined, size: 20),
+                          KeyedSubtree(
+                            key: ValueKey<String?>(_paidByMemberId),
+                            child: DropdownButtonFormField<String>(
+                              key: const Key('add_expense_paid_by_dropdown'),
+                              initialValue: _paidByMemberId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Paid By (Receives Payer Credit)',
+                                prefixIcon: Icon(Icons.payments_outlined, size: 20),
+                              ),
+                              items: selectablePayers.map((m) {
+                                final groupName = m.activeCombinedGroupId != null
+                                    ? groupNameById[m.activeCombinedGroupId]
+                                    : null;
+                                final suffix = m.id == auth.user?.membershipId
+                                    ? ' (You)'
+                                    : groupName != null
+                                        ? ' · $groupName'
+                                        : '';
+                                return DropdownMenuItem<String>(
+                                  value: m.id,
+                                  child: Text(
+                                    '${m.displayName}$suffix',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                );
+                              }).toList(growable: false),
+                              onChanged: _submitting
+                                  ? null
+                                  : (v) {
+                                      setState(() => _paidByMemberId = v);
+                                      _onDraftEdited();
+                                    },
                             ),
-                            items: selectablePayers.map((m) {
-                              final groupName = m.activeCombinedGroupId != null
-                                  ? groupNameById[m.activeCombinedGroupId]
-                                  : null;
-                              final suffix = m.id == auth.user?.membershipId
-                                  ? ' (You)'
-                                  : groupName != null
-                                      ? ' · $groupName'
-                                      : '';
-                              return DropdownMenuItem<String>(
-                                value: m.id,
-                                child: Text(
-                                  '${m.displayName}$suffix',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              );
-                            }).toList(growable: false),
-                            onChanged: _submitting
-                                ? null
-                                : (v) {
-                                    setState(() => _paidByMemberId = v);
-                                    _onDraftEdited();
-                                  },
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           AppTextField(
