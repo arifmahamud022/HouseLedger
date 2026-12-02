@@ -104,12 +104,9 @@ class _FakeAuthRepository extends AuthRepository {
 class _FakeLedgerRepository extends HouseLedgerRepository {
   _FakeLedgerRepository({
     required this.onFetchDashboard,
-    this.onFetchCombinedGroupDashboard,
   }) : super(ApiClient(tokenStorage: _InMemoryTokenStorage()));
 
   Future<HouseholdDashboardData> Function() onFetchDashboard;
-  Future<CombinedGroupDashboardData> Function(String groupId, String? yearMonth)?
-      onFetchCombinedGroupDashboard;
   int dashboardFetchCount = 0;
 
   @override
@@ -123,9 +120,6 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
     String groupId, {
     String? yearMonth,
   }) async {
-    if (onFetchCombinedGroupDashboard != null) {
-      return onFetchCombinedGroupDashboard!(groupId, yearMonth);
-    }
     return _sampleCombinedGroupDashboard();
   }
 }
@@ -257,7 +251,7 @@ Map<String, dynamic> _sampleDashboardBackendJson({
               ],
             },
           ]
-        : [],
+        : <Map<String, dynamic>>[],
     'displayBalances': includeCombinedGroup
         ? [
             {
@@ -356,7 +350,7 @@ Map<String, dynamic> _sampleDashboardBackendJson({
       'closingBalancePaisa': totalBalancePaisa,
       'depositCount': 2,
       'expenseCount': 3,
-      'memberStatements': [],
+      'memberStatements': <Map<String, dynamic>>[],
     },
     'monthlyTrends': [
       {'shortLabel': 'Sep', 'totalExpensesPaisa': 280000, 'totalDepositsPaisa': 500000},
@@ -379,7 +373,7 @@ Map<String, dynamic> _sampleDashboardBackendJson({
               'paidByName': 'Tariq Hasan',
               'createdByUserId': 'u-member',
               'createdByName': 'Nadia Rahman',
-              'shares': [],
+              'shares': <Map<String, dynamic>>[],
               'revisionCount': 0,
             },
             {
@@ -394,11 +388,11 @@ Map<String, dynamic> _sampleDashboardBackendJson({
               'targetMemberName': 'Farhan Admin',
               'createdByUserId': 'u-admin',
               'createdByName': 'Farhan Admin',
-              'shares': [],
+              'shares': <Map<String, dynamic>>[],
               'revisionCount': 0,
             },
           ]
-        : [],
+        : <Map<String, dynamic>>[],
   };
 }
 
@@ -442,7 +436,7 @@ CombinedGroupDashboardData _sampleCombinedGroupDashboard() {
       'monthlyDepositsPaisa': 500000,
       'monthlyExpenseSharePaisa': 200000,
       'closingBalancePaisa': 600000,
-      'memberStatements': [],
+      'memberStatements': <Map<String, dynamic>>[],
     },
     'transactions': [
       {
@@ -457,7 +451,7 @@ CombinedGroupDashboardData _sampleCombinedGroupDashboard() {
         'paidByName': 'Tariq Hasan',
         'createdByUserId': 'u-member',
         'createdByName': 'Nadia Rahman',
-        'shares': [],
+        'shares': <Map<String, dynamic>>[],
         'revisionCount': 0,
         'groupImpact': {'signedImpactPaisa': -200000},
       },

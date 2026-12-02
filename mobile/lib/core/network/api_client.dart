@@ -142,7 +142,7 @@ class ApiClient {
 
   void _notifySessionRevoked(String code, String message) {
     if (_onSessionRevoked != null) {
-      _onSessionRevoked!(code, message);
+      _onSessionRevoked(code, message);
     } else {
       _onSessionExpired?.call();
     }

@@ -379,27 +379,27 @@ void main() {
       (tester) async {
         final storage = _InMemoryTokenStorage();
         final socket = _FakeSocketService();
-        final authRepo = _FakeAuthRepository()
-          ..onLogin = (email, password) async => const AuthLoginResult(
+        final authRepo = _FakeAuthRepository();
+        authRepo.onLogin = (email, password) async => const AuthLoginResult(
+              mustChangePassword: true,
+              passwordChangeToken: 'restricted-pwd-token',
+              user: AuthUserProfile(
+                id: 'user-member',
+                fullName: 'Nadia Rahman',
+                email: 'nadia@household.com',
+                phone: '',
+                avatarColorIndex: 1,
                 mustChangePassword: true,
-                passwordChangeToken: 'restricted-pwd-token',
-                user: AuthUserProfile(
-                  id: 'user-member',
-                  fullName: 'Nadia Rahman',
-                  email: 'nadia@household.com',
-                  phone: '',
-                  avatarColorIndex: 1,
-                  mustChangePassword: true,
-                  household: _sampleHousehold,
-                  membershipId: 'mem-nadia',
-                  role: 'MEMBER',
-                ),
-              )
-          ..onChangePassword = (current, next, confirm) async => const PasswordChangeResult(
-                accessToken: 'fresh-access-token',
-                refreshToken: 'fresh-refresh-token',
-                user: _sampleMemberUser,
-              );
+                household: _sampleHousehold,
+                membershipId: 'mem-nadia',
+                role: 'MEMBER',
+              ),
+            );
+        authRepo.onChangePassword = (current, next, confirm) async => const PasswordChangeResult(
+              accessToken: 'fresh-access-token',
+              refreshToken: 'fresh-refresh-token',
+              user: _sampleMemberUser,
+            );
 
         final container = ProviderContainer(
           overrides: [
@@ -469,22 +469,22 @@ void main() {
       final storage = _InMemoryTokenStorage();
       await storage.saveTokens(accessToken: 'old-access', refreshToken: 'old-refresh');
       final socket = _FakeSocketService();
-      final authRepo = _FakeAuthRepository()
-        ..onFetchMe = () async => _sampleMemberUser
-        ..onChangePassword = (current, next, confirm) async {
-          if (current != 'CurrentPass1') {
-            throw const ApiException(
-              message: 'Current password is incorrect',
-              statusCode: 400,
-              code: 'VALIDATION_ERROR',
-            );
-          }
-          return const PasswordChangeResult(
-            accessToken: 'rotated-access-99',
-            refreshToken: 'rotated-refresh-99',
-            user: _sampleMemberUser,
+      final authRepo = _FakeAuthRepository();
+      authRepo.onFetchMe = () async => _sampleMemberUser;
+      authRepo.onChangePassword = (current, next, confirm) async {
+        if (current != 'CurrentPass1') {
+          throw const ApiException(
+            message: 'Current password is incorrect',
+            statusCode: 400,
+            code: 'VALIDATION_ERROR',
           );
-        };
+        }
+        return const PasswordChangeResult(
+          accessToken: 'rotated-access-99',
+          refreshToken: 'rotated-refresh-99',
+          user: _sampleMemberUser,
+        );
+      };
 
       final container = ProviderContainer(
         overrides: [

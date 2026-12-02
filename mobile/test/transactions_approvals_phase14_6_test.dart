@@ -97,7 +97,6 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
     required this.transactions,
     required this.approvals,
     this.editCompleter,
-    this.decideCompleter,
   }) : super(ApiClient(tokenStorage: _InMemoryTokenStorage()));
 
   final List<MemberModel> members;
@@ -106,7 +105,6 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
   List<ApprovalRequestModel> approvals;
 
   Completer<void>? editCompleter;
-  Completer<void>? decideCompleter;
 
   int fetchTransactionsCalls = 0;
   Map<String, dynamic>? lastFetchTransactionsQuery;
@@ -282,6 +280,7 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
     required String transactionId,
     required String reason,
     required Map<String, dynamic> proposedChanges,
+    String? idempotencyKey,
   }) async {
     submitEditCalls += 1;
     lastEditPayload = {
@@ -298,6 +297,7 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
   Future<void> submitDeleteRequest({
     required String transactionId,
     required String reason,
+    String? idempotencyKey,
   }) async {
     submitDeleteCalls += 1;
     lastDeletePayload = {
@@ -307,12 +307,13 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
   }
 
   @override
-  Future<void> approveRequest(String requestId, {String decisionNote = ''}) async {
+  Future<void> approveRequest(
+    String requestId, {
+    String decisionNote = '',
+    String? idempotencyKey,
+  }) async {
     approveCalls += 1;
     lastDecisionNote = decisionNote;
-    if (decideCompleter != null) {
-      await decideCompleter!.future;
-    }
     approvals = approvals.map((r) {
       if (r.id != requestId) return r;
       return ApprovalRequestModel(
@@ -338,12 +339,13 @@ class _FakeLedgerRepository extends HouseLedgerRepository {
   }
 
   @override
-  Future<void> rejectRequest(String requestId, {String decisionNote = ''}) async {
+  Future<void> rejectRequest(
+    String requestId, {
+    String decisionNote = '',
+    String? idempotencyKey,
+  }) async {
     rejectCalls += 1;
     lastDecisionNote = decisionNote;
-    if (decideCompleter != null) {
-      await decideCompleter!.future;
-    }
     approvals = approvals.map((r) {
       if (r.id != requestId) return r;
       return ApprovalRequestModel(

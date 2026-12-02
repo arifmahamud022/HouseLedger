@@ -818,7 +818,13 @@ class _AddEditMemberScreenState extends ConsumerState<AddEditMemberScreen> {
                                 validator: (v) => PasswordPolicy.validateNewPassword(v),
                               ),
                               const SizedBox(height: AppSpacing.xs),
-                              PasswordPolicyChecklist(password: _passwordCtrl.text),
+                              PasswordPolicyChecklist(
+                                evaluation: PasswordPolicy.evaluate(
+                                  newPassword: _passwordCtrl.text,
+                                ),
+                                showDiffersFromCurrent: false,
+                                showMatchesConfirmation: false,
+                              ),
                               const SizedBox(height: AppSpacing.sm),
                             ],
                             AppTextField(

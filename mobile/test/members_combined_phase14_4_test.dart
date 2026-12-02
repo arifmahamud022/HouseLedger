@@ -353,7 +353,7 @@ void main() {
           'totalDepositsPaisa': 1200000,
           'totalExpenseSharePaisa': 400000,
           'currentBalancePaisa': 800000,
-          'members': [],
+          'members': <Map<String, dynamic>>[],
         },
         'relevantActivity': {
           'depositCount': 3,
