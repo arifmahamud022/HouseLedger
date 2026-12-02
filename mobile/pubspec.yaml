@@ -27,3 +27,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: google_fonts/inter.ttf
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: google_fonts/plus_jakarta_sans.ttf
+

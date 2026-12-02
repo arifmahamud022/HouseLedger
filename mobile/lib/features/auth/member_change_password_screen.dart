@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/fintech_widgets.dart';
@@ -241,8 +240,8 @@ class MemberChangePasswordScreen extends ConsumerWidget {
                 ],
                 OwnPasswordChangeForm(
                   onSuccess: () {
-                    if (context.mounted && context.canPop()) {
-                      context.pop();
+                    if (context.mounted && Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
                     }
                   },
                 ),

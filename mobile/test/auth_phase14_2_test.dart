@@ -435,7 +435,14 @@ void main() {
         await tester.pumpAndSettle();
 
         // PopScope blocks back navigation
-        final popScope = tester.widget<PopScope<dynamic>>(find.byType(PopScope<dynamic>).first);
+        final popScope = tester.widget<PopScope<dynamic>>(
+          find
+              .descendant(
+                of: find.byType(MandatoryChangePasswordScreen),
+                matching: find.byWidgetPredicate((w) => w is PopScope),
+              )
+              .first,
+        );
         expect(popScope.canPop, isFalse);
 
         await tester.enterText(

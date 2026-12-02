@@ -162,7 +162,9 @@ class _EditTransactionRequestScreenState extends ConsumerState<EditTransactionRe
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Edit request submitted for peer approval.')),
         );
-        context.pop();
+        if (context.canPop()) {
+          context.pop();
+        }
       }
     } on ApiException catch (e) {
       if (mounted) {
@@ -488,7 +490,9 @@ class _DeleteTransactionRequestScreenState
             content: Text('Deletion/reversal request submitted for peer approval.'),
           ),
         );
-        context.pop();
+        if (context.canPop()) {
+          context.pop();
+        }
       }
     } on ApiException catch (e) {
       if (mounted) {

@@ -14,3 +14,5 @@
 -dontwarn com.google.crypto.tink.**
 -dontwarn javax.annotation.**
 -dontwarn org.bouncycastle.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**

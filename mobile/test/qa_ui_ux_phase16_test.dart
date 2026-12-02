@@ -73,7 +73,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        final popScope = tester.widget<PopScope<dynamic>>(find.byType(PopScope<dynamic>).first);
+        final popScope = tester.widget<PopScope<dynamic>>(
+          find
+              .descendant(
+                of: find.byType(MandatoryChangePasswordScreen),
+                matching: find.byWidgetPredicate((w) => w is PopScope),
+              )
+              .first,
+        );
         expect(popScope.canPop, isFalse);
         expect(find.byKey(const Key('mandatory_submit_button')), findsOneWidget);
       });

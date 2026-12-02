@@ -24,6 +24,7 @@ void main() {
       expect(find.text('Update Password'), findsOneWidget);
 
       // Submit empty form -> shows validation errors
+      await tester.ensureVisible(find.text('Update Password'));
       await tester.tap(find.text('Update Password'));
       await tester.pumpAndSettle();
       expect(find.text('Current password is required'), findsOneWidget);
@@ -33,6 +34,7 @@ void main() {
       await tester.enterText(fields.at(0), 'TempPass123');
       await tester.enterText(fields.at(1), 'TempPass123');
       await tester.enterText(fields.at(2), 'TempPass123');
+      await tester.ensureVisible(find.text('Update Password'));
       await tester.tap(find.text('Update Password'));
       await tester.pumpAndSettle();
       expect(find.text('New password must differ from current password'), findsOneWidget);
@@ -40,6 +42,7 @@ void main() {
       // Fill mismatched confirmation -> rejected
       await tester.enterText(fields.at(1), 'NewSecurePass1');
       await tester.enterText(fields.at(2), 'DifferentPass2');
+      await tester.ensureVisible(find.text('Update Password'));
       await tester.tap(find.text('Update Password'));
       await tester.pumpAndSettle();
       expect(find.text('Passwords do not match'), findsOneWidget);

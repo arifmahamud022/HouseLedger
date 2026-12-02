@@ -1,18 +1,19 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Fintech typography system pairing Plus Jakarta Sans (headings/hero amounts)
-/// with Inter (body/controls) and mandatory tabular lining figures (`tnum`)
-/// for effortless scanning of monetary values.
+/// Fintech typography system pairing bundled Plus Jakarta Sans (headings/hero amounts)
+/// with bundled Inter (body/controls) and mandatory tabular lining figures (`tnum`)
+/// for effortless scanning of monetary values, fully offline-safe with zero runtime font fetches.
 class AppTypography {
   const AppTypography._();
 
+  static const String headingFontFamily = 'Plus Jakarta Sans';
+  static const String bodyFontFamily = 'Inter';
+
   static const List<FontFeature> tabularFeatures = [FontFeature.tabularFigures()];
 
-  static TextStyle displayAmount({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.plusJakartaSans(
+  static TextStyle displayAmount({Color color = AppColors.textPrimary}) => TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 32,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.8,
@@ -21,8 +22,8 @@ class AppTypography {
         fontFeatures: tabularFeatures,
       );
 
-  static TextStyle titleAmount({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.plusJakartaSans(
+  static TextStyle titleAmount({Color color = AppColors.textPrimary}) => TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 18,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
@@ -31,8 +32,8 @@ class AppTypography {
         fontFeatures: tabularFeatures,
       );
 
-  static TextStyle bodyAmount({Color color = AppColors.textPrimary}) =>
-      GoogleFonts.inter(
+  static TextStyle bodyAmount({Color color = AppColors.textPrimary}) => TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 1.3,
@@ -40,8 +41,8 @@ class AppTypography {
         fontFeatures: tabularFeatures,
       );
 
-  static TextStyle smallAmount({Color color = AppColors.textSecondary}) =>
-      GoogleFonts.inter(
+  static TextStyle smallAmount({Color color = AppColors.textSecondary}) => TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 1.3,
@@ -53,9 +54,14 @@ class AppTypography {
     required Color primaryInk,
     required Color secondaryInk,
   }) {
-    final base = GoogleFonts.interTextTheme();
+    final base = Typography.material2021().englishLike.apply(
+          fontFamily: bodyFontFamily,
+          bodyColor: primaryInk,
+          displayColor: primaryInk,
+        );
     return base.copyWith(
-      displayLarge: GoogleFonts.plusJakartaSans(
+      displayLarge: TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 34,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.8,
@@ -63,77 +69,89 @@ class AppTypography {
         color: primaryInk,
         fontFeatures: tabularFeatures,
       ),
-      headlineLarge: GoogleFonts.plusJakartaSans(
+      headlineLarge: TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 26,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.5,
         height: 1.22,
         color: primaryInk,
       ),
-      headlineMedium: GoogleFonts.plusJakartaSans(
+      headlineMedium: TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.4,
         height: 1.25,
         color: primaryInk,
       ),
-      headlineSmall: GoogleFonts.plusJakartaSans(
+      headlineSmall: TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 18,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.2,
         height: 1.3,
         color: primaryInk,
       ),
-      titleLarge: GoogleFonts.plusJakartaSans(
+      titleLarge: TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 20,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         height: 1.25,
         color: primaryInk,
       ),
-      titleMedium: GoogleFonts.plusJakartaSans(
+      titleMedium: TextStyle(
+        fontFamily: headingFontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 1.3,
         color: primaryInk,
       ),
-      titleSmall: GoogleFonts.inter(
+      titleSmall: TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.35,
         color: primaryInk,
       ),
-      bodyLarge: GoogleFonts.inter(
+      bodyLarge: TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 1.45,
         color: primaryInk,
       ),
-      bodyMedium: GoogleFonts.inter(
+      bodyMedium: TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 1.4,
         color: primaryInk,
       ),
-      bodySmall: GoogleFonts.inter(
+      bodySmall: TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 12.5,
         fontWeight: FontWeight.w400,
         height: 1.35,
         color: secondaryInk,
       ),
-      labelLarge: GoogleFonts.inter(
+      labelLarge: TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.1,
         color: primaryInk,
       ),
-      labelMedium: GoogleFonts.inter(
+      labelMedium: TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.2,
         color: secondaryInk,
       ),
-      labelSmall: GoogleFonts.inter(
+      labelSmall: TextStyle(
+        fontFamily: bodyFontFamily,
         fontSize: 11,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.25,

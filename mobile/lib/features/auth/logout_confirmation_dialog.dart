@@ -118,26 +118,18 @@ class _LogoutConfirmationDialogState
           ],
         ),
         actions: [
-          Row(
-            children: [
-              Expanded(
-                child: AppSecondaryButton(
-                  key: const Key('logout_cancel_button'),
-                  label: 'Cancel',
-                  onPressed:
-                      _signingOut ? null : () => Navigator.of(context).pop(false),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: AppDangerButton(
-                  key: const Key('logout_confirm_button'),
-                  label: 'Sign Out',
-                  isLoading: _signingOut,
-                  onPressed: _confirmLogout,
-                ),
-              ),
-            ],
+          AppSecondaryButton(
+            key: const Key('logout_cancel_button'),
+            label: 'Cancel',
+            fullWidth: false,
+            onPressed: _signingOut ? null : () => Navigator.of(context).pop(false),
+          ),
+          AppDangerButton(
+            key: const Key('logout_confirm_button'),
+            label: 'Sign Out',
+            fullWidth: false,
+            isLoading: _signingOut,
+            onPressed: _confirmLogout,
           ),
         ],
       ),

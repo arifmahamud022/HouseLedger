@@ -41,8 +41,12 @@ jobs:
           if [ -f /tmp/fl_scaffold/android/app/build.gradle.kts ] && ! grep -q 'kotlin-android' /tmp/fl_scaffold/android/app/build.gradle.kts; then
             USES_BUILTIN_KOTLIN="true"
           fi
-          # Preserve committed app/build.gradle.kts (release signing, ProGuard, jvmToolchain(17)) and proguard-rules.pro
-          rm -f /tmp/fl_scaffold/android/app/build.gradle /tmp/fl_scaffold/android/app/build.gradle.kts /tmp/fl_scaffold/android/app/proguard-rules.pro
+          # Preserve committed app/build.gradle.kts, proguard-rules.pro, and custom splash screen resources
+          rm -f /tmp/fl_scaffold/android/app/build.gradle \
+                /tmp/fl_scaffold/android/app/build.gradle.kts \
+                /tmp/fl_scaffold/android/app/proguard-rules.pro \
+                /tmp/fl_scaffold/android/app/src/main/res/drawable-v21/launch_background.xml \
+                /tmp/fl_scaffold/android/app/src/main/res/values-night/styles.xml
           rsync -a --ignore-existing /tmp/fl_scaffold/android/ ./android/
           if [ "$USES_BUILTIN_KOTLIN" = "true" ]; then
             echo "AGP 9+ built-in Kotlin detected; removing legacy kotlin-android plugin line for build compatibility."
@@ -88,7 +92,7 @@ jobs:
         working-directory: mobile
         run: |
           flutter analyze --no-fatal-infos
-          flutter test
+          flutter test --reporter expanded
 
       - name: Build Android Release APK (Production Backend)
         working-directory: mobile
@@ -126,6 +130,7 @@ jobs:
             gh release edit "$TAG" --title "HouseLedger Android APK (Latest)" --notes "$NOTES"
           else
             gh release create "$TAG" "$APK_PATH" \
+              --target "$GITHUB_SHA" \
               --title "HouseLedger Android APK (Latest)" \
               --notes "$NOTES" \
               --latest

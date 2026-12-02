@@ -1,0 +1,149 @@
+10m 17s
+Run flutter analyze --no-fatal-infos
+Analyzing mobile...                                             
+
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/navigation/app_router.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/theme/app_colors.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/theme/app_theme.dart:1:1 • deprecated_member_use
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/core/theme/app_typography.dart:1:8 • unnecessary_import
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/theme/app_typography.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/utils/responsive.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_buttons.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_cards.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_feedback_views.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_text_fields.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/fintech_widgets.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/approvals/approval_request_form_screens.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/approvals/approval_screens.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/admin_password_management_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/login_screen.dart:1:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/features/auth/login_screen.dart:163:19 • prefer_const_constructors
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/logout_confirmation_dialog.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/mandatory_change_password_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/member_change_password_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/password_policy.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/dashboard/combined_group_dashboard_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/dashboard/dashboard_widgets.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/dashboard/main_dashboard_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/members/combined_members_admin_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/members/individual_member_dashboard_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/members/member_screens.dart:1:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/features/members/member_screens.dart:566:40 • prefer_const_constructors
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/reports/monthly_summary_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/admin_panel_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/household_settings_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/notifications_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/profile_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/profile_settings_notifications_screens.dart:1:1 • deprecated_member_use
+   info • Missing a required trailing comma. Try adding a trailing comma • lib/features/shared/repositories/houseledger_repository.dart:521:104 • require_trailing_commas
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/add_deposit_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/add_expense_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/transaction_details_screen.dart:1:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/features/transactions/transaction_details_screen.dart:415:17 • prefer_const_constructors
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/transaction_screens.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/auth_phase14_2_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/currency_and_widgets_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/dashboard_phase14_3_test.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/financial_entry_phase14_5_test.dart:2:1 • deprecated_member_use
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/financial_entry_phase14_5_test.dart:225:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/financial_entry_phase14_5_test.dart:242:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/financial_entry_phase14_5_test.dart:259:1 • prefer_const_declarations
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • test/foundation_phase14_1_test.dart:1:8 • unnecessary_import
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/foundation_phase14_1_test.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/mandatory_password_change_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/members_combined_phase14_4_test.dart:2:1 • deprecated_member_use
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:211:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:228:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:245:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:261:1 • prefer_const_declarations
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/profile_admin_navigation_phase14_7_test.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/qa_ui_ux_phase16_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/transactions_approvals_phase14_6_test.dart:2:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/transactions_approvals_phase14_6_test.dart:497:26 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/transactions_approvals_phase14_6_test.dart:583:29 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/transactions_approvals_phase14_6_test.dart:610:32 • prefer_const_constructors
+
+61 issues found. (ran in 4.5s)
+
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/mandatory_password_change_test.dart: MandatoryChangePasswordScreen Validation & Controls renders required fields, show/hide toggles, and validates mismatch & identical passwords (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Profile Screen views profile, updates name & phone, toggles theme, and opens logout dialog (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Member Details & Combined Group Details CombinedGroupDashboardScreen hides Deposit button for UNCOMBINED group & shows historical notice (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation MoreMenuScreen hides Admin Controls for Member and shows Admin Panel for Admin (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on small_phone_360x640 (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on standard_phone_412x915 (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on tablet_840x1180 (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/auth_phase14_2_test.dart: Phase 14.2 — Member Self-Service Password Change rotates tokens securely and handles invalid current password cleanly (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/auth_phase14_2_test.dart: Phase 14.2 — Logout Confirmation Dialog Cancel preserves session; Confirm revokes session and clears secure tokens (failed)
+✅ Passing tests
+Error: google_fonts was unable to load font Inter-Regular because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-Regular was not found in the application assets. Ensure Inter-Regular.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography light and dark themes register adaptive AppSemanticColors extensions (failed after test completion)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography light and dark themes register adaptive AppSemanticColors extensions (failed after test completion)
+Error: google_fonts was unable to load font PlusJakartaSans-Bold because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font PlusJakartaSans-Bold was not found in the application assets. Ensure PlusJakartaSans-Bold.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography light and dark themes register adaptive AppSemanticColors extensions (failed after test completion)
+Error: google_fonts was unable to load font PlusJakartaSans-SemiBold because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font PlusJakartaSans-SemiBold was not found in the application assets. Ensure PlusJakartaSans-SemiBold.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography light and dark themes register adaptive AppSemanticColors extensions (failed after test completion)
+Error: google_fonts was unable to load font Inter-SemiBold because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-SemiBold was not found in the application assets. Ensure Inter-SemiBold.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography light and dark themes register adaptive AppSemanticColors extensions (failed after test completion)
+✅ Passing tests
+Error: google_fonts was unable to load font PlusJakartaSans-Bold because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font PlusJakartaSans-Bold was not found in the application assets. Ensure PlusJakartaSans-Bold.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography monetary typography enables tabular lining figures (failed after test completion)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography monetary typography enables tabular lining figures (failed after test completion)
+Error: google_fonts was unable to load font Inter-SemiBold because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-SemiBold was not found in the application assets. Ensure Inter-SemiBold.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/foundation_phase14_1_test.dart: Theme, Colors & Tabular Typography monetary typography enables tabular lining figures (failed after test completion)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Unified Transaction History & Combined History displays all transaction details, preserves Created By identity, and filters by Type & Combined Group (Active + Historical) (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Transaction Details Screen hides Edit/Delete buttons for BALANCE_TRANSFER and REVERSED transactions (failed)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Edit & Delete Request Workflows EditTransactionRequestScreen requires change + mandatory reason, omits targetMemberId on deposit edits, and prevents double submit (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates blocks requester AND original creator from approving or rejecting their own request/transaction (failed)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates allows eligible peer to approve via confirmation dialog, transitions to Decision Audit, and reacts to Socket.IO (failed)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates PendingApprovalRequestsScreen displays Pending and History tabs accurately (failed)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Responsive & Dark Theme Rendering renders TransactionHistoryScreen and RequestDetailsScreen on Tablet Dark Mode with zero overflow (failed)
+✅ Passing tests
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions (failed)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Notifications, Activity Log & Responsive Dark Mode NotificationsScreen filters by category, deep-links Combined Group alert, marks all read, and shows Activity Log (failed)
+❌ /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Notifications, Activity Log & Responsive Dark Mode MonthlyFinancialSummaryScreen & AdminPanelScreen render cleanly in Tablet Dark Mode (failed)
+
+Error: 72 tests passed, 21 failed.
+Error: Process completed with exit code 1.

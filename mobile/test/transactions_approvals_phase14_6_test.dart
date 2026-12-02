@@ -703,6 +703,7 @@ Future<ProviderContainer> _pumpTestApp(
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
+      key: UniqueKey(),
       container: container,
       child: MaterialApp.router(
         theme: AppTheme.lightTheme,
@@ -807,6 +808,7 @@ void main() {
         expect(find.text('REVERSED'), findsOneWidget);
 
         // Filter by Deposits only
+        await tester.ensureVisible(find.byKey(const Key('tx_filter_type_deposit')));
         await tester.tap(find.byKey(const Key('tx_filter_type_deposit')));
         await tester.pumpAndSettle();
         expect(repo.lastFetchTransactionsQuery?['type'], 'DEPOSIT');
@@ -814,6 +816,7 @@ void main() {
         expect(find.text('Weekly Groceries'), findsNothing);
 
         // Reset to All
+        await tester.ensureVisible(find.byKey(const Key('tx_filter_type_all')));
         await tester.tap(find.byKey(const Key('tx_filter_type_all')));
         await tester.pumpAndSettle();
 
@@ -1057,6 +1060,7 @@ void main() {
         expect(find.byKey(const Key('approval_approve_button')), findsOneWidget);
         expect(find.byKey(const Key('approval_reject_button')), findsOneWidget);
 
+        await tester.ensureVisible(find.byKey(const Key('approval_decision_note_field')));
         await tester.enterText(
           find.byKey(const Key('approval_decision_note_field')),
           'Checked paper receipt',

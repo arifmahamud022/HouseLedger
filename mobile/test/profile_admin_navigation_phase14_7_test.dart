@@ -633,42 +633,60 @@ Future<ProviderContainer> _pumpIsolatedScreen(
         path: '/combined-groups/:groupId/dashboard',
         builder: (_, s) {
           pushedRoutes?.add('/combined-groups/${s.pathParameters['groupId']}/dashboard');
-          return Scaffold(body: Text('Group:${s.pathParameters['groupId']}'));
+          return Scaffold(
+            appBar: AppBar(title: const Text('Combined Group')),
+            body: Text('Group:${s.pathParameters['groupId']}'),
+          );
         },
       ),
       GoRoute(
         path: '/approvals/:requestId',
         builder: (_, s) {
           pushedRoutes?.add('/approvals/${s.pathParameters['requestId']}');
-          return Scaffold(body: Text('Approval:${s.pathParameters['requestId']}'));
+          return Scaffold(
+            appBar: AppBar(title: const Text('Approval')),
+            body: Text('Approval:${s.pathParameters['requestId']}'),
+          );
         },
       ),
       GoRoute(
         path: '/transactions/:id',
         builder: (_, s) {
           pushedRoutes?.add('/transactions/${s.pathParameters['id']}');
-          return Scaffold(body: Text('Tx:${s.pathParameters['id']}'));
+          return Scaffold(
+            appBar: AppBar(title: const Text('Transaction')),
+            body: Text('Tx:${s.pathParameters['id']}'),
+          );
         },
       ),
       GoRoute(
         path: '/members/:id/dashboard',
         builder: (_, s) {
           pushedRoutes?.add('/members/${s.pathParameters['id']}/dashboard');
-          return Scaffold(body: Text('MemberDash:${s.pathParameters['id']}'));
+          return Scaffold(
+            appBar: AppBar(title: const Text('Member')),
+            body: Text('MemberDash:${s.pathParameters['id']}'),
+          );
         },
       ),
       GoRoute(
         path: '/admin/combined-groups',
         builder: (_, __) {
           pushedRoutes?.add('/admin/combined-groups');
-          return const Scaffold(body: Text('Combined Admin Route'));
+          return Scaffold(
+            appBar: AppBar(title: const Text('Combined Admin')),
+            body: const Text('Combined Admin Route'),
+          );
         },
       ),
       GoRoute(
         path: '/profile/change-password',
         builder: (_, __) {
           pushedRoutes?.add('/profile/change-password');
-          return const Scaffold(body: Text('Change Password Route'));
+          return Scaffold(
+            appBar: AppBar(title: const Text('Change Password')),
+            body: const Text('Change Password Route'),
+          );
         },
       ),
     ],
@@ -686,6 +704,7 @@ Future<ProviderContainer> _pumpIsolatedScreen(
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
+      key: UniqueKey(),
       container: container,
       child: MaterialApp.router(
         theme: AppTheme.lightTheme,
@@ -726,7 +745,9 @@ void main() {
       expect(find.text('nadia@houseledger.app'), findsOneWidget);
       expect(find.text('MEMBER'), findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('profile_name_field')));
       await tester.enterText(find.byKey(const Key('profile_name_field')), 'Nadia R. Khan');
+      await tester.ensureVisible(find.byKey(const Key('profile_phone_field')));
       await tester.enterText(find.byKey(const Key('profile_phone_field')), '01799888777');
       await tester.ensureVisible(find.byKey(const Key('profile_save_button')));
       await tester.tap(find.byKey(const Key('profile_save_button')));
@@ -746,7 +767,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('profile_sign_out_button')));
       await tester.tap(find.byKey(const Key('profile_sign_out_button')));
       await tester.pumpAndSettle();
-      expect(find.text('Sign Out?'), findsOneWidget);
+      expect(find.text('Sign Out of HouseLedger?'), findsOneWidget);
     });
   });
 
@@ -810,7 +831,7 @@ void main() {
       expect(find.byKey(const Key('combined_group_add_deposit_button')), findsNothing);
       expect(find.byKey(const Key('combined_group_manage_button')), findsNothing);
       expect(find.text('UNCOMBINED'), findsOneWidget);
-      expect(find.textContaining('Historical transactions are preserved'), findsOneWidget);
+      expect(find.textContaining('historical transactions are preserved'), findsOneWidget);
     });
   });
 
@@ -1008,6 +1029,7 @@ void main() {
       expect(find.text('Edit Request Submitted'), findsOneWidget);
 
       // Filter by Combined Groups
+      await tester.ensureVisible(find.byKey(const Key('notif_filter_combined')));
       await tester.tap(find.byKey(const Key('notif_filter_combined')));
       await tester.pumpAndSettle();
       expect(find.text('Members Combined'), findsOneWidget);
