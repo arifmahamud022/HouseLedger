@@ -1,0 +1,1438 @@
+10m 32s
+Run flutter analyze --no-fatal-infos
+Analyzing mobile...                                             
+
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/navigation/app_router.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/theme/app_colors.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/theme/app_theme.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/theme/app_typography.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/utils/responsive.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_buttons.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_cards.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_feedback_views.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/app_text_fields.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/fintech_widgets.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/approvals/approval_request_form_screens.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/approvals/approval_screens.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/admin_password_management_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/login_screen.dart:1:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/features/auth/login_screen.dart:163:19 • prefer_const_constructors
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/logout_confirmation_dialog.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/mandatory_change_password_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/member_change_password_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/password_policy.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/dashboard/combined_group_dashboard_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/dashboard/dashboard_widgets.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/dashboard/main_dashboard_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/members/combined_members_admin_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/members/individual_member_dashboard_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/members/member_screens.dart:1:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/features/members/member_screens.dart:566:40 • prefer_const_constructors
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/reports/monthly_summary_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/admin_panel_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/household_settings_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/notifications_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/profile_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/settings/profile_settings_notifications_screens.dart:1:1 • deprecated_member_use
+   info • Missing a required trailing comma. Try adding a trailing comma • lib/features/shared/repositories/houseledger_repository.dart:521:104 • require_trailing_commas
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/add_deposit_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/add_expense_screen.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/transaction_details_screen.dart:1:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/features/transactions/transaction_details_screen.dart:415:17 • prefer_const_constructors
+60 issues found. (ran in 6.5s)
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/transactions/transaction_screens.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/auth_phase14_2_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/currency_and_widgets_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/dashboard_phase14_3_test.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/financial_entry_phase14_5_test.dart:2:1 • deprecated_member_use
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/financial_entry_phase14_5_test.dart:225:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/financial_entry_phase14_5_test.dart:242:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/financial_entry_phase14_5_test.dart:259:1 • prefer_const_declarations
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • test/foundation_phase14_1_test.dart:1:8 • unnecessary_import
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/foundation_phase14_1_test.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/mandatory_password_change_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/members_combined_phase14_4_test.dart:2:1 • deprecated_member_use
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:211:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:228:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:245:1 • prefer_const_declarations
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • test/members_combined_phase14_4_test.dart:261:1 • prefer_const_declarations
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/profile_admin_navigation_phase14_7_test.dart:2:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/qa_ui_ux_phase16_test.dart:1:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/transactions_approvals_phase14_6_test.dart:2:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/transactions_approvals_phase14_6_test.dart:497:26 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/transactions_approvals_phase14_6_test.dart:583:29 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/transactions_approvals_phase14_6_test.dart:610:32 • prefer_const_constructors
+
+00:00 +0: loading /home/runner/work/HouseLedger/HouseLedger/mobile/test/mandatory_password_change_test.dart
+00:00 +0: /home/runner/work/HouseLedger/HouseLedger/mobile/test/mandatory_password_change_test.dart: MandatoryChangePasswordScreen Validation & Controls renders required fields, show/hide toggles, and validates mismatch & identical passwords
+00:03 +1: /home/runner/work/HouseLedger/HouseLedger/mobile/test/integration_phase15_test.dart: Phase 15 — ApiClient Auth, Refresh Rotation, Pagination & Error Mapping attaches X-Request-Id, silently refreshes on 401, triggers onTokenRefreshed, and retries once
+00:03 +2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/integration_phase15_test.dart: Phase 15 — ApiClient Auth, Refresh Rotation, Pagination & Error Mapping handles 403 ACCOUNT_DEACTIVATED by clearing tokens and notifying onSessionRevoked
+00:03 +3: /home/runner/work/HouseLedger/HouseLedger/mobile/test/integration_phase15_test.dart: Phase 15 — ApiClient Auth, Refresh Rotation, Pagination & Error Mapping uses restricted passwordChangeToken for PUT /auth/change-password and maps Zod body.* fieldErrors
+00:03 +4: /home/runner/work/HouseLedger/HouseLedger/mobile/test/integration_phase15_test.dart: Phase 15 — ApiClient Auth, Refresh Rotation, Pagination & Error Mapping getPaginated unwraps backend nested meta.pagination envelope accurately
+00:03 +5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/integration_phase15_test.dart: Phase 15 — ApiClient Auth, Refresh Rotation, Pagination & Error Mapping HouseLedgerRepository sends Idempotency-Key on approval & financial mutations and parses viewerEligibility
+00:03 +6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/integration_phase15_test.dart: Phase 15 — SocketService Event Handling, Deduplication & Reconnect Resync subscribes to all 16 canonical backend events, deduplicates by eventId, and handles session:sync RECONNECTED
+00:03 +7: /home/runner/work/HouseLedger/HouseLedger/mobile/test/integration_phase15_test.dart: Phase 15 — Backend-to-Flutter Ledger Model Contract Verification parses HouseholdDashboardData with Combined Groups, DisplayBalances, and MonthlyNetTransfers
+00:07 +8: /home/runner/work/HouseLedger/HouseLedger/mobile/test/dashboard_phase14_3_test.dart: Phase 14.3 — Backend Dashboard Model Parsing parses backend displayBalances, combinedGroups, and currentMonthReport verbatim
+00:07 +9: /home/runner/work/HouseLedger/HouseLedger/mobile/test/dashboard_phase14_3_test.dart: Phase 14.3 — Backend Dashboard Model Parsing parses Expense Payer Credit fields and TransactionFinancialBreakdownModel verbatim from backend JSON
+00:07 +10: /home/runner/work/HouseLedger/HouseLedger/mobile/test/dashboard_phase14_3_test.dart: Phase 14.3 — MainDashboardScreen States, Combined Groups & Navigation renders skeleton loading state, error retry state, and empty transactions state
+00:08 +11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/dashboard_phase14_3_test.dart: Phase 14.3 — MainDashboardScreen States, Combined Groups & Navigation displays Combined Group as 1 balance entry with 2 shares, individual members normally, and navigates on tap
+00:09 +12: /home/runner/work/HouseLedger/HouseLedger/mobile/test/dashboard_phase14_3_test.dart: Phase 14.3 — MainDashboardScreen States, Combined Groups & Navigation regular Member does not see Admin-only Add Deposit button
+00:09 +13: /home/runner/work/HouseLedger/HouseLedger/mobile/test/dashboard_phase14_3_test.dart: Phase 14.3 — Real-Time Socket.IO Dashboard Refresh & Responsive Layout refreshes dashboard automatically after expense, deposit, approval, combine, and uncombine events
+00:09 +14: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Profile Screen views profile, updates name & phone, toggles theme, and opens logout dialog
+00:09 +15: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Profile Screen views profile, updates name & phone, toggles theme, and opens logout dialog
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 93 pixels on the right.
+
+The relevant error-causing widget was:
+  Row
+  Row:file:///home/runner/work/HouseLedger/HouseLedger/mobile/lib/core/widgets/app_buttons.dart:228:14
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#ebd8f relayoutBoundary=up26 OVERFLOWING:
+  creator: Row ← Align ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← ⋯
+  parentData: offset=Offset(0.0, 14.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=294.0, 0.0<=h<=Infinity)
+  size: Size(294.0, 20.0)
+  direction: horizontal
+  mainAxisAlignment: start
+  mainAxisSize: min
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +15 -1: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Profile Screen views profile, updates name & phone, toggles theme, and opens logout dialog [E]
+  Test failed. See exception logs above.
+  The test description was: views profile, updates name & phone, toggles theme, and opens logout dialog
+  
+00:10 +15 -1: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Member Details & Combined Group Details MemberDetailsScreen renders member info, balance, deposits, expense shares & transaction history
+00:10 +16 -1: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Member Details & Combined Group Details CombinedGroupDashboardScreen hides Deposit button for UNCOMBINED group & shows historical notice
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 292 pixels on the right.
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#5af38 DISPOSED OVERFLOWING:
+  creator: MultiChildRenderObjectElement#53a78(DEFUNCT) ← MultiChildRenderObjectElement#3ad4c(DEFUNCT)
+    ← SingleChildRenderObjectElement#2a58a(DEFUNCT) ← InheritedElement#63dba(DEFUNCT) ←
+    StatefulElement#429f4(DEFUNCT) ← SingleChildRenderObjectElement#4813a(DEFUNCT) ←
+    _NotificationElement<LayoutChangedNotification>#0fde6(DEFUNCT) ←
+    SingleChildRenderObjectElement#69085(DEFUNCT) ← StatelessElement#58493(DEFUNCT) ←
+    SingleChildRenderObjectElement#d24f8(DEFUNCT) ← StatefulElement#b1734(DEFUNCT) ←
+    StatefulElement#2555f(DEFUNCT) ← ⋯
+  parentData: offset=Offset(0.0, 0.0); flex=null; fit=null (can use size)
+  constraints: BoxConstraints(0.0<=w<=326.0, 0.0<=h<=Infinity)
+  size: Size(326.0, 48.0)
+  direction: horizontal
+  mainAxisAlignment: spaceBetween
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 292 pixels on the right.
+
+The relevant error-causing widget was:
+  Row
+  Row:file:///home/runner/work/HouseLedger/HouseLedger/mobile/lib/features/dashboard/combined_group_dashboard_screen.dart:236:29
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#a6f14 relayoutBoundary=up21 OVERFLOWING:
+  creator: Row ← Column ← Padding ← DefaultTextStyle ← AnimatedDefaultTextStyle ←
+    _InkFeatures-[GlobalKey#7f6bd ink renderer] ← NotificationListener<LayoutChangedNotification> ←
+    CustomPaint ← _ShapeBorderPaint ← PhysicalShape ← _MaterialInterior ← Material ← ⋯
+  parentData: offset=Offset(0.0, 0.0); flex=null; fit=null (can use size)
+  constraints: BoxConstraints(0.0<=w<=326.0, 0.0<=h<=Infinity)
+  size: Size(326.0, 48.0)
+  direction: horizontal
+  mainAxisAlignment: spaceBetween
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2938:68)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1267:63)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1441:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1449:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#19     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#20     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#21     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#22     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#23     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#24     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#25     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#26     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#27     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#28     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#29     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#30     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#31     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
+#32     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#33     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#34     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#35     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2356:15)
+#36     PaintingContext.pushClipPath.<anonymous closure> (package:flutter/src/rendering/object.dart:741:81)
+#37     ClipContext._clipAndPaint (package:flutter/src/painting/clip.dart:33:12)
+#38     ClipContext.clipPathAndPaint (package:flutter/src/painting/clip.dart:45:5)
+#39     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:741:7)
+#40     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2343:21)
+#41     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#42     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#43     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#44     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#45     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#46     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#47     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#48     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#49     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#50     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#51     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#52     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#53     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#54     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#55     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#56     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#57     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#58     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#59     _RenderSingleChildViewport.paint.paintContents (package:flutter/src/widgets/single_child_scroll_view.dart:548:17)
+#60     PaintingContext.pushLayer (package:flutter/src/rendering/object.dart:523:12)
+#61     PaintingContext.pushClipRect (package:flutter/src/rendering/object.dart:590:7)
+#62     _RenderSingleChildViewport.paint (package:flutter/src/widgets/single_child_scroll_view.dart:552:40)
+#63     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#64     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#65     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#66     PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+#67     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+#68     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#69     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#70     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#71     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#72     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#73     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#74     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#75     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#76     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#77     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#78     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#79     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#80     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#81     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#82     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#83     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#84     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#85     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#86     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#87     RenderTransform.paint (package:flutter/src/rendering/proxy_box.dart:2752:17)
+#88     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#89     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#90     RenderClipRect.paint (package:flutter/src/rendering/proxy_box.dart:1658:17)
+#91     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#92     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#93     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#94     RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
+#95     RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
+#96     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#97     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#98     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#99     RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
+#100    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#101    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#102    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#103    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#104    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#105    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#106    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#107    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
+#108    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
+#109    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
+#110    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#111    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#112    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#113    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#114    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#115    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#116    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#117    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#118    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#119    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1326:31)
+#120    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1336:15)
+#121    AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2546:31)
+#122    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#123    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+#124    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+#125    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+#127    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#128    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+#129    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#131    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#132    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#133    _pumpIsolatedScreen (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart:717:16)
+<asynchronous suspension>
+#134    main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart:825:7)
+<asynchronous suspension>
+#135    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#136    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1441:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1449:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#19     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#20     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#21     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#22     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#23     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#24     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#25     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#26     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#27     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#28     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#29     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#30     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#31     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
+#32     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#33     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#34     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#35     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2356:15)
+#36     PaintingContext.pushClipPath.<anonymous closure> (package:flutter/src/rendering/object.dart:741:81)
+#37     ClipContext._clipAndPaint (package:flutter/src/painting/clip.dart:33:12)
+#38     ClipContext.clipPathAndPaint (package:flutter/src/painting/clip.dart:45:5)
+#39     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:741:7)
+#40     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2343:21)
+#41     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#42     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#43     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#44     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#45     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#46     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#47     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#48     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#49     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#50     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#51     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#52     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#53     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#54     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#55     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#56     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#57     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#58     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#59     _RenderSingleChildViewport.paint.paintContents (package:flutter/src/widgets/single_child_scroll_view.dart:548:17)
+#60     PaintingContext.pushLayer (package:flutter/src/rendering/object.dart:523:12)
+#61     PaintingContext.pushClipRect (package:flutter/src/rendering/object.dart:590:7)
+#62     _RenderSingleChildViewport.paint (package:flutter/src/widgets/single_child_scroll_view.dart:552:40)
+#63     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#64     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#65     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#66     PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+#67     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+#68     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#69     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#70     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#71     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#72     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#73     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#74     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#75     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#76     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#77     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#78     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#79     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#80     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#81     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#82     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#83     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#84     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#85     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#86     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#87     RenderTransform.paint (package:flutter/src/rendering/proxy_box.dart:2752:17)
+#88     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#89     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#90     RenderClipRect.paint (package:flutter/src/rendering/proxy_box.dart:1658:17)
+#91     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#92     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#93     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#94     RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
+#95     RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
+#96     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#97     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#98     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#99     RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
+#100    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#101    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#102    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#103    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#104    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#105    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#106    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#107    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
+#108    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
+#109    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
+#110    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#111    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#112    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#113    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#114    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#115    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#116    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#117    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#118    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#119    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1326:31)
+#120    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1336:15)
+#121    AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2546:31)
+#122    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#123    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+#124    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+#125    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+#127    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#128    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+#129    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#131    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#132    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#133    _pumpIsolatedScreen (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart:717:16)
+<asynchronous suspension>
+#134    main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart:825:7)
+<asynchronous suspension>
+#135    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#136    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (4) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +16 -2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Member Details & Combined Group Details CombinedGroupDashboardScreen hides Deposit button for UNCOMBINED group & shows historical notice [E]
+  Test failed. See exception logs above.
+  The test description was: CombinedGroupDashboardScreen hides Deposit button for UNCOMBINED group & shows historical notice
+  
+00:11 +16 -2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation AdminPanelScreen displays all 5 Admin controls for Admin and blocks non-Admin
+00:11 +17 -2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views LoginScreen renders without overflow on small_phone_360x640 at 1.3x text scale
+00:11 +18 -2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views LoginScreen renders without overflow on small_phone_360x640 at 1.3x text scale
+00:11 +19 -2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views LoginScreen renders without overflow on small_phone_360x640 at 1.3x text scale
+00:12 +20 -2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:12 +20 -2: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on small_phone_360x640
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 211 pixels on the right.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart:75:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart line 75
+The test description was:
+  MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on
+  small_phone_360x640
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +20 -3: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:12 +20 -3: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on small_phone_360x640 [E]
+  Test failed. See exception logs above.
+  The test description was: MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on small_phone_360x640
+  
+00:12 +21 -3: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:12 +21 -3: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on standard_phone_412x915
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 159 pixels on the right.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart:75:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart line 75
+The test description was:
+  MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on
+  standard_phone_412x915
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +21 -4: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:12 +21 -4: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on standard_phone_412x915 [E]
+  Test failed. See exception logs above.
+  The test description was: MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on standard_phone_412x915
+  
+00:12 +22 -4: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:12 +22 -4: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on tablet_840x1180
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 19 pixels on the right.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart:75:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart line 75
+The test description was:
+  MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on
+  tablet_840x1180
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +22 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:12 +22 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/qa_ui_ux_phase16_test.dart: Phase 16 Section 8 — Android Screen Sizes, Accessibility & State Views MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on tablet_840x1180 [E]
+  Test failed. See exception logs above.
+  The test description was: MandatoryChangePasswordScreen enforces PopScope(canPop: false) and renders cleanly on tablet_840x1180
+  
+00:13 +23 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:13 +24 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:13 +25 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:14 +26 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:14 +27 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:15 +28 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:15 +29 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:15 +30 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:15 +31 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:16 +32 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:16 +33 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:16 +34 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:19 +34 -5: /home/runner/work/HouseLedger/HouseLedger/mobile/test/auth_phase14_2_test.dart: Phase 14.2 — Logout Confirmation Dialog Cancel preserves session; Confirm revokes session and clears secure tokens
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/auth_phase14_2_test.dart:686:7)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Cancel preserves session; Confirm revokes session and clears secure tokens
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:19 +34 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:19 +34 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/auth_phase14_2_test.dart: Phase 14.2 — Logout Confirmation Dialog Cancel preserves session; Confirm revokes session and clears secure tokens [E]
+  Test failed. See exception logs above.
+  The test description was: Cancel preserves session; Confirm revokes session and clears secure tokens
+  
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test (but after the test had completed):
+Bad state: Tried to read a provider from a ProviderContainer that was already disposed
+
+When the exception was thrown, this was the stack:
+#0      ProviderContainer.readProviderElement (package:riverpod/src/framework/container.dart:423:7)
+#1      ProviderBase.read (package:riverpod/src/framework/provider_base.dart:105:26)
+#2      ProviderContainer.read (package:riverpod/src/framework/container.dart:241:21)
+#3      ProviderElementBase.read (package:riverpod/src/framework/element.dart:692:23)
+#4      AuthController.forceLogoutLocal (package:houseledger_mobile/features/shared/providers/app_providers.dart:338:10)
+<asynchronous suspension>
+#5      AuthController.logout (package:houseledger_mobile/features/shared/providers/app_providers.dart:323:5)
+<asynchronous suspension>
+#6      _LogoutConfirmationDialogState._confirmLogout (package:houseledger_mobile/features/auth/logout_confirmation_dialog.dart:35:5)
+<asynchronous suspension>
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  Test failed. See exception logs above.
+  The test description was: Cancel preserves session; Confirm revokes session and clears secure tokens
+  
+00:19 +35 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:19 +36 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:21 +37 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:21 +38 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:22 +39 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:22 +40 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:22 +40 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/financial_entry_phase14_5_test.dart: Phase 14.5 — Add Deposit Screen (Admin Only & Combined Group Support) supports selecting a Combined Group member, displays authoritative group balance, and prevents duplicate deposits
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'add_deposit_submit_button'>]: [
+  AppPrimaryButton-[<'add_deposit_submit_button'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#64323], _ScrollableScope]),
+]" derived an Offset (Offset(400.0, 535.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#ad2d3 relayoutBoundary=up15
+The hit test result at that offset is: HitTestResult(RenderPointerListener#112c5@Offset(400.0, 479.0), RenderSemanticsGestureHandler#b2c37@Offset(400.0, 479.0), RenderPointerListener#59942@Offset(400.0, 479.0), _RenderScrollSemantics#dd5f8@Offset(400.0, 479.0), RenderClipRect#e937a@Offset(400.0, 479.0), RenderCustomMultiChildLayoutBox#48810@Offset(400.0, 535.0), _RenderInkFeatures#69968@Offset(400.0, 535.0), RenderPhysicalModel#2bd11@Offset(400.0, 535.0), RenderSemanticsAnnotations#a8875@Offset(400.0, 535.0), RenderRepaintBoundary#84a90@Offset(400.0, 535.0), RenderIgnorePointer#bbea4@Offset(400.0, 535.0), RenderAnimatedOpacity#b79f2@Offset(400.0, 535.0), RenderAnimatedOpacity#f1539@Offset(400.0, 535.0), _RenderColoredBox#cfc32@Offset(400.0, 535.0), RenderAnimatedOpacity#799ab@Offset(400.0, 535.0), RenderIgnorePointer#abecf@Offset(400.0, 535.0), RenderAnimatedOpacity#3bfeb@Offset(400.0, 535.0), RenderRepaintBoundary#1593c@Offset(400.0, 535.0), RenderSemanticsAnnotations#723a4@Offset(400.0, 535.0), RenderOffstage#95e7d@Offset(400.0, 535.0), RenderSemanticsAnnotations#d5a61@Offset(400.0, 535.0), _RenderTheater#9a26c@Offset(400.0, 535.0), RenderAbsorbPointer#92389@Offset(400.0, 535.0), RenderPointerListener#e2bca@Offset(400.0, 535.0), RenderSemanticsAnnotations#cd4e2@Offset(400.0, 535.0), RenderCustomPaint#2204d@Offset(400.0, 535.0), RenderSemanticsAnnotations#c0db6@Offset(400.0, 535.0), RenderSemanticsAnnotations#fdda3@Offset(400.0, 535.0), RenderSemanticsAnnotations#c734c@Offset(400.0, 535.0), RenderTapRegionSurface#bf74c@Offset(400.0, 535.0), RenderSemanticsAnnotations#a0e1f@Offset(400.0, 535.0), RenderSemanticsAnnotations#07355@Offset(400.0, 535.0), HitTestEntry<HitTestTarget>#9556e(_ReusableRenderView#d6466), HitTestEntry<HitTestTarget>#35938(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/financial_entry_phase14_5_test.dart:484:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:22 +41 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:22 +42 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:22 +43 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:23 +44 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:23 +45 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:24 +46 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:24 +47 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:24 +48 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:24 +49 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:25 +50 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:25 +51 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:25 +52 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:25 +53 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +54 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +55 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +56 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +57 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +58 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +59 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +60 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:26 +61 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:27 +62 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:27 +63 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:27 +64 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:27 +65 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:27 +66 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:28 +67 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:28 +68 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:30 +68 -6: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Unified Transaction History & Combined History displays all transaction details, preserves Created By identity, and filters by Type & Combined Group (Active + Historical)
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 149 pixels on the right.
+
+The relevant error-causing widget was:
+  Row
+  Row:file:///home/runner/work/HouseLedger/HouseLedger/mobile/lib/features/transactions/transaction_screens.dart:523:48
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#618e2 relayoutBoundary=up9:
+  creator: Row ← Padding ← Column ← ConstrainedBox ← Align ← ResponsiveContentContainer ←
+    RepaintBoundary ← IndexedSemantics ← _SelectionKeepAlive ←
+    NotificationListener<KeepAliveNotification> ← KeepAlive ← AutomaticKeepAlive ← ⋯
+  parentData: offset=Offset(0.0, 0.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=358.0, 0.0<=h<=Infinity)
+  size: Size(358.0, 17.0)
+  direction: horizontal
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:30 +68 -7: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:30 +68 -7: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Unified Transaction History & Combined History displays all transaction details, preserves Created By identity, and filters by Type & Combined Group (Active + Historical) [E]
+  Test failed. See exception logs above.
+  The test description was: displays all transaction details, preserves Created By identity, and filters by Type & Combined Group (Active + Historical)
+  
+00:30 +69 -7: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:30 +70 -7: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:30 +70 -7: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Edit & Delete Request Workflows EditTransactionRequestScreen requires change + mandatory reason, omits targetMemberId on deposit edits, and prevents double submit
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'edit_request_submit_button'>]: [
+  AppPrimaryButton-[<'edit_request_submit_button'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#28541], _ScrollableScope]),
+]" derived an Offset (Offset(195.0, 1143.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(195.0, 1143.0) is outside the bounds of the root of the render tree, Size(390.0, 844.0).
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#c2ebb relayoutBoundary=up8
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#877ed(_ReusableRenderView#59333), HitTestEntry<HitTestTarget>#60ca5(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart:938:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'edit_request_error_banner'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart:940:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart line 940
+The test description was:
+  EditTransactionRequestScreen requires change + mandatory reason, omits targetMemberId on deposit
+  edits, and prevents double submit
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:30 +70 -8: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:30 +70 -8: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Edit & Delete Request Workflows EditTransactionRequestScreen requires change + mandatory reason, omits targetMemberId on deposit edits, and prevents double submit [E]
+  Test failed. See exception logs above.
+  The test description was: EditTransactionRequestScreen requires change + mandatory reason, omits targetMemberId on deposit edits, and prevents double submit
+  
+00:30 +71 -8: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:30 +71 -8: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates blocks requester AND original creator from approving or rejecting their own request/transaction
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 71 pixels on the right.
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#8d591 DISPOSED OVERFLOWING:
+  creator: MultiChildRenderObjectElement#db136(DEFUNCT) ←
+    SingleChildRenderObjectElement#2fdf3(DEFUNCT) ← SingleChildRenderObjectElement#d9115(DEFUNCT) ←
+    SingleChildRenderObjectElement#4b01e(DEFUNCT) ← StatefulElement#c5059(DEFUNCT) ←
+    StatelessElement#b47d1(DEFUNCT) ← SingleChildRenderObjectElement#1c9b5(DEFUNCT) ←
+    InheritedElement#c6509(DEFUNCT) ← StatelessElement#4966e(DEFUNCT) ←
+    SingleChildRenderObjectElement#8c202(DEFUNCT) ← SingleChildRenderObjectElement#6e058(DEFUNCT) ←
+    _InheritedNotifierElement<FocusNode>#68ec6(DEFUNCT) ← ⋯
+  parentData: offset=Offset(0.0, 14.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=302.0, 0.0<=h<=Infinity)
+  size: Size(302.0, 20.0)
+  direction: horizontal
+  mainAxisAlignment: start
+  mainAxisSize: min
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 71 pixels on the right.
+
+The relevant error-causing widget was:
+  Row
+  Row:file:///home/runner/work/HouseLedger/HouseLedger/mobile/lib/core/widgets/app_buttons.dart:228:14
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#2e294 relayoutBoundary=up26 OVERFLOWING:
+  creator: Row ← Align ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← ⋯
+  parentData: offset=Offset(0.0, 14.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=302.0, 0.0<=h<=Infinity)
+  size: Size(302.0, 20.0)
+  direction: horizontal
+  mainAxisAlignment: start
+  mainAxisSize: min
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2938:68)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1267:63)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1441:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1449:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#19     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#20     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#21     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#22     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#23     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#24     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#25     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#26     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#27     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#28     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#29     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#30     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#31     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#32     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#33     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#34     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#35     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#36     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#37     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#38     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#39     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#40     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#41     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#42     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
+#43     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#44     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#45     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#46     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2356:15)
+#47     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:728:14)
+#48     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2343:21)
+#49     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#50     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#51     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#52     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#53     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#54     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#55     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#56     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#57     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#58     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#59     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#60     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#61     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#62     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#63     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#64     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#65     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#66     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#67     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#68     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#69     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#70     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#71     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#72     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
+#73     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#74     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#75     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#76     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2356:15)
+#77     PaintingContext.pushClipPath.<anonymous closure> (package:flutter/src/rendering/object.dart:741:81)
+#78     ClipContext._clipAndPaint (package:flutter/src/painting/clip.dart:33:12)
+#79     ClipContext.clipPathAndPaint (package:flutter/src/painting/clip.dart:45:5)
+#80     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:741:7)
+#81     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2343:21)
+#82     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#83     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#84     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#85     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#86     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#87     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#88     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#89     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#90     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#91     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#92     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#93     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#94     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#95     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#96     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#97     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#98     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#99     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#100    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#101    PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+#102    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+#103    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#104    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#105    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#106    RenderSliverMultiBoxAdaptor.paint (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:741:17)
+#107    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#108    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#109    RenderSliverEdgeInsetsPadding.paint (package:flutter/src/rendering/sliver_padding.dart:270:15)
+#110    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#111    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#112    RenderViewportBase._paintContents (package:flutter/src/rendering/viewport.dart:996:17)
+#113    PaintingContext.pushLayer (package:flutter/src/rendering/object.dart:523:12)
+#114    PaintingContext.pushClipRect (package:flutter/src/rendering/object.dart:590:7)
+#115    RenderViewportBase.paint (package:flutter/src/rendering/viewport.dart:971:38)
+#116    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#117    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#118    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#119    PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+#120    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+#121    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#122    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#123    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#124    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#125    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#126    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#127    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#128    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#129    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#130    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#131    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#132    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#133    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#134    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#135    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#136    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#137    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#138    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#139    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#140    RenderTransform.paint (package:flutter/src/rendering/proxy_box.dart:2752:17)
+#141    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#142    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#143    RenderClipRect.paint (package:flutter/src/rendering/proxy_box.dart:1658:17)
+#144    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#145    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#146    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#147    RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
+#148    RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
+#149    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#150    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#151    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#152    RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
+#153    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#154    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#155    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#156    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#157    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#158    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#159    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#160    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
+#161    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
+#162    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
+#163    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#164    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#165    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#166    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#167    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#168    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#169    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#170    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#171    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#172    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1326:31)
+#173    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1336:15)
+#174    AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2546:31)
+#175    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#176    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+#177    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+#178    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+#180    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#181    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+#182    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#184    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#185    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#186    _pumpTestApp (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart:716:16)
+<asynchronous suspension>
+#187    main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart:1026:9)
+<asynchronous suspension>
+#188    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#189    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1441:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1449:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#19     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#20     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#21     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#22     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#23     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#24     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#25     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#26     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#27     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#28     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#29     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#30     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#31     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#32     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#33     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#34     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#35     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#36     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#37     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#38     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#39     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#40     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#41     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#42     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
+#43     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#44     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#45     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#46     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2356:15)
+#47     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:728:14)
+#48     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2343:21)
+#49     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#50     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#51     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#52     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#53     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#54     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#55     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#56     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#57     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#58     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#59     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#60     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#61     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#62     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#63     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#64     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#65     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#66     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#67     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#68     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#69     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#70     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#71     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#72     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
+#73     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#74     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#75     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#76     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2356:15)
+#77     PaintingContext.pushClipPath.<anonymous closure> (package:flutter/src/rendering/object.dart:741:81)
+#78     ClipContext._clipAndPaint (package:flutter/src/painting/clip.dart:33:12)
+#79     ClipContext.clipPathAndPaint (package:flutter/src/painting/clip.dart:45:5)
+#80     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:741:7)
+#81     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2343:21)
+#82     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#83     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#84     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#85     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#86     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#87     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#88     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+#89     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#90     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#91     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#92     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#93     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#94     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#95     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#96     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#97     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#98     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#99     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#100    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#101    PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+#102    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+#103    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#104    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#105    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#106    RenderSliverMultiBoxAdaptor.paint (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:741:17)
+#107    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#108    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#109    RenderSliverEdgeInsetsPadding.paint (package:flutter/src/rendering/sliver_padding.dart:270:15)
+#110    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#111    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#112    RenderViewportBase._paintContents (package:flutter/src/rendering/viewport.dart:996:17)
+#113    PaintingContext.pushLayer (package:flutter/src/rendering/object.dart:523:12)
+#114    PaintingContext.pushClipRect (package:flutter/src/rendering/object.dart:590:7)
+#115    RenderViewportBase.paint (package:flutter/src/rendering/viewport.dart:971:38)
+#116    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#117    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#118    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#119    PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+#120    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+#121    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#122    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#123    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#124    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#125    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#126    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#127    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#128    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#129    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#130    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#131    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#132    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#133    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#134    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#135    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#136    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#137    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#138    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#139    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#140    RenderTransform.paint (package:flutter/src/rendering/proxy_box.dart:2752:17)
+#141    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#142    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#143    RenderClipRect.paint (package:flutter/src/rendering/proxy_box.dart:1658:17)
+#144    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#145    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#146    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#147    RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
+#148    RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
+#149    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#150    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#151    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+#152    RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
+#153    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#154    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#155    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#156    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#157    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#158    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#159    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#160    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
+#161    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
+#162    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
+#163    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#164    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#165    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#166    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#167    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+#168    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+#169    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+#170    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+#171    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+#172    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1326:31)
+#173    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1336:15)
+#174    AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2546:31)
+#175    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#176    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+#177    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+#178    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+#180    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#181    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+#182    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#184    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#185    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#186    _pumpTestApp (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart:716:16)
+<asynchronous suspension>
+#187    main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart:1026:9)
+<asynchronous suspension>
+#188    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#189    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (4) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:30 +71 -9: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:30 +71 -9: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates blocks requester AND original creator from approving or rejecting their own request/transaction [E]
+  Test failed. See exception logs above.
+  The test description was: blocks requester AND original creator from approving or rejecting their own request/transaction
+  
+00:31 +71 -9: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates allows eligible peer to approve via confirmation dialog, transitions to Decision Audit, and reacts to Socket.IO
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 71 pixels on the right.
+
+The relevant error-causing widget was:
+  Row
+  Row:file:///home/runner/work/HouseLedger/HouseLedger/mobile/lib/core/widgets/app_buttons.dart:228:14
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#d5b3c relayoutBoundary=up26 OVERFLOWING:
+  creator: Row ← Align ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← ⋯
+  parentData: offset=Offset(0.0, 14.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=302.0, 0.0<=h<=Infinity)
+  size: Size(302.0, 20.0)
+  direction: horizontal
+  mainAxisAlignment: start
+  mainAxisSize: min
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +71 -10: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:31 +71 -10: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates allows eligible peer to approve via confirmation dialog, transitions to Decision Audit, and reacts to Socket.IO [E]
+  Test failed. See exception logs above.
+  The test description was: allows eligible peer to approve via confirmation dialog, transitions to Decision Audit, and reacts to Socket.IO
+  
+Warning: At least one test in this suite creates an HttpClient. When running a test suite that uses
+TestWidgetsFlutterBinding, all HTTP requests will return status code 400, and no network request
+will actually be made. Any test expecting a real network connection and status code will fail.
+To test code that needs an HttpClient, provide your own HttpClient implementation to the code under
+test, so that your test can consistently provide a testable response to the code under test.
+00:31 +71 -10: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates PendingApprovalRequestsScreen displays Pending and History tabs accurately
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 11 pixels on the right.
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#ce2f0 DISPOSED OVERFLOWING:
+  creator: MultiChildRenderObjectElement#8439b(DEFUNCT) ← MultiChildRenderObjectElement#67d78(DEFUNCT)
+    ← SingleChildRenderObjectElement#8b080(DEFUNCT) ← SingleChildRenderObjectElement#88397(DEFUNCT) ←
+    StatefulElement#e4832(DEFUNCT) ← StatelessElement#fbc1e(DEFUNCT) ←
+    SingleChildRenderObjectElement#a6a49(DEFUNCT) ← InheritedElement#b07ef(DEFUNCT) ←
+    StatelessElement#93a03(DEFUNCT) ← SingleChildRenderObjectElement#9af47(DEFUNCT) ←
+    SingleChildRenderObjectElement#13d60(DEFUNCT) ←
+    _InheritedNotifierElement<FocusNode>#58c8d(DEFUNCT) ← ⋯
+  parentData: offset=Offset(0.0, 0.0); flex=null; fit=null (can use size)
+  constraints: BoxConstraints(0.0<=w<=326.0, 0.0<=h<=Infinity)
+  size: Size(326.0, 21.0)
+  direction: horizontal
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +71 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:31 +71 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/transactions_approvals_phase14_6_test.dart: Phase 14.6 — Peer Governance, Approval Decisions & Real-Time Updates PendingApprovalRequestsScreen displays Pending and History tabs accurately [E]
+  Test failed. See exception logs above.
+  The test description was: PendingApprovalRequestsScreen displays Pending and History tabs accurately
+  
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2938:68)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1267:63)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     _defaultTestExceptionReporter (package:flutter_test/src/test_exception_reporter.dart:29:16)
+#12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     _defaultTestExceptionReporter (package:flutter_test/src/test_exception_reporter.dart:29:16)
+#12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +72 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:32 +73 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:32 +74 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:32 +75 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:32 +76 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:32 +77 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:32 +78 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+00:32 +79 -11: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+10:11 +79 -12: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions [E]
+  TimeoutException after 0:10:00.000000: Test timed out after 10 minutes.
+  dart:isolate  _RawReceivePort._handleMessage
+  
+10:11 +79 -12: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Notifications, Activity Log & Responsive Dark Mode NotificationsScreen filters by category, deep-links Combined Group alert, marks all read, and shows Activity Log
+10:11 +80 -12: /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Notifications, Activity Log & Responsive Dark Mode MonthlyFinancialSummaryScreen & AdminPanelScreen render cleanly in Tablet Dark Mode
+10:12 +81 -12: Some tests failed.
+
+Failing tests:
+  /home/runner/work/HouseLedger/HouseLedger/mobile/test/auth_phase14_2_test.dart: Phase 14.2 — Logout Confirmation Dialog Cancel preserves session; Confirm revokes session and clears secure tokens
+  /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Admin Panel, Household Settings & Role-Based Navigation GoRouter blocks non-Admin from /admin, locks passwordChangeRequired, and handles expired sessions
+  /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Member Details & Combined Group Details CombinedGroupDashboardScreen hides Deposit button for UNCOMBINED group & shows historical notice
+  /home/runner/work/HouseLedger/HouseLedger/mobile/test/profile_admin_navigation_phase14_7_test.dart: Phase 14.7 — Profile Screen views profile, updates name & phone, toggles theme, and opens logout dialog
+  ... and 8 more
+Error: Process completed with exit code 1.
+0s

@@ -964,6 +964,7 @@ void main() {
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
+          key: UniqueKey(),
           container: container,
           child: Consumer(
             builder: (context, ref, _) => MaterialApp.router(

@@ -478,10 +478,14 @@ void main() {
       );
 
       await tester.ensureVisible(find.byKey(const Key('add_deposit_submit_button')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('add_deposit_submit_button')));
       await tester.pump();
       // Rapid second tap must be ignored
-      await tester.tap(find.byKey(const Key('add_deposit_submit_button')));
+      await tester.tap(
+        find.byKey(const Key('add_deposit_submit_button')),
+        warnIfMissed: false,
+      );
       await tester.pump();
 
       expect(repo.createDepositCalls, 1);

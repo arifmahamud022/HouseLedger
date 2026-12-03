@@ -233,42 +233,49 @@ class _CombinedGroupDashboardScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Monthly Carry-Forward', style: theme.textTheme.titleMedium),
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      tooltip: 'Previous month',
-                                      icon: const Icon(Icons.chevron_left_rounded),
-                                      onPressed: () => setState(
-                                        () => _selectedMonth =
-                                            CurrencyFormatter.shiftYearMonth(_selectedMonth, -1),
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: AppSpacing.xs,
+                                runSpacing: AppSpacing.xxs,
+                                children: [
+                                  Text('Monthly Carry-Forward', style: theme.textTheme.titleMedium),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        tooltip: 'Previous month',
+                                        icon: const Icon(Icons.chevron_left_rounded),
+                                        onPressed: () => setState(
+                                          () => _selectedMonth =
+                                              CurrencyFormatter.shiftYearMonth(_selectedMonth, -1),
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      CurrencyFormatter.formatYearMonth(_selectedMonth),
-                                      style: theme.textTheme.titleSmall,
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Next month',
-                                      icon: const Icon(Icons.chevron_right_rounded),
-                                      onPressed: _selectedMonth
-                                                  .compareTo(CurrencyFormatter.currentYearMonth()) <
-                                              0
-                                          ? () => setState(
-                                                () => _selectedMonth =
-                                                    CurrencyFormatter.shiftYearMonth(
-                                                  _selectedMonth,
-                                                  1,
-                                                ),
-                                              )
-                                          : null,
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                      Text(
+                                        CurrencyFormatter.formatYearMonth(_selectedMonth),
+                                        style: theme.textTheme.titleSmall,
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Next month',
+                                        icon: const Icon(Icons.chevron_right_rounded),
+                                        onPressed: _selectedMonth
+                                                    .compareTo(CurrencyFormatter.currentYearMonth()) <
+                                                0
+                                            ? () => setState(
+                                                  () => _selectedMonth =
+                                                      CurrencyFormatter.shiftYearMonth(
+                                                    _selectedMonth,
+                                                    1,
+                                                  ),
+                                                )
+                                            : null,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Row(

@@ -315,11 +315,13 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> logout() async {
     state = state.copyWith(isBusy: true, clearError: true);
     final refreshToken = await _storage.getRefreshToken();
+    if (!mounted) return;
     if (state.status == AuthStatus.authenticated) {
       try {
         await _authRepo.logout(refreshToken);
       } catch (_) {}
     }
+    if (!mounted) return;
     await forceLogoutLocal();
   }
 
@@ -331,12 +333,20 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   Future<void> forceLogoutLocal({String? errorMessage}) async {
-    await _socketSub?.cancel();
+    final socketSub = _socketSub;
     _socketSub = null;
-    await _socketAuthErrSub?.cancel();
+    if (socketSub != null) {
+      unawaited(socketSub.cancel());
+    }
+    final authErrSub = _socketAuthErrSub;
     _socketAuthErrSub = null;
+    if (authErrSub != null) {
+      unawaited(authErrSub.cancel());
+    }
+    if (!mounted) return;
     _ref.read(socketServiceProvider).disconnect();
     await _storage.clearTokens();
+    if (!mounted) return;
     _invalidateLedgerProviders();
     state = AuthState(
       status: AuthStatus.unauthenticated,

@@ -267,20 +267,21 @@ class _ApprovalRequestCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StatusPill(
                 label: request.requestType,
                 backgroundColor: request.isEdit ? semantic.pendingTint : semantic.negativeTint,
                 foregroundColor: request.isEdit ? semantic.pendingText : semantic.negativeText,
               ),
-              const SizedBox(width: AppSpacing.xs),
               StatusPill(
                 label: request.status,
                 backgroundColor: statusBg,
                 foregroundColor: statusFg,
               ),
-              const Spacer(),
               if (request.isPending)
                 StatusPill(
                   label: canDecide ? 'You Can Review' : 'Awaiting Peer',

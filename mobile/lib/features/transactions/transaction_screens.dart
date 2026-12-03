@@ -520,22 +520,28 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
                                     children: [
                                       Padding(
                                         padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                                        child: Row(
-                                          children: [
-                                            Text(
-                                              '${_items!.length} ${_items!.length == 1 ? 'transaction' : 'transactions'}',
-                                              style: Theme.of(context).textTheme.bodySmall,
-                                            ),
-                                            const Spacer(),
-                                            if (selectedGroup != null)
-                                              AppTextActionButton(
-                                                label: 'Open Group Dashboard',
-                                                icon: Icons.open_in_new_rounded,
-                                                onPressed: () => context.push(
-                                                  AppRoutes.combinedGroupDashboard(selectedGroup.id),
-                                                ),
+                                        child: SizedBox(
+                                          width: double.infinity,
+                                          child: Wrap(
+                                            alignment: WrapAlignment.spaceBetween,
+                                            crossAxisAlignment: WrapCrossAlignment.center,
+                                            spacing: AppSpacing.xs,
+                                            runSpacing: AppSpacing.xxs,
+                                            children: [
+                                              Text(
+                                                '${_items!.length} ${_items!.length == 1 ? 'transaction' : 'transactions'}',
+                                                style: Theme.of(context).textTheme.bodySmall,
                                               ),
-                                          ],
+                                              if (selectedGroup != null)
+                                                AppTextActionButton(
+                                                  label: 'Open Group Dashboard',
+                                                  icon: Icons.open_in_new_rounded,
+                                                  onPressed: () => context.push(
+                                                    AppRoutes.combinedGroupDashboard(selectedGroup.id),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                       AppSurfaceCard(

@@ -232,7 +232,13 @@ class AppTextActionButton extends StatelessWidget {
             Icon(icon, size: 16),
             const SizedBox(width: AppSpacing.xxs),
           ],
-          Text(label),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );
