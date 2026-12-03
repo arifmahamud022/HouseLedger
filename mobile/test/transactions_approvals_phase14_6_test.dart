@@ -494,7 +494,7 @@ final _sampleGroups = <CombinedGroupModel>[
   ),
 ];
 
-final _txExpenseActive = TransactionModel(
+const _txExpenseActive = TransactionModel(
   id: 'tx-exp-1',
   type: 'EXPENSE',
   status: 'ACTIVE',
@@ -508,7 +508,7 @@ final _txExpenseActive = TransactionModel(
   paidByName: 'Tariq Islam',
   createdByUserId: 'u-farhan',
   createdByName: 'Farhan Admin',
-  shares: const [
+  shares: [
     ExpenseShareModel(memberId: 'm-1', memberName: 'Farhan Admin', sharePaisa: 30000),
     ExpenseShareModel(memberId: 'm-2', memberName: 'Tariq Islam', sharePaisa: 30000),
     ExpenseShareModel(memberId: 'm-3', memberName: 'Nadia Reviewer', sharePaisa: 30000),
@@ -580,7 +580,7 @@ const _txReversedExpense = TransactionModel(
   reversedAt: '2026-03-06T14:00:00.000Z',
 );
 
-final _pendingEditRequest = ApprovalRequestModel(
+const _pendingEditRequest = ApprovalRequestModel(
   id: 'req-edit-1',
   transactionId: 'tx-exp-1',
   requestType: 'EDIT',
@@ -590,14 +590,14 @@ final _pendingEditRequest = ApprovalRequestModel(
   requesterName: 'Tariq Islam',
   originalCreatorUserId: 'u-farhan',
   originalCreatorName: 'Farhan Admin',
-  originalSnapshot: const {
+  originalSnapshot: {
     'title': 'Weekly Groceries',
     'amountPaisa': 90000,
     'effectiveDate': '2026-03-10',
     'paidByName': 'Tariq Islam',
     'description': 'Rice, lentils, and vegetables',
   },
-  proposedChanges: const {
+  proposedChanges: {
     'amountPaisa': 95000,
   },
   reviewerName: '',
@@ -607,7 +607,7 @@ final _pendingEditRequest = ApprovalRequestModel(
   createdAt: '2026-03-11T09:00:00.000Z',
 );
 
-final _resolvedDeleteRequest = ApprovalRequestModel(
+const _resolvedDeleteRequest = ApprovalRequestModel(
   id: 'req-del-1',
   transactionId: 'tx-rev-1',
   requestType: 'DELETE',
@@ -617,7 +617,7 @@ final _resolvedDeleteRequest = ApprovalRequestModel(
   requesterName: 'Tariq Islam',
   originalCreatorUserId: 'u-nadia',
   originalCreatorName: 'Nadia Reviewer',
-  originalSnapshot: const {
+  originalSnapshot: {
     'title': 'Duplicate Water Bill',
     'amountPaisa': 40000,
     'effectiveDate': '2026-03-05',

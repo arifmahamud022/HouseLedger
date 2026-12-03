@@ -563,7 +563,7 @@ class _MemberDetailsScreenState extends ConsumerState<MemberDetailsScreen> {
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                       child: LoadingStateView(message: 'Loading member transactions…'),
                     ),
-                    error: (err, _) => AppInlineBanner(
+                    error: (err, _) => const AppInlineBanner(
                       tone: AppBannerTone.warning,
                       message: 'Unable to load member transactions right now.',
                     ),

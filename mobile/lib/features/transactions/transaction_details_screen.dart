@@ -412,7 +412,7 @@ class _TransactionDetailsBody extends StatelessWidget {
               // Approval & Audit History
               if (details.requests.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
-                AppSectionHeader(
+                const AppSectionHeader(
                   title: 'Approval History',
                   subtitle: 'Peer-reviewed edit and reversal audit trail',
                 ),

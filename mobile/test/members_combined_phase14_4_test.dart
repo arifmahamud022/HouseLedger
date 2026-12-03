@@ -208,7 +208,7 @@ const _memberUser = AuthUserProfile(
   joiningDate: '2026-01-01',
 );
 
-final _memberA = const MemberModel(
+const _memberA = MemberModel(
   id: 'm-1',
   userId: 'u-admin',
   displayName: 'Farhan Admin',
@@ -225,7 +225,7 @@ final _memberA = const MemberModel(
   activeCombinedGroupId: 'cg-1',
 );
 
-final _memberB = const MemberModel(
+const _memberB = MemberModel(
   id: 'm-2',
   userId: 'u-2',
   displayName: 'Tariq Islam',
@@ -242,7 +242,7 @@ final _memberB = const MemberModel(
   activeCombinedGroupId: 'cg-1',
 );
 
-final _memberC = const MemberModel(
+const _memberC = MemberModel(
   id: 'm-3',
   userId: 'u-member',
   displayName: 'Nadia Rahman',
@@ -258,7 +258,7 @@ final _memberC = const MemberModel(
   currentBalancePaisa: 350000,
 );
 
-final _memberD = const MemberModel(
+const _memberD = MemberModel(
   id: 'm-4',
   userId: 'u-4',
   displayName: 'Rafiq Hasan',

@@ -517,8 +517,11 @@ class HouseLedgerRepository {
             parser: (data) {
               final map = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
               final items = (map['items'] as List<dynamic>? ?? const [])
-                  .map((e) =>
-                      NotificationModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
+                  .map(
+                    (e) => NotificationModel.fromJson(
+                      Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
+                    ),
+                  )
                   .toList(growable: false);
               final pagination = map['pagination'] is Map<dynamic, dynamic>
                   ? Map<String, dynamic>.from(map['pagination'] as Map<dynamic, dynamic>)

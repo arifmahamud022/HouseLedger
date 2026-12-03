@@ -160,7 +160,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  AppInlineBanner(
+                  const AppInlineBanner(
                     tone: AppBannerTone.info,
                     icon: Icons.verified_user_outlined,
                     message:
