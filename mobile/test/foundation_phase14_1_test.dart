@@ -35,15 +35,6 @@ void main() {
       expect(AppConfig.receiveTimeout.inSeconds, greaterThan(0));
       expect(AppConfig.sendTimeout.inSeconds, greaterThan(0));
     });
-    test('resolves platform-appropriate development loopback host for Android and iOS', () {
-      expect(AppConfig.developmentLoopbackHostFor(TargetPlatform.android), '10.0.2.2');
-      expect(AppConfig.developmentLoopbackHostFor(TargetPlatform.iOS), '127.0.0.1');
-      expect(AppConfig.developmentLoopbackHostFor(TargetPlatform.macOS), '127.0.0.1');
-      expect(
-        AppConfig.developmentLoopbackHostFor(TargetPlatform.android, isWeb: true),
-        '127.0.0.1',
-      );
-    });
   });
 
   group('Theme, Colors & Tabular Typography', () {
@@ -62,15 +53,6 @@ void main() {
       expect(darkSemantic, isNotNull);
       expect(lightSemantic!.positiveText, AppColors.emeraldPositive);
       expect(darkSemantic!.positiveText, AppColors.emeraldPositiveDark);
-
-      expect(
-        light.pageTransitionsTheme.builders[TargetPlatform.iOS],
-        isA<CupertinoPageTransitionsBuilder>(),
-      );
-      expect(
-        light.pageTransitionsTheme.builders[TargetPlatform.android],
-        isA<ZoomPageTransitionsBuilder>(),
-      );
     });
 
     test('SocketService pauses cleanly for background and triggers resync on foreground resume', () {

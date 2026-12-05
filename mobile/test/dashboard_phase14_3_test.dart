@@ -889,5 +889,101 @@ void main() {
       expect(notification.isRead, isFalse);
       expect(notification.title, 'Grocery Added');
     });
+
+    testWidgets(
+      'displays Your Current Balance card showing Combined Group balance when combined and negative balance clearly when in deficit',
+      (tester) async {
+        final storage = _InMemoryTokenStorage();
+        await storage.saveTokens(accessToken: 'tok', refreshToken: 'ref');
+        final socket = _TestSocketService();
+
+        // 1. Combined Admin (m-1 in cg-1 Farhan & Tariq) sees Combined Group balance (৳6,000)
+        final combinedPayload = _sampleDashboardBackendJson();
+        combinedPayload['viewerBalance'] = {
+          'entityType': 'COMBINED_GROUP',
+          'id': 'cg-1',
+          'name': 'Farhan & Tariq',
+          'isCombined': true,
+          'memberCount': 2,
+          'memberIds': ['m-1', 'm-2'],
+          'totalDepositsPaisa': 1200000,
+          'totalExpensePayerCreditPaisa': 0,
+          'totalExpenseSharePaisa': 600000,
+          'currentBalancePaisa': 600000,
+        };
+        final combinedRepo = _FakeLedgerRepository(
+          onFetchDashboard: () async => HouseholdDashboardData.fromJson(combinedPayload),
+        );
+        final combinedContainer = ProviderContainer(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(storage),
+            socketServiceProvider.overrideWithValue(socket),
+            authRepositoryProvider.overrideWithValue(_FakeAuthRepository(_adminProfile)),
+            repositoryProvider.overrideWithValue(combinedRepo),
+          ],
+        );
+        addTearDown(combinedContainer.dispose);
+        await combinedContainer.read(authControllerProvider.notifier).restoreSession();
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: combinedContainer,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const MainDashboardScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('dashboard_your_current_balance_card')), findsOneWidget);
+        expect(find.text('Your Current Balance'), findsOneWidget);
+        expect(find.text('Farhan & Tariq · Combined Group (2 shares)'), findsOneWidget);
+
+        // 2. Ungrouped Member with negative balance (-৳500) sees Deficit badge & accurate negative amount
+        final deficitPayload = _sampleDashboardBackendJson();
+        deficitPayload['viewerBalance'] = {
+          'entityType': 'MEMBER',
+          'id': 'm-3',
+          'name': 'Nadia Rahman',
+          'isCombined': false,
+          'memberCount': 1,
+          'memberIds': ['m-3'],
+          'totalDepositsPaisa': 50000,
+          'totalExpensePayerCreditPaisa': 0,
+          'totalExpenseSharePaisa': 100000,
+          'currentBalancePaisa': -50000,
+        };
+        final deficitRepo = _FakeLedgerRepository(
+          onFetchDashboard: () async => HouseholdDashboardData.fromJson(deficitPayload),
+        );
+        final deficitContainer = ProviderContainer(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(storage),
+            socketServiceProvider.overrideWithValue(socket),
+            authRepositoryProvider.overrideWithValue(_FakeAuthRepository(_memberProfile)),
+            repositoryProvider.overrideWithValue(deficitRepo),
+          ],
+        );
+        addTearDown(deficitContainer.dispose);
+        await deficitContainer.read(authControllerProvider.notifier).restoreSession();
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: deficitContainer,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const MainDashboardScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('dashboard_your_current_balance_card')), findsOneWidget);
+        expect(find.text('Your Current Balance'), findsOneWidget);
+        expect(find.text('-৳500'), findsOneWidget);
+        expect(find.text('Deficit'), findsOneWidget);
+      },
+    );
   });
 }

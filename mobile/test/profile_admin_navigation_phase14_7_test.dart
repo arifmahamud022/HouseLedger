@@ -820,8 +820,11 @@ void main() {
       expect(find.byKey(const Key('combined_group_add_deposit_button')), findsOneWidget);
       expect(find.byKey(const Key('combined_group_manage_button')), findsOneWidget);
       expect(find.text('ACTIVE'), findsOneWidget);
+      expect(find.text('Combined Members'), findsOneWidget);
+      expect(find.byKey(const Key('combined_member_identity_m-1')), findsOneWidget);
+      expect(find.text('Tap a member to inspect their individual dashboard'), findsNothing);
 
-      // Uncombined group for Admin -> hides + Deposit and shows historical banner
+      // Uncombined group for Admin -> hides + Deposit, shows historical banner, and restores individual dashboard links
       await _pumpIsolatedScreen(
         tester,
         home: const CombinedGroupDashboardScreen(groupId: 'grp-uncombined'),
@@ -831,7 +834,47 @@ void main() {
       expect(find.byKey(const Key('combined_group_add_deposit_button')), findsNothing);
       expect(find.byKey(const Key('combined_group_manage_button')), findsNothing);
       expect(find.text('UNCOMBINED'), findsOneWidget);
+      expect(find.byKey(const Key('uncombined_member_tile_m-2')), findsOneWidget);
       expect(find.textContaining('historical transactions are preserved'), findsOneWidget);
+    });
+
+    testWidgets('MoreMenuScreen and ProfileScreen route combined user to Combined Dashboard and show Combined Group balance',
+        (tester) async {
+      final pushedRoutes = <String>[];
+      final repo = _FakePhase147Repository(
+        household: _household,
+        members: _sampleMembers,
+        groups: _sampleGroups,
+        memberTransactions: _sampleTransactions,
+        notifications: _sampleNotifications,
+        auditLogs: _sampleAuditLogs,
+      );
+
+      // _adminProfile is m-1, which belongs to grp-active (Farhan & Tariq, balance ৳9,000)
+      await _pumpIsolatedScreen(
+        tester,
+        home: const MoreMenuScreen(),
+        currentUser: _adminProfile,
+        repo: repo,
+        pushedRoutes: pushedRoutes,
+      );
+      expect(find.text('My Combined Dashboard'), findsOneWidget);
+      expect(find.text('My Personal Dashboard'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('more_menu_personal_dashboard_tile')));
+      await tester.pumpAndSettle();
+      expect(pushedRoutes, contains('/combined-groups/grp-active/dashboard'));
+
+      await _pumpIsolatedScreen(
+        tester,
+        home: const ProfileScreen(),
+        currentUser: _adminProfile,
+        repo: repo,
+        pushedRoutes: pushedRoutes,
+      );
+      expect(find.text('Open My Combined Dashboard'), findsOneWidget);
+      expect(find.text('Open My Personal Dashboard'), findsNothing);
+      expect(find.textContaining('Combined Group Balance'), findsOneWidget);
     });
   });
 

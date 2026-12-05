@@ -28,6 +28,10 @@ class MoreMenuScreen extends ConsumerWidget {
     final user = auth.user;
     final isAdmin = auth.isAdmin;
     final unread = ref.watch(notificationsProvider).valueOrNull?.unreadCount ?? 0;
+    final dashboard = ref.watch(dashboardProvider).valueOrNull;
+    final activeGroup = dashboard?.findActiveCombinedGroupForMember(user?.membershipId);
+    final activeCombinedGroupId = activeGroup?.id ??
+        (user?.isCombined == true ? user!.activeCombinedGroupId : null);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final semantic = context.semanticColors;
@@ -73,17 +77,36 @@ class MoreMenuScreen extends ConsumerWidget {
                         ListTile(
                           key: const Key('more_menu_personal_dashboard_tile'),
                           leading: Icon(
-                            Icons.person_search_outlined,
+                            activeCombinedGroupId != null && activeCombinedGroupId.isNotEmpty
+                                ? Icons.groups_2_outlined
+                                : Icons.person_search_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('My Personal Dashboard'),
-                          subtitle: const Text('View your carry-forward balance & history'),
+                          title: Text(
+                            activeCombinedGroupId != null && activeCombinedGroupId.isNotEmpty
+                                ? 'My Combined Dashboard'
+                                : 'My Personal Dashboard',
+                          ),
+                          subtitle: Text(
+                            activeCombinedGroupId != null && activeCombinedGroupId.isNotEmpty
+                                ? (activeGroup != null
+                                    ? '${activeGroup.name} · Combined balance & history'
+                                    : 'View your combined group balance & history')
+                                : 'View your carry-forward balance & history',
+                          ),
                           trailing: Icon(
                             Icons.chevron_right_rounded,
                             color: colorScheme.onSurfaceVariant,
                           ),
-                          onTap: () =>
-                              context.push(AppRoutes.memberDashboard(user.membershipId!)),
+                          onTap: () {
+                            if (activeCombinedGroupId != null && activeCombinedGroupId.isNotEmpty) {
+                              context.push(
+                                AppRoutes.combinedGroupDashboard(activeCombinedGroupId),
+                              );
+                            } else {
+                              context.push(AppRoutes.memberDashboard(user.membershipId!));
+                            }
+                          },
                         ),
                         const Divider(indent: 16, endIndent: 16),
                       ],

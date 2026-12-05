@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/fintech_widgets.dart';
+import '../dashboard/combined_group_dashboard_screen.dart';
 import '../dashboard/dashboard_widgets.dart';
 import '../shared/models/ledger_models.dart';
 import '../shared/providers/app_providers.dart';
@@ -39,6 +40,11 @@ class _IndividualMemberDashboardScreenState
     final currency = auth.user?.household?.currencySymbol ?? '৳';
     final args = (memberId: widget.memberId, yearMonth: _selectedMonth);
     final dashboardAsync = ref.watch(memberDashboardProvider(args));
+    final resolvedCombinedGroupId = dashboardAsync.valueOrNull?.effectiveCombinedGroupId;
+    if (resolvedCombinedGroupId != null && resolvedCombinedGroupId.isNotEmpty) {
+      return CombinedGroupDashboardScreen(groupId: resolvedCombinedGroupId);
+    }
+
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
     final colorScheme = theme.colorScheme;

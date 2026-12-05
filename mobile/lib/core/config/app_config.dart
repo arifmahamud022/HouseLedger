@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 /// Supported deployment environments for the HouseLedger Flutter client.
 enum AppEnvironment {
   development,
@@ -25,7 +23,7 @@ enum AppEnvironment {
 /// Environment-specific runtime configuration injected via `--dart-define`.
 ///
 /// Examples:
-/// - Local Android emulator / iOS simulator (development):
+/// - Local Android emulator (development):
 ///   `flutter run --dart-define=APP_ENV=development`
 /// - Production (default — Vercel + MongoDB Atlas HTTPS backend):
 ///   `flutter run --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://house-ledger-weld.vercel.app/api/v1 --dart-define=SOCKET_URL=https://house-ledger-weld.vercel.app`
@@ -56,29 +54,13 @@ class AppConfig {
   static bool get isProduction => environment == AppEnvironment.production;
   static bool get enableNetworkLogging => !isProduction;
 
-  /// Resolves the local development loopback host per platform:
-  /// Android emulator uses `10.0.2.2`, whereas iOS Simulator & desktop use `127.0.0.1`.
-  @visibleForTesting
-  static String developmentLoopbackHostFor(
-    TargetPlatform platform, {
-    bool isWeb = false,
-  }) {
-    if (!isWeb && platform == TargetPlatform.android) {
-      return '10.0.2.2';
-    }
-    return '127.0.0.1';
-  }
-
-  static String get _developmentLoopbackHost =>
-      developmentLoopbackHostFor(defaultTargetPlatform, isWeb: kIsWeb);
-
   static String get apiBaseUrl {
     if (_apiBaseUrlOverride.isNotEmpty) {
       return _trimTrailingSlash(_apiBaseUrlOverride);
     }
     switch (environment) {
       case AppEnvironment.development:
-        return 'http://$_developmentLoopbackHost:5000/api/v1';
+        return 'http://10.0.2.2:5000/api/v1';
       case AppEnvironment.staging:
         return 'https://house-ledger-weld.vercel.app/api/v1';
       case AppEnvironment.production:
@@ -92,7 +74,7 @@ class AppConfig {
     }
     switch (environment) {
       case AppEnvironment.development:
-        return 'http://$_developmentLoopbackHost:5000';
+        return 'http://10.0.2.2:5000';
       case AppEnvironment.staging:
         return 'https://house-ledger-weld.vercel.app';
       case AppEnvironment.production:

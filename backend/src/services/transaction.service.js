@@ -687,6 +687,58 @@ export async function getMainHouseholdDashboard(authContext, query = {}) {
       }))
   ];
 
+  const viewerMembershipId = authContext.membershipId ? String(authContext.membershipId) : null;
+  let viewerBalance = null;
+  if (viewerMembershipId) {
+    const viewerGroupEntry = displayBalances.find(
+      (entry) =>
+        entry.entityType === 'COMBINED_GROUP' &&
+        Array.isArray(entry.memberIds) &&
+        entry.memberIds.includes(viewerMembershipId)
+    );
+    if (viewerGroupEntry) {
+      viewerBalance = {
+        ...viewerGroupEntry,
+        isCombined: true,
+        viewerMembershipId
+      };
+    } else {
+      const viewerMemberEntry = displayBalances.find(
+        (entry) => entry.entityType === 'MEMBER' && entry.id === viewerMembershipId
+      );
+      if (viewerMemberEntry) {
+        viewerBalance = {
+          ...viewerMemberEntry,
+          isCombined: false,
+          viewerMembershipId
+        };
+      } else {
+        const viewerSummary = financialSummary.memberSummaries.find(
+          (m) => m.memberId === viewerMembershipId
+        );
+        if (viewerSummary) {
+          viewerBalance = {
+            entityType: 'MEMBER',
+            id: viewerSummary.memberId,
+            name: viewerSummary.displayName,
+            memberCount: 1,
+            memberIds: [viewerSummary.memberId],
+            isActive: viewerSummary.isActive,
+            role: viewerSummary.role,
+            avatarColorIndex: viewerSummary.avatarColorIndex,
+            totalDepositsPaisa: viewerSummary.totalDepositsPaisa,
+            totalExpensePayerCreditPaisa: viewerSummary.totalExpensePayerCreditPaisa,
+            totalExpenseSharePaisa: viewerSummary.totalExpenseSharePaisa,
+            netSettlementTransferPaisa: viewerSummary.netSettlementTransferPaisa,
+            currentBalancePaisa: viewerSummary.currentBalancePaisa,
+            isCombined: false,
+            viewerMembershipId
+          };
+        }
+      }
+    }
+  }
+
   const depositHistory = sortedTransactions
     .filter((tx) => tx.type === TRANSACTION_TYPES.DEPOSIT && tx.status === TRANSACTION_STATUSES.ACTIVE)
     .slice(0, 15)
@@ -723,6 +775,7 @@ export async function getMainHouseholdDashboard(authContext, query = {}) {
     financialSummary,
     combinedGroups,
     displayBalances,
+    viewerBalance,
     reconciliation: {
       isBalanced:
         financialSummary.totalHouseholdBalancePaisa === expectedHouseholdBalancePaisa &&
@@ -894,6 +947,9 @@ export async function getIndividualMemberDashboard(householdId, memberId, option
     timezone: 'UTC',
     memberName: memberSummary.displayName,
     memberSummary,
+    isCombined: Boolean(combinedGroupSummary),
+    combinedDashboardOnly: Boolean(combinedGroupSummary),
+    redirectToCombinedGroupId: combinedGroupSummary ? combinedGroupSummary.id : null,
     activeCombinedGroup: combinedGroupSummary,
     selectedMonth,
     monthlyStatement,

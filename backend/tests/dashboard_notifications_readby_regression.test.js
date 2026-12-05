@@ -940,67 +940,67 @@ describe('Dashboard & Notification readByUserIds Regression Suite (sanitizeFilte
     assert.equal(txHistoryRes.body.data.length, 2);
   });
 
-  it('9. Cross-platform parity: Android and iOS sessions for the same household stay 100% consistent across writes and notification reads', async () => {
-    const androidSessionToken = tokenFor(adminUserId, adminMemberId, ROLES.ADMIN);
-    const iosSessionToken = tokenFor(adminUserId, adminMemberId, ROLES.ADMIN);
-    const iosMemberToken = tokenFor(memberUserId, memberMemberId, ROLES.MEMBER);
+  it('9. Multi-device Android parity: multiple Android sessions for the same household stay 100% consistent across writes and notification reads', async () => {
+    const androidDeviceAToken = tokenFor(adminUserId, adminMemberId, ROLES.ADMIN);
+    const androidDeviceBToken = tokenFor(adminUserId, adminMemberId, ROLES.ADMIN);
+    const androidMemberToken = tokenFor(memberUserId, memberMemberId, ROLES.MEMBER);
 
-    // Expense created from Android client (৳4,000 paid by Nadia Member)
+    // Expense created from Android device A (৳4,000 paid by Nadia Member)
     const createRes = await request(app)
       .post('/api/v1/transactions/expenses')
-      .set('Authorization', `Bearer ${androidSessionToken}`)
+      .set('Authorization', `Bearer ${androidDeviceAToken}`)
       .set('User-Agent', 'Dart/3.4 (Android)')
       .send({
-        title: 'Cross-Platform Grocery',
+        title: 'Multi-Device Grocery',
         amountPaisa: 400000,
         paidByMemberId: String(memberMemberId),
         effectiveDate: '2026-03-15'
       });
     assert.equal(createRes.status, 201);
 
-    // Same user & peer member reading dashboard from iOS client receive identical figures
-    const [androidDash, iosAdminDash, iosMemberDash] = await Promise.all([
+    // Same user & peer member reading dashboard from other Android devices receive identical figures
+    const [deviceADash, deviceBDash, memberDeviceDash] = await Promise.all([
       request(app)
         .get('/api/v1/dashboards/household?yearMonth=2026-03')
-        .set('Authorization', `Bearer ${androidSessionToken}`)
-        .set('User-Agent', 'Dart/3.4 (iOS)'),
+        .set('Authorization', `Bearer ${androidDeviceAToken}`)
+        .set('User-Agent', 'Dart/3.4 (Android)'),
       request(app)
         .get('/api/v1/dashboards/household?yearMonth=2026-03')
-        .set('Authorization', `Bearer ${iosSessionToken}`)
-        .set('User-Agent', 'Dart/3.4 (iOS)'),
+        .set('Authorization', `Bearer ${androidDeviceBToken}`)
+        .set('User-Agent', 'Dart/3.4 (Android)'),
       request(app)
         .get('/api/v1/dashboards/household?yearMonth=2026-03')
-        .set('Authorization', `Bearer ${iosMemberToken}`)
-        .set('User-Agent', 'Dart/3.4 (iOS)')
+        .set('Authorization', `Bearer ${androidMemberToken}`)
+        .set('User-Agent', 'Dart/3.4 (Android)')
     ]);
 
-    assert.equal(androidDash.status, 200);
-    assert.equal(iosAdminDash.status, 200);
-    assert.equal(iosMemberDash.status, 200);
+    assert.equal(deviceADash.status, 200);
+    assert.equal(deviceBDash.status, 200);
+    assert.equal(memberDeviceDash.status, 200);
 
-    assert.deepEqual(androidDash.body.data.financialSummary, iosAdminDash.body.data.financialSummary);
-    assert.deepEqual(androidDash.body.data.financialSummary, iosMemberDash.body.data.financialSummary);
+    assert.deepEqual(deviceADash.body.data.financialSummary, deviceBDash.body.data.financialSummary);
+    assert.deepEqual(deviceADash.body.data.financialSummary, memberDeviceDash.body.data.financialSummary);
 
     // Nadia paid ৳4,000 (+400000 payer credit - 200000 equal share = +200000); Admin = -200000
-    const nadiaSummary = iosMemberDash.body.data.financialSummary.memberSummaries.find(
+    const nadiaSummary = memberDeviceDash.body.data.financialSummary.memberSummaries.find(
       (m) => m.memberId === String(memberMemberId)
     );
-    const adminSummary = iosMemberDash.body.data.financialSummary.memberSummaries.find(
+    const adminSummary = memberDeviceDash.body.data.financialSummary.memberSummaries.find(
       (m) => m.memberId === String(adminMemberId)
     );
     assert.equal(nadiaSummary.currentBalancePaisa, 200000);
     assert.equal(adminSummary.currentBalancePaisa, -200000);
 
-    // Nadia sees 1 unread notification on iOS; marking read on iOS updates read status everywhere
-    assert.equal(iosMemberDash.body.data.unreadNotificationsCount, 1);
+    // Nadia sees 1 unread notification on her Android device; marking read updates status everywhere
+    assert.equal(memberDeviceDash.body.data.unreadNotificationsCount, 1);
     const markAllRes = await request(app)
       .patch('/api/v1/notifications/read-all')
-      .set('Authorization', `Bearer ${iosMemberToken}`);
+      .set('Authorization', `Bearer ${androidMemberToken}`);
     assert.equal(markAllRes.status, 200);
 
     const memberDashReloaded = await request(app)
       .get('/api/v1/dashboards/household?yearMonth=2026-03')
-      .set('Authorization', `Bearer ${iosMemberToken}`);
+      .set('Authorization', `Bearer ${androidMemberToken}`);
     assert.equal(memberDashReloaded.status, 200);
     assert.equal(memberDashReloaded.body.data.unreadNotificationsCount, 0);
   });

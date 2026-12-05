@@ -83,6 +83,7 @@ class MainDashboardScreen extends ConsumerWidget {
         data: (data) => _DashboardBody(
           data: data,
           isAdmin: isAdmin,
+          viewerMembershipId: auth.user?.membershipId,
           onRefresh: () => ref.refresh(dashboardProvider.future),
         ),
       ),
@@ -94,17 +95,20 @@ class _DashboardBody extends StatelessWidget {
   const _DashboardBody({
     required this.data,
     required this.isAdmin,
+    required this.viewerMembershipId,
     required this.onRefresh,
   });
 
   final HouseholdDashboardData data;
   final bool isAdmin;
+  final String? viewerMembershipId;
   final Future<HouseholdDashboardData> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final currency = data.household.currencySymbol;
     final displayBalances = data.resolvedDisplayBalances;
+    final viewerBalance = data.resolveViewerBalance(viewerMembershipId);
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -128,6 +132,20 @@ class _DashboardBody extends StatelessWidget {
                 activeMembersCount: data.activeMembersCount,
                 currencySymbol: currency,
               ),
+              if (viewerBalance != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                YourCurrentBalanceCard(
+                  item: viewerBalance,
+                  currencySymbol: currency,
+                  onTap: () {
+                    if (viewerBalance.isCombinedGroup) {
+                      context.push(AppRoutes.combinedGroupDashboard(viewerBalance.id));
+                    } else {
+                      context.push(AppRoutes.memberDashboard(viewerBalance.id));
+                    }
+                  },
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               DashboardQuickActionsBar(
                 isAdmin: isAdmin,
@@ -150,13 +168,13 @@ class _DashboardBody extends StatelessWidget {
                 compact: (ctx) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    _buildBalancesSection(ctx, displayBalances, currency),
+                    const SizedBox(height: AppSpacing.lg),
                     if (data.currentMonthReport != null) ...[
                       _buildCurrentMonthSection(ctx, data.currentMonthReport!, currency),
                       const SizedBox(height: AppSpacing.lg),
                     ],
                     _buildMonthlyExpenseOverviewSection(ctx, currency),
-                    const SizedBox(height: AppSpacing.lg),
-                    _buildBalancesSection(ctx, displayBalances, currency),
                     const SizedBox(height: AppSpacing.lg),
                     _buildRecentTransactionsSection(ctx, currency),
                   ],

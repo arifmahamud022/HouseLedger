@@ -195,6 +195,145 @@ class _QuickNavChip extends StatelessWidget {
   }
 }
 
+/// Prominent "Your Current Balance" card on the Main Dashboard.
+/// Displays the logged-in user's server-computed balance, or their Combined Group balance
+/// when combined—never exposing a conflicting separate personal balance.
+class YourCurrentBalanceCard extends StatelessWidget {
+  const YourCurrentBalanceCard({
+    super.key,
+    required this.item,
+    required this.currencySymbol,
+    required this.onTap,
+  });
+
+  final DisplayBalanceItem item;
+  final String currencySymbol;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
+    final colorScheme = theme.colorScheme;
+    final isNegative = item.currentBalancePaisa < 0;
+
+    return AppSurfaceCard(
+      key: const Key('dashboard_your_current_balance_card'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              item.isCombinedGroup
+                  ? CombinedGroupAvatar(
+                      members: item.members,
+                      fallbackName: item.name,
+                      size: 40,
+                    )
+                  : MemberAvatar(
+                      name: item.name,
+                      colorIndex: item.avatarColorIndex,
+                      size: 40,
+                    ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Your Current Balance',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (item.isCombinedGroup) ...[
+                          const SizedBox(width: 6),
+                          StatusPill(
+                            label: 'Combined',
+                            backgroundColor: semantic.positiveTint,
+                            foregroundColor: semantic.positiveText,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.isCombinedGroup
+                          ? '${item.name} · Combined Group (${item.memberCount} shares)'
+                          : item.name,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  BalanceAmountText(
+                    key: const Key('dashboard_your_current_balance_amount'),
+                    amountPaisa: item.currentBalancePaisa,
+                    currencySymbol: currencySymbol,
+                    style: AppTypography.titleAmount(),
+                  ),
+                  if (isNegative) ...[
+                    const SizedBox(height: 2),
+                    StatusPill(
+                      label: 'Deficit',
+                      backgroundColor: semantic.negativeTint,
+                      foregroundColor: semantic.negativeText,
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(width: 2),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              Text(
+                'Deposits ${CurrencyFormatter.formatBdt(item.totalDepositsPaisa, symbol: currencySymbol)}',
+                style: theme.textTheme.bodySmall,
+              ),
+              if (item.totalExpensePayerCreditPaisa > 0)
+                Text(
+                  'Payer Credit +${CurrencyFormatter.formatBdt(item.totalExpensePayerCreditPaisa, symbol: currencySymbol)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: semantic.positiveText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              Text(
+                'Shares -${CurrencyFormatter.formatBdt(item.totalExpenseSharePaisa, symbol: currencySymbol)}',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Pending peer-approval alert card shown only when pending requests exist.
 class PendingApprovalsBanner extends StatelessWidget {
   const PendingApprovalsBanner({

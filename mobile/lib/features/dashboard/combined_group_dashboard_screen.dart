@@ -188,38 +188,62 @@ class _CombinedGroupDashboardScreenState
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    const AppSectionHeader(
-                      title: 'Members in Group',
-                      subtitle: 'Tap a member to inspect their individual dashboard',
+                    AppSectionHeader(
+                      title: group.isActive ? 'Combined Members' : 'Members in Group',
+                      subtitle: group.isActive
+                          ? 'Shared single Combined Dashboard · Each member counts as 1 individual expense share'
+                          : 'Uncombined · Tap a member to inspect their restored personal dashboard',
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     AppSurfaceCard(
+                      key: const Key('combined_group_members_card'),
                       child: Column(
                         children: [
                           for (var i = 0; i < group.members.length; i++) ...[
-                            ListTile(
-                              onTap: () => context.push(
-                                AppRoutes.memberDashboard(group.members[i].id),
+                            if (group.isActive)
+                              ListTile(
+                                key: Key('combined_member_identity_${group.members[i].id}'),
+                                leading: MemberAvatar(
+                                  name: group.members[i].displayName,
+                                  colorIndex: group.members[i].avatarColorIndex,
+                                ),
+                                title: Text(
+                                  group.members[i].displayName,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                                subtitle: Text(
+                                  'Included in ${group.name} · 1 equal expense share',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                trailing: StatusPill(
+                                  label: 'Combined',
+                                  backgroundColor: semantic.positiveTint,
+                                  foregroundColor: semantic.positiveText,
+                                ),
+                              )
+                            else
+                              ListTile(
+                                key: Key('uncombined_member_tile_${group.members[i].id}'),
+                                onTap: () => context.push(
+                                  AppRoutes.memberDashboard(group.members[i].id),
+                                ),
+                                leading: MemberAvatar(
+                                  name: group.members[i].displayName,
+                                  colorIndex: group.members[i].avatarColorIndex,
+                                ),
+                                title: Text(
+                                  group.members[i].displayName,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                                subtitle: Text(
+                                  'Restored personal dashboard · Tap to view',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                trailing: BalanceAmountText(
+                                  amountPaisa: group.members[i].currentBalancePaisa,
+                                  currencySymbol: currency,
+                                ),
                               ),
-                              leading: MemberAvatar(
-                                name: group.members[i].displayName,
-                                colorIndex: group.members[i].avatarColorIndex,
-                              ),
-                              title: Text(
-                                group.members[i].displayName,
-                                style: theme.textTheme.titleSmall,
-                              ),
-                              subtitle: Text(
-                                'Deposits ${CurrencyFormatter.formatBdt(group.members[i].totalDepositsPaisa, symbol: currency)} · '
-                                'Payer Credit ${CurrencyFormatter.formatBdt(group.members[i].totalExpensePayerCreditPaisa, symbol: currency)} · '
-                                'Shares ${CurrencyFormatter.formatBdt(group.members[i].totalExpenseSharePaisa, symbol: currency)}',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                              trailing: BalanceAmountText(
-                                amountPaisa: group.members[i].currentBalancePaisa,
-                                currencySymbol: currency,
-                              ),
-                            ),
                             if (i < group.members.length - 1)
                               const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
                           ],

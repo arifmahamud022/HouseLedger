@@ -268,7 +268,7 @@ class SocketService {
     return false;
   }
 
-  /// Suspends periodic polling timers cleanly when iOS or Android backgrounds the app.
+  /// Suspends periodic polling timers cleanly when Android backgrounds the app.
   void pauseForBackground() {
     if (_isPausedForBackground) return;
     _isPausedForBackground = true;
@@ -279,7 +279,7 @@ class SocketService {
   }
 
   /// Restores polling or Socket.IO connectivity and triggers an immediate resync
-  /// when the app returns to the foreground on iOS or Android.
+  /// when the app returns to the foreground on Android.
   void resumeFromForeground() {
     if (!_isPausedForBackground) return;
     _isPausedForBackground = false;

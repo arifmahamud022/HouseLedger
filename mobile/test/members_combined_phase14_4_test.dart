@@ -143,6 +143,19 @@ class _FakeMembersRepository extends HouseLedgerRepository {
   }
 
   @override
+  Future<CombinedGroupDashboardData> fetchCombinedGroupDashboard(
+    String groupId, {
+    String? yearMonth,
+  }) async {
+    final g = groups.firstWhere((e) => e.id == groupId);
+    return CombinedGroupDashboardData(
+      selectedMonth: yearMonth ?? '2026-04',
+      combinedGroup: g,
+      transactions: const [],
+    );
+  }
+
+  @override
   Future<CombinedGroupModel> createCombinedGroup({
     required List<String> memberIds,
     String? name,
@@ -419,7 +432,7 @@ void main() {
   });
 
   group('Phase 14.4 — Individual Member Dashboard', () {
-    testWidgets('shows authoritative Combined Group balance without contradicting standalone balance',
+    testWidgets('renders ONLY CombinedGroupDashboardScreen for actively combined members with zero separate personal dashboard',
         (tester) async {
       final repo = _FakeMembersRepository(
         members: [_memberA, _memberB, _memberC],
@@ -429,38 +442,30 @@ void main() {
             memberName: 'Farhan Admin',
             memberSummary: _memberA,
             activeCombinedGroup: _activeGroup,
+            combinedDashboardOnly: true,
+            redirectToCombinedGroupId: _activeGroup.id,
             selectedMonth: '2026-04',
             transactions: const [],
           ),
         },
       );
 
-      var openedGroupRoute = '';
       await _pumpScoped(
         tester: tester,
         child: const IndividualMemberDashboardScreen(memberId: 'm-1'),
         profile: _memberUser,
         repo: repo,
-        extraRoutes: [
-          GoRoute(
-            path: AppRoutes.combinedGroupDashboardPattern,
-            builder: (_, state) {
-              openedGroupRoute = state.uri.toString();
-              return const Scaffold(body: Text('Combined Overview Target'));
-            },
-          ),
-        ],
       );
 
+      expect(find.text('Combined Group Overview'), findsOneWidget);
+      expect(find.text('Combined Current Balance'), findsOneWidget);
       expect(find.text('Farhan & Tariq'), findsOneWidget);
       expect(find.text('৳8,000'), findsOneWidget);
-      expect(find.text('Member Contribution & Share Attribution'), findsOneWidget);
-      // Should NOT display standalone Current Balance headline contradicting ৳8,000
+      expect(find.text('Combined Members'), findsOneWidget);
+      // Must NOT display separate personal dashboard or standalone personal balance
+      expect(find.text('Member Contribution & Share Attribution'), findsNothing);
+      expect(find.text('Tap a member to inspect their individual dashboard'), findsNothing);
       expect(find.text('৳5,000'), findsNothing);
-
-      await tester.tap(find.byKey(const Key('member_combined_group_card_cg-1')));
-      await tester.pumpAndSettle();
-      expect(openedGroupRoute, AppRoutes.combinedGroupDashboard('cg-1'));
     });
 
     testWidgets('shows ungrouped member Current Balance, Deposits, and Expense Share',
@@ -695,6 +700,49 @@ void main() {
       expect(find.text('৳3,000'), findsOneWidget);
       expect(find.text('৳1,000'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AllMembersScreen routes combined members directly to Combined Dashboard and MemberDetailsScreen hides personal financials while combined',
+        (tester) async {
+      final repo = _FakeMembersRepository(
+        members: [_memberA, _memberB, _memberC],
+        groups: [_activeGroup],
+      );
+
+      var openedRoute = '';
+      await _pumpScoped(
+        tester: tester,
+        child: const AllMembersScreen(),
+        profile: _adminUser,
+        repo: repo,
+        extraRoutes: [
+          GoRoute(
+            path: AppRoutes.combinedGroupDashboardPattern,
+            builder: (_, state) {
+              openedRoute = state.uri.toString();
+              return const Scaffold(body: Text('Combined Target'));
+            },
+          ),
+        ],
+      );
+
+      await tester.tap(find.byKey(const Key('all_members_tile_m-1')));
+      await tester.pumpAndSettle();
+      expect(openedRoute, AppRoutes.combinedGroupDashboard('cg-1'));
+
+      // MemberDetailsScreen for combined member hides personal financial totals & personal history
+      await _pumpScoped(
+        tester: tester,
+        child: const MemberDetailsScreen(memberId: 'm-1'),
+        profile: _adminUser,
+        repo: repo,
+      );
+      expect(find.text('Active Combined Group Member'), findsOneWidget);
+      expect(find.text('Current Balance'), findsNothing);
+      expect(find.text('Total Deposits'), findsNothing);
+      expect(find.text('Expense Payer Credits'), findsNothing);
+      expect(find.text('Expense Share'), findsNothing);
+      expect(find.byKey(const Key('member_details_transactions_card')), findsNothing);
     });
   });
 }

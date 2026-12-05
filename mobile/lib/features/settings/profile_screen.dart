@@ -166,26 +166,84 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         const SizedBox(height: AppSpacing.md),
                         const Divider(),
                         const SizedBox(height: AppSpacing.sm),
-                        BalanceAmountText(
-                          amountPaisa: user.currentBalancePaisa,
-                          currencySymbol: currency,
-                          style: AppTypography.titleAmount(),
+                        Builder(
+                          builder: (ctx) {
+                            final dashboard = ref.watch(dashboardProvider).valueOrNull;
+                            final activeGroup =
+                                dashboard?.findActiveCombinedGroupForMember(user.membershipId);
+                            final combinedGroupId = activeGroup?.id ??
+                                (user.isCombined ? user.activeCombinedGroupId : null);
+                            final isCombined =
+                                combinedGroupId != null && combinedGroupId.isNotEmpty;
+
+                            if (isCombined) {
+                              return Column(
+                                children: [
+                                  if (activeGroup != null) ...[
+                                    BalanceAmountText(
+                                      key: const Key('profile_current_balance_amount'),
+                                      amountPaisa: activeGroup.currentBalancePaisa,
+                                      currencySymbol: currency,
+                                      style: AppTypography.titleAmount(),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Combined Group Balance · ${activeGroup.name} (Read-Only)',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(color: semantic.textMuted),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ] else
+                                    StatusPill(
+                                      label: 'Combined Member · Shared Group Balance',
+                                      backgroundColor: semantic.positiveTint,
+                                      foregroundColor: semantic.positiveText,
+                                    ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  AppTextActionButton(
+                                    key: const Key('profile_personal_dashboard_button'),
+                                    label: 'Open My Combined Dashboard',
+                                    icon: Icons.open_in_new_rounded,
+                                    onPressed: () => context.push(
+                                      AppRoutes.combinedGroupDashboard(combinedGroupId),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+
+                            final liveBalance =
+                                dashboard?.resolveViewerBalance(user.membershipId)?.currentBalancePaisa ??
+                                    user.currentBalancePaisa;
+                            return Column(
+                              children: [
+                                BalanceAmountText(
+                                  key: const Key('profile_current_balance_amount'),
+                                  amountPaisa: liveBalance,
+                                  currencySymbol: currency,
+                                  style: AppTypography.titleAmount(),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Current Balance (Server-Calculated · Read-Only)',
+                                  style: theme.textTheme.labelSmall
+                                      ?.copyWith(color: semantic.textMuted),
+                                ),
+                                if (user.membershipId != null && user.membershipId!.isNotEmpty) ...[
+                                  const SizedBox(height: AppSpacing.xs),
+                                  AppTextActionButton(
+                                    key: const Key('profile_personal_dashboard_button'),
+                                    label: 'Open My Personal Dashboard',
+                                    icon: Icons.open_in_new_rounded,
+                                    onPressed: () => context.push(
+                                      AppRoutes.memberDashboard(user.membershipId!),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Current Balance (Server-Calculated · Read-Only)',
-                          style: theme.textTheme.labelSmall?.copyWith(color: semantic.textMuted),
-                        ),
-                        if (user.membershipId != null && user.membershipId!.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          AppTextActionButton(
-                            key: const Key('profile_personal_dashboard_button'),
-                            label: 'Open My Personal Dashboard',
-                            icon: Icons.open_in_new_rounded,
-                            onPressed: () =>
-                                context.push(AppRoutes.memberDashboard(user.membershipId!)),
-                          ),
-                        ],
                       ],
                     ),
                   ),

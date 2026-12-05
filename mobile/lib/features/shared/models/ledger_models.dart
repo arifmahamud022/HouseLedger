@@ -190,6 +190,7 @@ class AuthUserProfile {
   final String? activeCombinedGroupId;
 
   bool get isAdmin => role == 'ADMIN';
+  bool get isCombined => activeCombinedGroupId != null && activeCombinedGroupId!.isNotEmpty;
 
   factory AuthUserProfile.fromJson(Map<String, dynamic> json) {
     final membership = json['membership'] as Map<String, dynamic>?;
@@ -920,6 +921,8 @@ class IndividualMemberDashboardData {
     required this.memberName,
     required this.memberSummary,
     this.activeCombinedGroup,
+    this.combinedDashboardOnly = false,
+    this.redirectToCombinedGroupId,
     required this.selectedMonth,
     this.monthlyStatement,
     this.relevantActivity = const MemberActivitySummary(),
@@ -929,25 +932,42 @@ class IndividualMemberDashboardData {
   final String memberName;
   final MemberModel memberSummary;
   final CombinedGroupModel? activeCombinedGroup;
+  final bool combinedDashboardOnly;
+  final String? redirectToCombinedGroupId;
   final String selectedMonth;
   final MonthlyMemberStatementModel? monthlyStatement;
   final MemberActivitySummary relevantActivity;
   final List<TransactionModel> transactions;
 
-  bool get isInActiveCombinedGroup => activeCombinedGroup != null;
+  bool get isInActiveCombinedGroup =>
+      combinedDashboardOnly ||
+      activeCombinedGroup != null ||
+      (redirectToCombinedGroupId != null && redirectToCombinedGroupId!.isNotEmpty);
+
+  String? get effectiveCombinedGroupId =>
+      (redirectToCombinedGroupId != null && redirectToCombinedGroupId!.isNotEmpty)
+          ? redirectToCombinedGroupId
+          : activeCombinedGroup?.id;
 
   factory IndividualMemberDashboardData.fromJson(Map<String, dynamic> json) {
     final summary = MemberModel.fromJson(
       Map<String, dynamic>.from(json['memberSummary'] as Map<dynamic, dynamic>),
     );
+    final activeGroup = json['activeCombinedGroup'] is Map<dynamic, dynamic>
+        ? CombinedGroupModel.fromJson(
+            Map<String, dynamic>.from(json['activeCombinedGroup'] as Map<dynamic, dynamic>),
+          )
+        : null;
+    final redirectId = json['redirectToCombinedGroupId']?.toString();
     return IndividualMemberDashboardData(
       memberName: (json['memberName'] ?? summary.displayName).toString(),
       memberSummary: summary,
-      activeCombinedGroup: json['activeCombinedGroup'] is Map<dynamic, dynamic>
-          ? CombinedGroupModel.fromJson(
-              Map<String, dynamic>.from(json['activeCombinedGroup'] as Map<dynamic, dynamic>),
-            )
-          : null,
+      activeCombinedGroup: activeGroup,
+      combinedDashboardOnly: json['combinedDashboardOnly'] == true ||
+          json['isCombined'] == true ||
+          activeGroup != null,
+      redirectToCombinedGroupId:
+          (redirectId != null && redirectId.isNotEmpty) ? redirectId : activeGroup?.id,
       selectedMonth: (json['selectedMonth'] ?? '').toString(),
       monthlyStatement: json['monthlyStatement'] is Map<dynamic, dynamic>
           ? MonthlyMemberStatementModel.fromJson(
@@ -1042,6 +1062,7 @@ class HouseholdDashboardData {
     required this.members,
     this.combinedGroups = const [],
     this.displayBalances = const [],
+    this.viewerBalance,
     this.currentMonthReport,
     this.selectedMonth = '',
     this.generatedAt = '',
@@ -1062,6 +1083,7 @@ class HouseholdDashboardData {
   final List<MemberModel> members;
   final List<CombinedGroupModel> combinedGroups;
   final List<DisplayBalanceItem> displayBalances;
+  final DisplayBalanceItem? viewerBalance;
   final MonthlyReportModel? currentMonthReport;
   final String selectedMonth;
   final String generatedAt;
@@ -1076,6 +1098,53 @@ class HouseholdDashboardData {
   List<DisplayBalanceItem> get resolvedDisplayBalances => displayBalances.isNotEmpty
       ? displayBalances
       : members.map(DisplayBalanceItem.fromMember).toList(growable: false);
+
+  /// Finds the active Combined Group containing [membershipId], if any.
+  CombinedGroupModel? findActiveCombinedGroupForMember(String? membershipId) {
+    if (membershipId == null || membershipId.isEmpty) return null;
+    for (final group in combinedGroups) {
+      if (group.isActive && group.memberIds.contains(membershipId)) {
+        return group;
+      }
+    }
+    return null;
+  }
+
+  /// Resolves the logged-in user's authoritative balance card entry from backend data.
+  /// When the user is in an active Combined Group, returns the Combined Group entry
+  /// rather than any separate personal balance.
+  DisplayBalanceItem? resolveViewerBalance(String? membershipId) {
+    if (viewerBalance != null) return viewerBalance;
+    if (membershipId == null || membershipId.isEmpty) return null;
+    final entries = resolvedDisplayBalances;
+    for (final item in entries) {
+      if (item.isCombinedGroup && item.memberIds.contains(membershipId)) {
+        return item;
+      }
+    }
+    for (final item in entries) {
+      if (!item.isCombinedGroup && item.id == membershipId) {
+        return item;
+      }
+    }
+    final activeGroup = findActiveCombinedGroupForMember(membershipId);
+    if (activeGroup != null) {
+      return DisplayBalanceItem(
+        entityType: 'COMBINED_GROUP',
+        id: activeGroup.id,
+        name: activeGroup.name,
+        memberCount: activeGroup.memberCount,
+        memberIds: activeGroup.memberIds,
+        members: activeGroup.members,
+        totalDepositsPaisa: activeGroup.totalDepositsPaisa,
+        totalExpensePayerCreditPaisa: activeGroup.totalExpensePayerCreditPaisa,
+        totalExpenseSharePaisa: activeGroup.totalExpenseSharePaisa,
+        netSettlementTransferPaisa: activeGroup.netSettlementTransferPaisa,
+        currentBalancePaisa: activeGroup.currentBalancePaisa,
+      );
+    }
+    return null;
+  }
 
   factory HouseholdDashboardData.fromJson(Map<String, dynamic> json) {
     final summary = json['financialSummary'] is Map<dynamic, dynamic>
@@ -1140,6 +1209,11 @@ class HouseholdDashboardData {
           .map((e) => CombinedGroupModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(growable: false),
       displayBalances: parsedDisplayBalances,
+      viewerBalance: json['viewerBalance'] is Map<dynamic, dynamic>
+          ? DisplayBalanceItem.fromJson(
+              Map<String, dynamic>.from(json['viewerBalance'] as Map<dynamic, dynamic>),
+            )
+          : null,
       currentMonthReport: json['currentMonthReport'] is Map<dynamic, dynamic>
           ? MonthlyReportModel.fromJson(
               Map<String, dynamic>.from(json['currentMonthReport'] as Map<dynamic, dynamic>),

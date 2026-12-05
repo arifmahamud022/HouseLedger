@@ -123,9 +123,17 @@ class AllMembersScreen extends ConsumerWidget {
                           for (var i = 0; i < members.length; i++) ...[
                             ListTile(
                               key: Key('all_members_tile_${members[i].id}'),
-                              onTap: () => context.push(
-                                AppRoutes.memberDashboard(members[i].id),
-                              ),
+                              onTap: () {
+                                if (members[i].isCombined) {
+                                  context.push(
+                                    AppRoutes.combinedGroupDashboard(
+                                      members[i].activeCombinedGroupId!,
+                                    ),
+                                  );
+                                } else {
+                                  context.push(AppRoutes.memberDashboard(members[i].id));
+                                }
+                              },
                               leading: MemberAvatar(
                                 name: members[i].displayName,
                                 colorIndex: members[i].avatarColorIndex,
@@ -448,7 +456,7 @@ class _MemberDetailsScreenState extends ConsumerState<MemberDetailsScreen> {
                             'Deactivated Date',
                             CurrencyFormatter.formatDisplayDate(member.deactivatedDate),
                           ),
-                        if (!member.isCombined)
+                        if (!member.isCombined) ...[
                           _DetailRow(
                             'Current Balance',
                             CurrencyFormatter.formatBdt(
@@ -456,27 +464,28 @@ class _MemberDetailsScreenState extends ConsumerState<MemberDetailsScreen> {
                               symbol: currency,
                             ),
                           ),
-                        _DetailRow(
-                          'Total Deposits',
-                          CurrencyFormatter.formatBdt(
-                            member.totalDepositsPaisa,
-                            symbol: currency,
+                          _DetailRow(
+                            'Total Deposits',
+                            CurrencyFormatter.formatBdt(
+                              member.totalDepositsPaisa,
+                              symbol: currency,
+                            ),
                           ),
-                        ),
-                        _DetailRow(
-                          'Expense Payer Credits',
-                          CurrencyFormatter.formatBdt(
-                            member.totalExpensePayerCreditPaisa,
-                            symbol: currency,
+                          _DetailRow(
+                            'Expense Payer Credits',
+                            CurrencyFormatter.formatBdt(
+                              member.totalExpensePayerCreditPaisa,
+                              symbol: currency,
+                            ),
                           ),
-                        ),
-                        _DetailRow(
-                          'Expense Share',
-                          CurrencyFormatter.formatBdt(
-                            member.totalExpenseSharePaisa,
-                            symbol: currency,
+                          _DetailRow(
+                            'Expense Share',
+                            CurrencyFormatter.formatBdt(
+                              member.totalExpenseSharePaisa,
+                              symbol: currency,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -557,53 +566,55 @@ class _MemberDetailsScreenState extends ConsumerState<MemberDetailsScreen> {
                       onPressed: () => context.push(AppRoutes.combinedMembersAdmin),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.lg),
-                  AppSectionHeader(
-                    title: 'Transaction History',
-                    subtitle: 'Deposits, shared expenses & transfers involving ${member.displayName}',
-                    actionLabel: 'Full Dashboard',
-                    onAction: () => context.push(AppRoutes.memberDashboard(member.id)),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  memberDashAsync.when(
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                      child: LoadingStateView(message: 'Loading member transactions…'),
+                  if (!member.isCombined) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    AppSectionHeader(
+                      title: 'Transaction History',
+                      subtitle: 'Deposits, shared expenses & transfers involving ${member.displayName}',
+                      actionLabel: 'Full Dashboard',
+                      onAction: () => context.push(AppRoutes.memberDashboard(member.id)),
                     ),
-                    error: (err, _) => const AppInlineBanner(
-                      tone: AppBannerTone.warning,
-                      message: 'Unable to load member transactions right now.',
-                    ),
-                    data: (dashData) {
-                      if (dashData.transactions.isEmpty) {
-                        return const EmptyStateView(
-                          icon: Icons.receipt_long_outlined,
-                          title: 'No member transactions yet',
-                          subtitle: 'Deposits and expense shares for this member will appear here.',
-                        );
-                      }
-                      final recent = dashData.transactions.take(12).toList(growable: false);
-                      return AppSurfaceCard(
-                        key: const Key('member_details_transactions_card'),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < recent.length; i++) ...[
-                              DashboardTransactionTile(
-                                tx: recent[i],
-                                currencySymbol: currency,
-                                overrideSignedAmountPaisa: recent[i].memberSignedImpactPaisa,
-                                onTap: () => context.push(
-                                  AppRoutes.transactionDetails(recent[i].id),
+                    const SizedBox(height: AppSpacing.xs),
+                    memberDashAsync.when(
+                      loading: () => const Padding(
+                        padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                        child: LoadingStateView(message: 'Loading member transactions…'),
+                      ),
+                      error: (err, _) => const AppInlineBanner(
+                        tone: AppBannerTone.warning,
+                        message: 'Unable to load member transactions right now.',
+                      ),
+                      data: (dashData) {
+                        if (dashData.transactions.isEmpty) {
+                          return const EmptyStateView(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'No member transactions yet',
+                            subtitle: 'Deposits and expense shares for this member will appear here.',
+                          );
+                        }
+                        final recent = dashData.transactions.take(12).toList(growable: false);
+                        return AppSurfaceCard(
+                          key: const Key('member_details_transactions_card'),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < recent.length; i++) ...[
+                                DashboardTransactionTile(
+                                  tx: recent[i],
+                                  currencySymbol: currency,
+                                  overrideSignedAmountPaisa: recent[i].memberSignedImpactPaisa,
+                                  onTap: () => context.push(
+                                    AppRoutes.transactionDetails(recent[i].id),
+                                  ),
                                 ),
-                              ),
-                              if (i < recent.length - 1)
-                                const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+                                if (i < recent.length - 1)
+                                  const Divider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+                              ],
                             ],
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ],
               ),
             ),
