@@ -197,7 +197,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Future<void> _handleNotificationTap(NotificationModel n) async {
-    if (!n.isRead) {
+    if (!n.isRead && n.id.isNotEmpty) {
       try {
         await ref.read(repositoryProvider).markNotificationRead(n.id);
         ref.invalidate(notificationsProvider);

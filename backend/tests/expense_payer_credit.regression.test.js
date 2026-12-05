@@ -145,6 +145,7 @@ function makeQuery(resultFn) {
 
   return {
     session() { return this; },
+    populate() { return this; },
     sort(s) { sortSpec = s; return this; },
     skip(n) { skipCount = n; return this; },
     limit(n) { limitCount = n; return this; },
@@ -1288,5 +1289,174 @@ describe('Critical Bug Fix Regression Suite — Expense Payer Credit & Combined 
     assert.equal(grpExp.groupImpact.payerCreditPaisa, 400_000);
     assert.equal(grpExp.groupImpact.combinedSharePaisa, 200_000);
     assert.equal(grpExp.groupImpact.signedImpactPaisa, 200_000);
+  });
+
+  // =========================================================================
+  // SCENARIO 16: /members & /members/:id Live Ledger Consistency (Stale Cache Proof)
+  // =========================================================================
+  it('Scenario 16: GET /members and GET /members/:id compute live 100% payer credit balances matching all dashboards even if cached Membership fields are stale', async () => {
+    // Grocery ৳4,000 paid by B across A, B, C, D
+    const expRes = await request(app)
+      .post('/api/v1/transactions/expenses')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        title: 'Grocery',
+        amountPaisa: 400_000,
+        effectiveDate: '2026-04-05',
+        paidByMemberId: String(memB._id)
+      })
+      .expect(201);
+    const expId = String(expRes.body.data._id);
+
+    // Simulate legacy/stale cached Membership documents in MongoDB where payer credit was never materialized
+    for (const m of store.memberships) {
+      m.totalExpensePayerCreditPaisa = 0;
+      m.currentBalancePaisa = -100_000;
+    }
+
+    const [membersRes, memberBRes, dashRes, memberBDashRes, txDetailRes] = await Promise.all([
+      request(app).get('/api/v1/members').set('Authorization', `Bearer ${tokenA}`).expect(200),
+      request(app).get(`/api/v1/members/${memB._id}`).set('Authorization', `Bearer ${tokenA}`).expect(200),
+      request(app).get('/api/v1/dashboards/household').set('Authorization', `Bearer ${tokenA}`).expect(200),
+      request(app).get(`/api/v1/dashboards/members/${memB._id}`).set('Authorization', `Bearer ${tokenA}`).expect(200),
+      request(app).get(`/api/v1/transactions/${expId}`).set('Authorization', `Bearer ${tokenA}`).expect(200)
+    ]);
+
+    const listMembers = membersRes.body.data;
+    const listA = listMembers.find((m) => m.id === String(memA._id));
+    const listB = listMembers.find((m) => m.id === String(memB._id));
+    const listC = listMembers.find((m) => m.id === String(memC._id));
+    const listD = listMembers.find((m) => m.id === String(memD._id));
+
+    // Exact 4-member Grocery ৳4,000 Paid By B result across /members
+    assert.equal(listA.totalExpensePayerCreditPaisa, 0);
+    assert.equal(listA.totalExpenseSharePaisa, 100_000);
+    assert.equal(listA.currentBalancePaisa, -100_000);
+
+    assert.equal(listB.totalExpensePayerCreditPaisa, 400_000);
+    assert.equal(listB.totalExpenseSharePaisa, 100_000);
+    assert.equal(listB.currentBalancePaisa, 300_000);
+
+    assert.equal(listC.totalExpensePayerCreditPaisa, 0);
+    assert.equal(listC.totalExpenseSharePaisa, 100_000);
+    assert.equal(listC.currentBalancePaisa, -100_000);
+
+    assert.equal(listD.totalExpensePayerCreditPaisa, 0);
+    assert.equal(listD.totalExpenseSharePaisa, 100_000);
+    assert.equal(listD.currentBalancePaisa, -100_000);
+
+    // /members/:id matches /members, household dashboard, member dashboard, and transaction details
+    assert.equal(memberBRes.body.data.totalExpensePayerCreditPaisa, 400_000);
+    assert.equal(memberBRes.body.data.currentBalancePaisa, 300_000);
+    assert.equal(memberBDashRes.body.data.memberSummary.currentBalancePaisa, 300_000);
+    assert.equal(memberBDashRes.body.data.memberSummary.totalExpensePayerCreditPaisa, 400_000);
+
+    const dashB = dashRes.body.data.financialSummary.memberSummaries.find(
+      (m) => m.memberId === String(memB._id)
+    );
+    assert.equal(dashB.currentBalancePaisa, listB.currentBalancePaisa);
+    assert.equal(dashB.totalExpensePayerCreditPaisa, listB.totalExpensePayerCreditPaisa);
+    assert.equal(txDetailRes.body.data.financialBreakdown.payerCreditPaisa, 400_000);
+  });
+
+  // =========================================================================
+  // SCENARIO 17: Approval Date-Edit Re-Validates Unchanged Paid By Eligibility
+  // =========================================================================
+  it('Scenario 17: Approval of expense effectiveDate edit re-validates existing Paid By eligibility inside transaction', async () => {
+    const expRes = await request(app)
+      .post('/api/v1/transactions/expenses')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        title: 'Water Utility',
+        amountPaisa: 400_000,
+        effectiveDate: '2026-04-10',
+        paidByMemberId: String(memB._id)
+      })
+      .expect(201);
+    const expId = String(expRes.body.data._id);
+
+    // Member C proposes moving effectiveDate to 2026-04-05 (valid at submission time)
+    const editReq = await request(app)
+      .post('/api/v1/approvals/edit')
+      .set('Authorization', `Bearer ${tokenC}`)
+      .send({
+        transactionId: expId,
+        reason: 'Bill date was April 5',
+        proposedChanges: { effectiveDate: '2026-04-05' }
+      })
+      .expect(201);
+    const requestId = String(editReq.body.data._id);
+
+    // Before approval, Member B's eligibility window starts later (e.g., 2026-04-08)
+    memberById(memB._id).joiningDate = '2026-04-08';
+
+    await request(app)
+      .post(`/api/v1/approvals/${requestId}/approve`)
+      .set('Authorization', `Bearer ${tokenD}`)
+      .send({ decisionNote: 'Attempt approve' })
+      .expect(400);
+
+    // Original expense & balances remain intact
+    const tx = store.transactions.find((t) => String(t._id) === expId);
+    assert.equal(tx.effectiveDate, '2026-04-10');
+    assert.equal(memberById(memB._id).totalExpensePayerCreditPaisa, 400_000);
+    assert.equal(memberById(memB._id).currentBalancePaisa, 300_000);
+  });
+
+  // =========================================================================
+  // SCENARIO 18: Combined Group Idempotency & payerCombinedGroupId Filter
+  // =========================================================================
+  it('Scenario 18: Repeated identical expense requests with Idempotency-Key credit Combined Group once and match combinedGroupId filter', async () => {
+    const cgRes = await request(app)
+      .post('/api/v1/combined-groups')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ memberIds: [String(memA._id), String(memB._id)], name: 'A+B Household Pair' })
+      .expect(201);
+    const groupId = cgRes.body.data.id;
+
+    const payload = {
+      title: 'Bulk Rice Bag',
+      amountPaisa: 400_000,
+      effectiveDate: '2026-04-12',
+      paidByMemberId: String(memB._id)
+    };
+
+    const first = await request(app)
+      .post('/api/v1/transactions/expenses')
+      .set('Authorization', `Bearer ${tokenC}`)
+      .set('Idempotency-Key', 'cg-idem-grocery-4000')
+      .send(payload)
+      .expect(201);
+
+    const retry = await request(app)
+      .post('/api/v1/transactions/expenses')
+      .set('Authorization', `Bearer ${tokenC}`)
+      .set('Idempotency-Key', 'cg-idem-grocery-4000')
+      .send(payload)
+      .expect(200);
+
+    assert.equal(String(retry.body.data._id), String(first.body.data._id));
+
+    const groupDash = (
+      await request(app)
+        .get(`/api/v1/dashboards/combined-groups/${groupId}`)
+        .set('Authorization', `Bearer ${tokenA}`)
+        .expect(200)
+    ).body.data;
+
+    // Credited ONCE (+400k), deducted 2 shares (-200k) => +200k net
+    assert.equal(groupDash.combinedGroup.totalExpensePayerCreditPaisa, 400_000);
+    assert.equal(groupDash.combinedGroup.totalExpenseSharePaisa, 200_000);
+    assert.equal(groupDash.combinedGroup.currentBalancePaisa, 200_000);
+
+    // Transaction history filter by combinedGroupId returns the expense
+    const txList = (
+      await request(app)
+        .get(`/api/v1/transactions?combinedGroupId=${groupId}`)
+        .set('Authorization', `Bearer ${tokenA}`)
+        .expect(200)
+    ).body.data;
+    assert.equal(txList.length, 1);
+    assert.equal(String(txList[0].payerCombinedGroupId), groupId);
   });
 });

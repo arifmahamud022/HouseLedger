@@ -1,3 +1,15 @@
+int _parseNonNegativeInt(dynamic value) {
+  if (value is num) {
+    final parsed = value.toInt();
+    return parsed < 0 ? 0 : parsed;
+  }
+  if (value is String) {
+    final parsed = int.tryParse(value.trim());
+    if (parsed != null) return parsed < 0 ? 0 : parsed;
+  }
+  return 0;
+}
+
 class HouseholdInfo {
   const HouseholdInfo({
     required this.id,
@@ -1066,29 +1078,53 @@ class HouseholdDashboardData {
       : members.map(DisplayBalanceItem.fromMember).toList(growable: false);
 
   factory HouseholdDashboardData.fromJson(Map<String, dynamic> json) {
-    final summary = Map<String, dynamic>.from(json['financialSummary'] as Map<dynamic, dynamic>);
-    final trendsRaw = (json['monthlyTrends'] ?? json['expenseTrends']) as List<dynamic>? ?? const [];
-    final membersList = (summary['memberSummaries'] as List<dynamic>? ?? const [])
-        .map((e) => MemberModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
+    final summary = json['financialSummary'] is Map<dynamic, dynamic>
+        ? Map<String, dynamic>.from(json['financialSummary'] as Map<dynamic, dynamic>)
+        : const <String, dynamic>{};
+    final householdMap = json['household'] is Map<dynamic, dynamic>
+        ? Map<String, dynamic>.from(json['household'] as Map<dynamic, dynamic>)
+        : const <String, dynamic>{};
+    final trendsRaw = (json['monthlyTrends'] ?? json['expenseTrends']) is List<dynamic>
+        ? (json['monthlyTrends'] ?? json['expenseTrends']) as List<dynamic>
+        : const <dynamic>[];
+    final membersRaw = summary['memberSummaries'] is List<dynamic>
+        ? summary['memberSummaries'] as List<dynamic>
+        : const <dynamic>[];
+    final membersList = membersRaw
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => MemberModel.fromJson(Map<String, dynamic>.from(e)))
         .toList(growable: false);
     final memberJoiningById = {for (final m in membersList) m.id: m.joiningDate};
 
-    final parsedDisplayBalances = (json['displayBalances'] as List<dynamic>? ?? const []).map((e) {
-      final map = Map<String, dynamic>.from(e as Map<dynamic, dynamic>);
-      final id = (map['id'] ?? '').toString();
-      if ((map['joiningDate'] == null || map['joiningDate'].toString().isEmpty) &&
-          memberJoiningById.containsKey(id)) {
-        map['joiningDate'] = memberJoiningById[id];
-      }
-      return DisplayBalanceItem.fromJson(map);
-    }).toList(growable: false);
+    final displayBalancesRaw = json['displayBalances'] is List<dynamic>
+        ? json['displayBalances'] as List<dynamic>
+        : const <dynamic>[];
+    final parsedDisplayBalances = displayBalancesRaw
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) {
+          final map = Map<String, dynamic>.from(e);
+          final id = (map['id'] ?? '').toString();
+          if ((map['joiningDate'] == null || map['joiningDate'].toString().isEmpty) &&
+              memberJoiningById.containsKey(id)) {
+            map['joiningDate'] = memberJoiningById[id];
+          }
+          return DisplayBalanceItem.fromJson(map);
+        })
+        .toList(growable: false);
+
+    final combinedGroupsRaw = json['combinedGroups'] is List<dynamic>
+        ? json['combinedGroups'] as List<dynamic>
+        : const <dynamic>[];
+    final recentTransactionsRaw = json['recentTransactions'] is List<dynamic>
+        ? json['recentTransactions'] as List<dynamic>
+        : const <dynamic>[];
 
     final reconciliation = json['reconciliation'] is Map<dynamic, dynamic>
         ? Map<String, dynamic>.from(json['reconciliation'] as Map<dynamic, dynamic>)
         : null;
 
     return HouseholdDashboardData(
-      household: HouseholdInfo.fromJson(Map<String, dynamic>.from(json['household'] as Map<dynamic, dynamic>)),
+      household: HouseholdInfo.fromJson(householdMap),
       selectedMonth: (json['selectedMonth'] ?? '').toString(),
       generatedAt: (json['generatedAt'] ?? '').toString(),
       totalBalancePaisa: (summary['totalHouseholdBalancePaisa'] as num?)?.toInt() ?? 0,
@@ -1099,8 +1135,9 @@ class HouseholdDashboardData {
       activeMembersCount: (summary['activeMembersCount'] as num?)?.toInt() ?? 0,
       totalMembersCount: (summary['totalMembersCount'] as num?)?.toInt() ?? membersList.length,
       members: membersList,
-      combinedGroups: (json['combinedGroups'] as List<dynamic>? ?? const [])
-          .map((e) => CombinedGroupModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
+      combinedGroups: combinedGroupsRaw
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => CombinedGroupModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(growable: false),
       displayBalances: parsedDisplayBalances,
       currentMonthReport: json['currentMonthReport'] is Map<dynamic, dynamic>
@@ -1109,19 +1146,20 @@ class HouseholdDashboardData {
             )
           : null,
       isBalanced: reconciliation == null || reconciliation['isBalanced'] != false,
-      recentTransactions: (json['recentTransactions'] as List<dynamic>? ?? const [])
-          .map((e) => TransactionModel.fromJson(Map<String, dynamic>.from(e as Map<dynamic, dynamic>)))
+      recentTransactions: recentTransactionsRaw
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => TransactionModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(growable: false),
-      monthlyTrends: trendsRaw.map((e) {
-        final m = Map<String, dynamic>.from(e as Map<dynamic, dynamic>);
+      monthlyTrends: trendsRaw.whereType<Map<dynamic, dynamic>>().map((e) {
+        final m = Map<String, dynamic>.from(e);
         return (
           label: (m['shortLabel'] ?? '').toString(),
           expensesPaisa: (m['totalExpensesPaisa'] as num?)?.toInt() ?? 0,
           depositsPaisa: (m['totalDepositsPaisa'] as num?)?.toInt() ?? 0,
         );
       }).toList(growable: false),
-      pendingRequestsCount: (json['pendingRequestsCount'] as num?)?.toInt() ?? 0,
-      unreadNotificationsCount: (json['unreadNotificationsCount'] as num?)?.toInt() ?? 0,
+      pendingRequestsCount: _parseNonNegativeInt(json['pendingRequestsCount']),
+      unreadNotificationsCount: _parseNonNegativeInt(json['unreadNotificationsCount']),
     );
   }
 }

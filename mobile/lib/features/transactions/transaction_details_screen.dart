@@ -77,9 +77,14 @@ class _TransactionDetailsBody extends StatelessWidget {
   final VoidCallback onChanged;
 
   CombinedGroupModel? _resolveRelatedCombinedGroup(TransactionModel tx) {
-    if (tx.combinedGroupId != null && tx.combinedGroupId!.isNotEmpty) {
+    final explicitGroupId = (tx.combinedGroupId != null && tx.combinedGroupId!.isNotEmpty)
+        ? tx.combinedGroupId
+        : (tx.payerCombinedGroupId != null && tx.payerCombinedGroupId!.isNotEmpty)
+            ? tx.payerCombinedGroupId
+            : null;
+    if (explicitGroupId != null) {
       for (final g in allCombinedGroups) {
-        if (g.id == tx.combinedGroupId) return g;
+        if (g.id == explicitGroupId) return g;
       }
     }
     final memberCandidateId = tx.isDeposit

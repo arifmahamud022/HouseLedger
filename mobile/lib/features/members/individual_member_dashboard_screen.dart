@@ -159,7 +159,7 @@ class _IndividualMemberDashboardScreenState
                             if (activeGroup != null) ...[
                               const SizedBox(height: AppSpacing.xs),
                               Text(
-                                'Individual monthly deposits and expense shares attributed to ${member.displayName}.',
+                                'Individual monthly deposits, payer credits, and expense shares attributed to ${member.displayName}.',
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
@@ -175,6 +175,19 @@ class _IndividualMemberDashboardScreenState
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: AppMetricTile(
+                                    label: 'Month Payer Credit',
+                                    amountPaisa: stmt.monthlyExpensePayerCreditPaisa,
+                                    currencySymbol: currency,
+                                    amountColor: semantic.positiveText,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Row(
+                              children: [
                                 Expanded(
                                   child: AppMetricTile(
                                     label: 'Month Expense Share',

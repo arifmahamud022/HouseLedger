@@ -538,8 +538,11 @@ class _RequestDetailsScreenState extends ConsumerState<RequestDetailsScreen> {
 
     final origPaidByName = (snap['paidByName'] ?? '').toString();
     final proposedPaidById = proposed['paidByMemberId']?.toString();
+    final proposedPaidByLabel = (proposed['paidByName'] ?? '').toString();
     final proposedPaidByName = proposedPaidById != null && proposedPaidById.isNotEmpty
-        ? _resolveMemberName(members, proposedPaidById)
+        ? (proposedPaidByLabel.isNotEmpty
+            ? proposedPaidByLabel
+            : _resolveMemberName(members, proposedPaidById))
         : null;
 
     return ListView(

@@ -500,6 +500,18 @@ export async function approveTransactionRequest(authContext, approvalRequestId, 
           tx.paidByMemberId = updatedPayer._id;
           tx.paidByName = updatedPayer.displayName;
           tx.payerCombinedGroupId = updatedPayer.activeCombinedGroupId || null;
+        } else if (dateChanged && tx.paidByMemberId) {
+          const currentPayer = await Membership.findOne({
+            _id: tx.paidByMemberId,
+            householdId: authContext.householdId
+          })
+            .session(session)
+            .lean();
+          if (!currentPayer || !isMemberEligibleOnDate(currentPayer, tx.effectiveDate)) {
+            throw new ValidationError(
+              `Existing Paid By member (${tx.paidByName || 'Member'}) was not an eligible active member on ${tx.effectiveDate}.`
+            );
+          }
         }
         tx.payerCreditPaisa = tx.amountPaisa;
       }

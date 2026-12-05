@@ -515,20 +515,30 @@ class HouseLedgerRepository {
             ApiEndpoints.notifications,
             queryParameters: {'page': page, 'limit': limit},
             parser: (data) {
-              final map = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
-              final items = (map['items'] as List<dynamic>? ?? const [])
+              final map = data is Map<dynamic, dynamic>
+                  ? Map<String, dynamic>.from(data)
+                  : const <String, dynamic>{};
+              final rawItems = map['items'] is List<dynamic>
+                  ? map['items'] as List<dynamic>
+                  : const <dynamic>[];
+              final items = rawItems
+                  .whereType<Map<dynamic, dynamic>>()
                   .map(
                     (e) => NotificationModel.fromJson(
-                      Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
+                      Map<String, dynamic>.from(e),
                     ),
                   )
                   .toList(growable: false);
               final pagination = map['pagination'] is Map<dynamic, dynamic>
                   ? Map<String, dynamic>.from(map['pagination'] as Map<dynamic, dynamic>)
                   : null;
+              final rawUnread = map['unreadCount'];
+              final parsedUnread = rawUnread is num
+                  ? rawUnread.toInt()
+                  : (rawUnread is String ? int.tryParse(rawUnread.trim()) ?? 0 : 0);
               return (
                 items: items,
-                unreadCount: (map['unreadCount'] as num?)?.toInt() ?? 0,
+                unreadCount: parsedUnread < 0 ? 0 : parsedUnread,
                 meta: PaginationMeta.fromJson(pagination, fallbackCount: items.length),
               );
             },

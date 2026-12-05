@@ -205,8 +205,13 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
     TransactionModel tx,
     List<CombinedGroupModel> groups,
   ) {
-    if (tx.combinedGroupId != null && tx.combinedGroupId!.isNotEmpty) {
-      final explicit = _findGroupById(groups, tx.combinedGroupId);
+    final explicitGroupId = (tx.combinedGroupId != null && tx.combinedGroupId!.isNotEmpty)
+        ? tx.combinedGroupId
+        : (tx.payerCombinedGroupId != null && tx.payerCombinedGroupId!.isNotEmpty)
+            ? tx.payerCombinedGroupId
+            : null;
+    if (explicitGroupId != null) {
+      final explicit = _findGroupById(groups, explicitGroupId);
       if (explicit != null) return explicit;
     }
     final memberCandidateId = tx.isDeposit

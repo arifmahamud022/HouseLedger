@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { runInTransaction } from '../config/database.js';
 import {
   AUDIT_ACTIONS,
@@ -175,7 +176,7 @@ export async function createCombinedGroup(authContext, payload, requestId = '') 
     committed = await withHouseholdFinancialLock(householdId, () =>
       runInTransaction(async (session) => {
         const selectedMembers = await Membership.find({
-          _id: { $in: canonicalIds },
+          _id: mongoose.trusted({ $in: canonicalIds }),
           householdId
         })
           .session(session)
@@ -205,7 +206,7 @@ export async function createCombinedGroup(authContext, payload, requestId = '') 
         const overlappingGroup = await CombinedGroup.findOne({
           householdId,
           status: COMBINED_GROUP_STATUSES.ACTIVE,
-          memberIds: { $in: canonicalIds }
+          memberIds: mongoose.trusted({ $in: canonicalIds })
         })
           .session(session)
           .lean();
@@ -239,7 +240,7 @@ export async function createCombinedGroup(authContext, payload, requestId = '') 
         );
 
         await Membership.updateMany(
-          { _id: { $in: orderedMembers.map((m) => m._id) }, householdId },
+          { _id: mongoose.trusted({ $in: orderedMembers.map((m) => m._id) }), householdId },
           { $set: { activeCombinedGroupId: createdGroup._id } },
           { session }
         );
@@ -443,7 +444,7 @@ export async function uncombineCombinedGroup(authContext, groupId, requestId = '
       await group.save({ session });
 
       await Membership.updateMany(
-        { _id: { $in: group.memberIds }, householdId },
+        { _id: mongoose.trusted({ $in: group.memberIds }), householdId },
         { $set: { activeCombinedGroupId: null } },
         { session }
       );

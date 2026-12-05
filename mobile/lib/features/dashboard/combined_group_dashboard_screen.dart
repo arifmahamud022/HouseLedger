@@ -282,6 +282,40 @@ class _CombinedGroupDashboardScreenState
                               children: [
                                 Expanded(
                                   child: AppMetricTile(
+                                    label: 'Month Deposits',
+                                    amountPaisa: stmt.monthlyDepositsPaisa,
+                                    currencySymbol: currency,
+                                    amountColor: semantic.positiveText,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: AppMetricTile(
+                                    label: 'Month Payer Credit',
+                                    amountPaisa: stmt.monthlyExpensePayerCreditPaisa,
+                                    currencySymbol: currency,
+                                    amountColor: semantic.positiveText,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AppMetricTile(
+                                    label: 'Month Expense Share',
+                                    amountPaisa: stmt.monthlyExpenseSharePaisa,
+                                    currencySymbol: currency,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AppMetricTile(
                                     label: 'Opening',
                                     amountPaisa: stmt.openingBalancePaisa,
                                     currencySymbol: currency,

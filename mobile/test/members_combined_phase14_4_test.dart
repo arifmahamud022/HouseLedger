@@ -663,5 +663,38 @@ void main() {
 
       expect(repo.lastStatusToggle, (memberId: 'm-3', isActive: false));
     });
+
+    testWidgets('MemberDetailsScreen renders Expense Payer Credits row alongside deposits and share',
+        (tester) async {
+      const payerMember = MemberModel(
+        id: 'm-3',
+        userId: 'u-member',
+        displayName: 'Nadia Rahman',
+        email: 'nadia@household.com',
+        phone: '',
+        role: 'MEMBER',
+        isActive: true,
+        joiningDate: '2026-01-01',
+        deactivatedDate: '',
+        avatarColorIndex: 1,
+        totalDepositsPaisa: 0,
+        totalExpensePayerCreditPaisa: 400000,
+        totalExpenseSharePaisa: 100000,
+        currentBalancePaisa: 300000,
+      );
+      final repo = _FakeMembersRepository(members: const [payerMember], groups: const []);
+      await _pumpScoped(
+        tester: tester,
+        child: const MemberDetailsScreen(memberId: 'm-3'),
+        profile: _adminUser,
+        repo: repo,
+      );
+
+      expect(find.text('Expense Payer Credits'), findsOneWidget);
+      expect(find.text('৳4,000'), findsOneWidget);
+      expect(find.text('৳3,000'), findsOneWidget);
+      expect(find.text('৳1,000'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

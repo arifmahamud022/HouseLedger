@@ -12,6 +12,7 @@ import {
   Membership,
   Notification,
   ROLES,
+  Transaction,
   USER_STATUSES,
   User
 } from '../src/models/index.js';
@@ -242,6 +243,7 @@ describe('Phase 13.4 — Admin & Member Account Management APIs, RBAC & Househol
     originals.membershipCreate = Membership.create;
     originals.membershipCountDocuments = Membership.countDocuments;
     originals.householdFindById = Household.findById;
+    originals.transactionFind = Transaction.find;
     originals.notificationCreate = Notification.create;
     originals.auditLogCreate = AuditLog.create;
 
@@ -342,6 +344,7 @@ describe('Phase 13.4 — Admin & Member Account Management APIs, RBAC & Househol
     };
 
     Household.findById = (id) => makeQuery(householdsById.get(String(id)) || null);
+    Transaction.find = () => makeQuery([]);
     Notification.create = async (docs) => {
       const list = Array.isArray(docs) ? docs : [docs];
       return list.map((n) => {
@@ -368,6 +371,7 @@ describe('Phase 13.4 — Admin & Member Account Management APIs, RBAC & Househol
     Membership.create = originals.membershipCreate;
     Membership.countDocuments = originals.membershipCountDocuments;
     Household.findById = originals.householdFindById;
+    Transaction.find = originals.transactionFind;
     Notification.create = originals.notificationCreate;
     AuditLog.create = originals.auditLogCreate;
   });

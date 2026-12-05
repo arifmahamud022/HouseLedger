@@ -10,16 +10,18 @@ import {
   NOTIFICATION_TYPES,
   Notification,
   ROLES,
+  TRANSACTION_STATUSES,
   Transaction,
   USER_STATUSES,
   User,
   generateInviteCode
 } from '../models/index.js';
+import { computeBalancesFromLedger } from './financialEngine.service.js';
 import { SOCKET_EVENTS } from '../socket/socketEvents.js';
 import { disconnectUserSockets, emitHouseholdEvent } from '../socket/socketManager.js';
 import { ConflictError, NotFoundError, ValidationError } from '../utils/AppError.js';
 
-function formatMemberDto(membership, userDoc) {
+function formatMemberDto(membership, userDoc, liveSummary = null) {
   return {
     id: String(membership._id),
     householdId: String(membership.householdId),
@@ -33,11 +35,13 @@ function formatMemberDto(membership, userDoc) {
     deactivatedDate: membership.deactivatedDate || '',
     activeIntervals: Array.isArray(membership.activeIntervals) ? membership.activeIntervals : [],
     avatarColorIndex: membership.avatarColorIndex ?? 0,
-    totalDepositsPaisa: membership.totalDepositsPaisa,
-    totalExpensePayerCreditPaisa: membership.totalExpensePayerCreditPaisa ?? 0,
-    totalExpenseSharePaisa: membership.totalExpenseSharePaisa,
-    netSettlementTransferPaisa: membership.netSettlementTransferPaisa ?? 0,
-    currentBalancePaisa: membership.currentBalancePaisa,
+    totalDepositsPaisa: liveSummary?.totalDepositsPaisa ?? membership.totalDepositsPaisa,
+    totalExpensePayerCreditPaisa:
+      liveSummary?.totalExpensePayerCreditPaisa ?? membership.totalExpensePayerCreditPaisa ?? 0,
+    totalExpenseSharePaisa: liveSummary?.totalExpenseSharePaisa ?? membership.totalExpenseSharePaisa,
+    netSettlementTransferPaisa:
+      liveSummary?.netSettlementTransferPaisa ?? membership.netSettlementTransferPaisa ?? 0,
+    currentBalancePaisa: liveSummary?.currentBalancePaisa ?? membership.currentBalancePaisa,
     activeCombinedGroupId: membership.activeCombinedGroupId ? String(membership.activeCombinedGroupId) : null,
     mustChangePassword: Boolean(userDoc?.mustChangePassword ?? membership.userId?.mustChangePassword),
     createdAt: membership.createdAt,
@@ -47,18 +51,29 @@ function formatMemberDto(membership, userDoc) {
 
 /**
  * Lists all members in the authenticated user's household (shared visibility for Admin & Members).
+ * Computes live balances from active transactions so member balances always match dashboard totals
+ * (including 100% Paid By expense payer credits and equal expense shares).
  */
 export async function listHouseholdMembers(householdId) {
-  const memberships = await Membership.find({ householdId })
-    .populate('userId', 'fullName email phone avatarColorIndex mustChangePassword')
-    .sort({ isActive: -1, displayName: 1 })
-    .lean();
+  const [memberships, activeTransactions] = await Promise.all([
+    Membership.find({ householdId })
+      .populate('userId', 'fullName email phone avatarColorIndex mustChangePassword')
+      .sort({ isActive: -1, displayName: 1 })
+      .lean(),
+    Transaction.find({ householdId, status: TRANSACTION_STATUSES.ACTIVE }).lean()
+  ]);
 
-  return memberships.map((m) => formatMemberDto(m, m.userId));
+  const ledger = computeBalancesFromLedger(memberships, activeTransactions);
+  const summaryByMemberId = new Map(ledger.memberSummaries.map((s) => [s.memberId, s]));
+
+  return memberships.map((m) =>
+    formatMemberDto(m, m.userId, summaryByMemberId.get(String(m._id)) || null)
+  );
 }
 
 /**
- * Returns full details for a single household member (strictly household-scoped).
+ * Returns full details for a single household member (strictly household-scoped)
+ * with live ledger-derived balance totals matching household and member dashboards.
  */
 export async function getHouseholdMemberById(householdId, memberId) {
   const membership = await Membership.findOne({ _id: memberId, householdId })
@@ -69,7 +84,15 @@ export async function getHouseholdMemberById(householdId, memberId) {
     throw new NotFoundError('Household member not found');
   }
 
-  return formatMemberDto(membership, membership.userId);
+  const activeTransactions = await Transaction.find({
+    householdId,
+    status: TRANSACTION_STATUSES.ACTIVE
+  }).lean();
+
+  const ledger = computeBalancesFromLedger([membership], activeTransactions);
+  const liveSummary = ledger.memberSummaries[0] || null;
+
+  return formatMemberDto(membership, membership.userId, liveSummary);
 }
 
 /**
@@ -230,7 +253,7 @@ export async function updateHouseholdMember(authContext, memberId, payload, requ
     if (user && payload.email !== undefined && payload.email !== user.email) {
       const emailTaken = await User.findOne({
         email: payload.email,
-        _id: { $ne: user._id }
+        _id: mongoose.trusted({ $ne: user._id })
       }).session(session);
       if (emailTaken) {
         throw new ConflictError('Email address is already in use by another account');
@@ -338,7 +361,7 @@ export async function setHouseholdMemberStatus(authContext, memberId, { isActive
         householdId: authContext.householdId,
         role: ROLES.ADMIN,
         isActive: true,
-        _id: { $ne: membership._id }
+        _id: mongoose.trusted({ $ne: membership._id })
       }).session(session);
 
       if (otherActiveAdmins === 0) {
@@ -553,7 +576,7 @@ export async function updateAuthenticatedUserProfile(authContext, payload, reque
     if (payload.email !== undefined && payload.email !== user.email) {
       const emailTaken = await User.findOne({
         email: payload.email,
-        _id: { $ne: user._id }
+        _id: mongoose.trusted({ $ne: user._id })
       }).session(session);
       if (emailTaken) {
         throw new ConflictError('Email address is already in use by another account');

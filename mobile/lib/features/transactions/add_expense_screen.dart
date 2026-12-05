@@ -294,11 +294,14 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                                 final groupName = m.activeCombinedGroupId != null
                                     ? groupNameById[m.activeCombinedGroupId]
                                     : null;
-                                final suffix = m.id == auth.user?.membershipId
-                                    ? ' (You)'
-                                    : groupName != null
-                                        ? ' · $groupName'
-                                        : '';
+                                final isYou = m.id == auth.user?.membershipId;
+                                final suffix = isYou && groupName != null
+                                    ? ' (You · $groupName)'
+                                    : isYou
+                                        ? ' (You)'
+                                        : groupName != null
+                                            ? ' · $groupName'
+                                            : '';
                                 return DropdownMenuItem<String>(
                                   value: m.id,
                                   child: Text(

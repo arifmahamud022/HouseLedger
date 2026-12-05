@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { runInTransaction } from '../config/database.js';
 import {
   AUDIT_ACTIONS,
@@ -26,6 +27,7 @@ import {
   recalculateHouseholdBalancesInSession,
   withHouseholdFinancialLock
 } from './financialEngine.service.js';
+import { safeCountUnreadNotifications } from './notification.service.js';
 import { SOCKET_EVENTS } from '../socket/socketEvents.js';
 import { emitHouseholdEvent } from '../socket/socketManager.js';
 import { NotFoundError, ValidationError } from '../utils/AppError.js';
@@ -194,8 +196,9 @@ export async function createDepositTransaction(authContext, payload, idempotency
 
 /**
  * Any authenticated household member (regardless of negative balance) can record a shared expense.
- * Splits equally across eligible active members on `effectiveDate` and preserves an immutable snapshot.
- * `Paid By` is stored separately from `Created By` and creates zero reimbursement credit.
+ * Credits 100% of the expense amount to the selected `Paid By` member (or once to their active Combined Group),
+ * splits equally across eligible active members on `effectiveDate`, and preserves an immutable snapshot.
+ * `Paid By` is stored separately from `Created By`.
  */
 export async function createExpenseTransaction(authContext, payload, idempotencyHeader, requestId = '') {
   const idempotencyKey = payload.idempotencyKey || idempotencyHeader || undefined;
@@ -433,9 +436,10 @@ export async function listHouseholdTransactions(householdId, query = {}) {
   if (status) filter.status = status;
   if (yearMonth) filter.yearMonth = yearMonth;
   if (startDate || endDate) {
-    filter.effectiveDate = {};
-    if (startDate) filter.effectiveDate.$gte = startDate;
-    if (endDate) filter.effectiveDate.$lte = endDate;
+    const dateRange = {};
+    if (startDate) dateRange.$gte = startDate;
+    if (endDate) dateRange.$lte = endDate;
+    filter.effectiveDate = mongoose.trusted(dateRange);
   }
   if (memberId) {
     andClauses.push({
@@ -454,15 +458,17 @@ export async function listHouseholdTransactions(householdId, query = {}) {
     if (!group) {
       throw new NotFoundError('Combined group not found');
     }
+    const memberIdsFilter = mongoose.trusted({ $in: group.memberIds });
     andClauses.push({
       $or: [
         { combinedGroupId: group._id },
-        { targetMemberId: { $in: group.memberIds } },
-        { paidByMemberId: { $in: group.memberIds } },
-        { createdByMemberId: { $in: group.memberIds } },
-        { fromMemberId: { $in: group.memberIds } },
-        { toMemberId: { $in: group.memberIds } },
-        { 'shares.memberId': { $in: group.memberIds } }
+        { payerCombinedGroupId: group._id },
+        { targetMemberId: memberIdsFilter },
+        { paidByMemberId: memberIdsFilter },
+        { createdByMemberId: memberIdsFilter },
+        { fromMemberId: memberIdsFilter },
+        { toMemberId: memberIdsFilter },
+        { 'shares.memberId': memberIdsFilter }
       ]
     });
   }
@@ -636,7 +642,7 @@ export async function getMainHouseholdDashboard(authContext, query = {}) {
         .lean(),
       Transaction.find({ householdId }).sort({ effectiveDate: -1, createdAt: -1 }).lean(),
       ApprovalRequest.countDocuments({ householdId, status: REQUEST_STATUSES.PENDING }),
-      Notification.countDocuments({ householdId, readByUserIds: { $ne: authContext.userId } })
+      safeCountUnreadNotifications(householdId, authContext.userId)
     ]);
 
   const sortedTransactions = [...allTransactions].sort((a, b) => compareTransactions(a, b, 'newest'));

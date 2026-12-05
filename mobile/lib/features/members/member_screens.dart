@@ -464,6 +464,13 @@ class _MemberDetailsScreenState extends ConsumerState<MemberDetailsScreen> {
                           ),
                         ),
                         _DetailRow(
+                          'Expense Payer Credits',
+                          CurrencyFormatter.formatBdt(
+                            member.totalExpensePayerCreditPaisa,
+                            symbol: currency,
+                          ),
+                        ),
+                        _DetailRow(
                           'Expense Share',
                           CurrencyFormatter.formatBdt(
                             member.totalExpenseSharePaisa,

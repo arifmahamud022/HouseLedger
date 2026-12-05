@@ -864,5 +864,30 @@ void main() {
       expect(find.text('Recent Transactions'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    test('parses dashboard and notifications safely when optional notification fields are missing, null, or negative', () {
+      final payload = _sampleDashboardBackendJson();
+      payload['unreadNotificationsCount'] = null;
+      payload['pendingRequestsCount'] = -2;
+
+      final dashboardWithNull = HouseholdDashboardData.fromJson(payload);
+      expect(dashboardWithNull.unreadNotificationsCount, 0);
+      expect(dashboardWithNull.pendingRequestsCount, 0);
+      expect(dashboardWithNull.household.name, 'Greenview Flat 4B');
+
+      payload.remove('unreadNotificationsCount');
+      final dashboardWithoutField = HouseholdDashboardData.fromJson(payload);
+      expect(dashboardWithoutField.unreadNotificationsCount, 0);
+
+      final notification = NotificationModel.fromJson({
+        '_id': '67d1234567890abcdef12345',
+        'title': 'Grocery Added',
+        'message': 'Expense recorded',
+        'readByUserIds': null,
+      });
+      expect(notification.id, '67d1234567890abcdef12345');
+      expect(notification.isRead, isFalse);
+      expect(notification.title, 'Grocery Added');
+    });
   });
 }
