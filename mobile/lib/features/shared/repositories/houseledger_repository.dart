@@ -21,7 +21,7 @@ class HouseLedgerRepository {
   }) =>
       _api.post(
         '/auth/login',
-        data: {'email': email, 'password': password, 'deviceInfo': 'flutter-android'},
+        data: {'email': email, 'password': password, 'deviceInfo': 'flutter-mobile'},
         parser: (data) {
           final map = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
           return (

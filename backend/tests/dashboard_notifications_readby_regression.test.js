@@ -939,4 +939,69 @@ describe('Dashboard & Notification readByUserIds Regression Suite (sanitizeFilte
     assert.equal(txHistoryRes.status, 200);
     assert.equal(txHistoryRes.body.data.length, 2);
   });
+
+  it('9. Cross-platform parity: Android and iOS sessions for the same household stay 100% consistent across writes and notification reads', async () => {
+    const androidSessionToken = tokenFor(adminUserId, adminMemberId, ROLES.ADMIN);
+    const iosSessionToken = tokenFor(adminUserId, adminMemberId, ROLES.ADMIN);
+    const iosMemberToken = tokenFor(memberUserId, memberMemberId, ROLES.MEMBER);
+
+    // Expense created from Android client (৳4,000 paid by Nadia Member)
+    const createRes = await request(app)
+      .post('/api/v1/transactions/expenses')
+      .set('Authorization', `Bearer ${androidSessionToken}`)
+      .set('User-Agent', 'Dart/3.4 (Android)')
+      .send({
+        title: 'Cross-Platform Grocery',
+        amountPaisa: 400000,
+        paidByMemberId: String(memberMemberId),
+        effectiveDate: '2026-03-15'
+      });
+    assert.equal(createRes.status, 201);
+
+    // Same user & peer member reading dashboard from iOS client receive identical figures
+    const [androidDash, iosAdminDash, iosMemberDash] = await Promise.all([
+      request(app)
+        .get('/api/v1/dashboards/household?yearMonth=2026-03')
+        .set('Authorization', `Bearer ${androidSessionToken}`)
+        .set('User-Agent', 'Dart/3.4 (iOS)'),
+      request(app)
+        .get('/api/v1/dashboards/household?yearMonth=2026-03')
+        .set('Authorization', `Bearer ${iosSessionToken}`)
+        .set('User-Agent', 'Dart/3.4 (iOS)'),
+      request(app)
+        .get('/api/v1/dashboards/household?yearMonth=2026-03')
+        .set('Authorization', `Bearer ${iosMemberToken}`)
+        .set('User-Agent', 'Dart/3.4 (iOS)')
+    ]);
+
+    assert.equal(androidDash.status, 200);
+    assert.equal(iosAdminDash.status, 200);
+    assert.equal(iosMemberDash.status, 200);
+
+    assert.deepEqual(androidDash.body.data.financialSummary, iosAdminDash.body.data.financialSummary);
+    assert.deepEqual(androidDash.body.data.financialSummary, iosMemberDash.body.data.financialSummary);
+
+    // Nadia paid ৳4,000 (+400000 payer credit - 200000 equal share = +200000); Admin = -200000
+    const nadiaSummary = iosMemberDash.body.data.financialSummary.memberSummaries.find(
+      (m) => m.memberId === String(memberMemberId)
+    );
+    const adminSummary = iosMemberDash.body.data.financialSummary.memberSummaries.find(
+      (m) => m.memberId === String(adminMemberId)
+    );
+    assert.equal(nadiaSummary.currentBalancePaisa, 200000);
+    assert.equal(adminSummary.currentBalancePaisa, -200000);
+
+    // Nadia sees 1 unread notification on iOS; marking read on iOS updates read status everywhere
+    assert.equal(iosMemberDash.body.data.unreadNotificationsCount, 1);
+    const markAllRes = await request(app)
+      .patch('/api/v1/notifications/read-all')
+      .set('Authorization', `Bearer ${iosMemberToken}`);
+    assert.equal(markAllRes.status, 200);
+
+    const memberDashReloaded = await request(app)
+      .get('/api/v1/dashboards/household?yearMonth=2026-03')
+      .set('Authorization', `Bearer ${iosMemberToken}`);
+    assert.equal(memberDashReloaded.status, 200);
+    assert.equal(memberDashReloaded.body.data.unreadNotificationsCount, 0);
+  });
 });

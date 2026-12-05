@@ -332,6 +332,19 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
+  /// Pauses background sync timers and triggers a clean resync when returning to foreground
+  /// on iOS and Android so cross-device updates appear immediately.
+  void onAppLifecycleChanged({required bool isResumed}) {
+    if (!mounted || state.status != AuthStatus.authenticated) return;
+    final socket = _ref.read(socketServiceProvider);
+    if (isResumed) {
+      socket.resumeFromForeground();
+      _invalidateLedgerProviders();
+    } else {
+      socket.pauseForBackground();
+    }
+  }
+
   Future<void> forceLogoutLocal({String? errorMessage}) async {
     final socketSub = _socketSub;
     _socketSub = null;

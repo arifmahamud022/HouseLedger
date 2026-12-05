@@ -12,11 +12,53 @@ void main() {
   runApp(const ProviderScope(child: HouseLedgerApp()));
 }
 
-class HouseLedgerApp extends ConsumerWidget {
+class HouseLedgerApp extends ConsumerStatefulWidget {
   const HouseLedgerApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HouseLedgerApp> createState() => _HouseLedgerAppState();
+}
+
+class _HouseLedgerAppState extends ConsumerState<HouseLedgerApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(authControllerProvider.notifier).onAppLifecycleChanged(isResumed: true);
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      ref.read(authControllerProvider.notifier).onAppLifecycleChanged(isResumed: false);
+    }
+  }
+
+  Widget _dismissKeyboardWrapper(BuildContext context, Widget? child) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        final currentFocus = FocusManager.instance.primaryFocus;
+        if (currentFocus != null && !currentFocus.hasPrimaryFocus) {
+          currentFocus.unfocus();
+        } else {
+          currentFocus?.unfocus();
+        }
+      },
+      child: child ?? const SizedBox.shrink(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
@@ -28,8 +70,11 @@ class HouseLedgerApp extends ConsumerWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: themeMode,
+        builder: _dismissKeyboardWrapper,
         home: const Scaffold(
-          body: LoadingStateView(message: 'Restoring household session…'),
+          body: SafeArea(
+            child: LoadingStateView(message: 'Restoring household session…'),
+          ),
         ),
       );
     }
@@ -40,6 +85,7 @@ class HouseLedgerApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
+      builder: _dismissKeyboardWrapper,
       routerConfig: router,
     );
   }

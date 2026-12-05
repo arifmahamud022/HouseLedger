@@ -1,0 +1,106 @@
+name: Build & Verify HouseLedger iOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build-flutter-ios.yml'
+
+jobs:
+  build-ios:
+    name: Analyze, Test & Build iOS (macOS + Xcode)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verify iOS project configuration is intact
+        working-directory: mobile
+        run: |
+          test -f ios/Podfile
+          test -f ios/Runner/Info.plist
+          test -f ios/Runner/PrivacyInfo.xcprivacy
+          test -f ios/Runner.xcodeproj/project.pbxproj
+          grep -q 'com.houseledger.mobile' ios/Runner.xcodeproj/project.pbxproj
+          grep -q "platform :ios, '13.0'" ios/Podfile
+
+      - name: Install Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Run Flutter static analysis & tests (blocking quality gate)
+        working-directory: mobile
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test --reporter expanded
+
+      - name: Install CocoaPods dependencies
+        working-directory: mobile/ios
+        run: pod install --repo-update
+
+      - name: Build Unsigned iOS Release App (Production Backend Verification)
+        working-directory: mobile
+        env:
+          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://house-ledger-weld.vercel.app/api/v1' }}
+          SOCKET_URL: ${{ vars.PRODUCTION_SOCKET_URL || 'https://house-ledger-weld.vercel.app' }}
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define=APP_ENV=production \
+            --dart-define="API_BASE_URL=${API_BASE_URL}" \
+            --dart-define="SOCKET_URL=${SOCKET_URL}"
+          test -d build/ios/iphoneos/Runner.app
+
+      - name: Build Signed IPA (only when Apple Developer signing secrets are configured)
+        if: ${{ secrets.APPLE_CERTIFICATE_BASE64 != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_PROVISIONING_PROFILE_BASE64 != '' && secrets.APPLE_TEAM_ID != '' }}
+        working-directory: mobile
+        env:
+          API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL || 'https://house-ledger-weld.vercel.app/api/v1' }}
+          SOCKET_URL: ${{ vars.PRODUCTION_SOCKET_URL || 'https://house-ledger-weld.vercel.app' }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD || 'ci-temp-keychain' }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          CERT_PATH="$RUNNER_TEMP/distribution.p12"
+          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+
+          printf '%s' "$APPLE_CERTIFICATE_BASE64" | tr -d '[:space:]' | base64 --decode > "$CERT_PATH"
+          printf '%s' "$APPLE_PROVISIONING_PROFILE_BASE64" | tr -d '[:space:]' | base64 --decode > "$PROFILE_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/"
+
+          sed "s/YOUR_APPLE_TEAM_ID/${APPLE_TEAM_ID}/g" ios/ExportOptions.example.plist > ios/ExportOptions.plist
+
+          flutter build ipa --release \
+            --export-options-plist=ios/ExportOptions.plist \
+            --dart-define=APP_ENV=production \
+            --dart-define="API_BASE_URL=${API_BASE_URL}" \
+            --dart-define="SOCKET_URL=${SOCKET_URL}"
+
+          rm -f ios/ExportOptions.plist "$CERT_PATH" "$PROFILE_PATH"
+
+      - name: Upload Signed IPA artifact (when built)
+        if: ${{ secrets.APPLE_CERTIFICATE_BASE64 != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_PROVISIONING_PROFILE_BASE64 != '' && secrets.APPLE_TEAM_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: HouseLedger-iOS-IPA
+          path: mobile/build/ios/ipa/*.ipa
+          retention-days: 30

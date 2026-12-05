@@ -43,7 +43,10 @@ class SocketService {
 
   SocketConnectionStatus _status = SocketConnectionStatus.disconnected;
   void Function()? _lastReconnectFallback;
+  String? _lastAccessToken;
   String? _lastEventAt;
+  bool _isPausedForBackground = false;
+  bool _wasPollingBeforePause = false;
 
   Stream<RealtimeEvent> get events => _controller.stream;
   Stream<SocketConnectionStatus> get connectionStatus => _statusController.stream;
@@ -111,8 +114,11 @@ class SocketService {
 
   void connect({required String accessToken, void Function()? onReconnectFallback}) {
     disconnect();
+    _lastAccessToken = accessToken;
     _lastReconnectFallback = onReconnectFallback;
     _consecutiveConnectErrors = 0;
+    _isPausedForBackground = false;
+    _wasPollingBeforePause = false;
 
     // Vercel Serverless does not host persistent WebSockets; use clean periodic REST auto-sync
     // instead of spinning in an infinite reconnect error loop.
@@ -262,7 +268,43 @@ class SocketService {
     return false;
   }
 
+  /// Suspends periodic polling timers cleanly when iOS or Android backgrounds the app.
+  void pauseForBackground() {
+    if (_isPausedForBackground) return;
+    _isPausedForBackground = true;
+    _wasPollingBeforePause = _status == SocketConnectionStatus.polling;
+    if (_wasPollingBeforePause) {
+      _stopPollingFallback();
+    }
+  }
+
+  /// Restores polling or Socket.IO connectivity and triggers an immediate resync
+  /// when the app returns to the foreground on iOS or Android.
+  void resumeFromForeground() {
+    if (!_isPausedForBackground) return;
+    _isPausedForBackground = false;
+
+    if (_wasPollingBeforePause || isServerlessHost(AppConfig.socketUrl)) {
+      _wasPollingBeforePause = false;
+      _startPollingFallback();
+      _lastReconnectFallback?.call();
+      return;
+    }
+
+    if (_socket != null && !_socket!.connected) {
+      _socket!.connect();
+    } else if (_socket == null && _lastAccessToken != null && _lastAccessToken!.isNotEmpty) {
+      connect(
+        accessToken: _lastAccessToken!,
+        onReconnectFallback: _lastReconnectFallback,
+      );
+    }
+    _lastReconnectFallback?.call();
+  }
+
   void disconnect() {
+    _isPausedForBackground = false;
+    _wasPollingBeforePause = false;
     _stopPollingFallback();
     _socket?.dispose();
     _socket = null;
